@@ -1170,12 +1170,12 @@
     "veiculo": "Câmara Municipal de Cacaulândia",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.cacaulandia.ro.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1100908": {
    "casa": "CMC",
@@ -1303,18 +1303,18 @@
     "veiculo": "Câmara Municipal de Ministro Andreazza",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.ministroandreazza.ro.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 317,
+   "votacoes": 328,
    "prefeito": {
-    "propostas": 294,
-    "leis": 286,
+    "propostas": 297,
+    "leis": 288,
     "vetos": 2
    },
-   "requisicoes": 19,
+   "requisicoes": 17,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1101302": {
    "casa": "CMMS",
@@ -1437,7 +1437,7 @@
     "veiculo": "Câmara Municipal de Primavera de Rondônia",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.primaveraderondonia.ro.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 133,
    "prefeito": {
@@ -1445,10 +1445,10 @@
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 10,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1101484": {
    "casa": "CMSF",
@@ -1521,7 +1521,7 @@
     "veiculo": "Câmara Municipal de Theobroma",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.theobroma.ro.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 8,
    "prefeito": {
@@ -1529,10 +1529,10 @@
     "leis": null,
     "vetos": 2
    },
-   "requisicoes": 8,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1101708": {
    "casa": "CMUR",
@@ -1957,12 +1957,12 @@
     "veiculo": "Câmara Municipal de Tefé",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.tefe.am.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1400100": {
    "casa": "CMBV",
@@ -2033,7 +2033,7 @@
     "veiculo": "Câmara Municipal de Altamira",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.altamira.pa.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 87,
    "prefeito": {
@@ -2041,12 +2041,12 @@
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 12,
+   "requisicoes": 9,
    "semTse": 0,
    "conferencia": "o SAPL tem 16 vereadores ativos para 15 vagas",
    "vereadoresComPropostas": 13,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1501402": {
    "casa": "CMB",
@@ -2113,18 +2113,18 @@
     "veiculo": "Câmara Municipal de Eldorado do Carajás",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.eldoradodocarajas.pa.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 13,
+   "votacoes": 14,
    "prefeito": {
     "propostas": 15,
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 8,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1503093": {
    "casa": "CMDGP",
@@ -2661,7 +2661,7 @@
     "veiculo": "Câmara Municipal de Dois Irmãos do Tocantins",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.doisirmaosdotocantins.to.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 34,
@@ -2671,7 +2671,7 @@
    "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1707553": {
    "casa": "CMF",
@@ -3011,7 +3011,7 @@
     "veiculo": "Câmara Municipal de Porto Nacional",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.portonacional.to.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 70,
@@ -3021,7 +3021,7 @@
    "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1718402": {
    "casa": "CMPKTO",
@@ -3092,7 +3092,7 @@
     "veiculo": "Câmara Municipal de Rio da Conceição",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.riodaconceicao.to.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 10,
@@ -3102,7 +3102,7 @@
    "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "1718709": {
    "casa": "CRBTO",
@@ -3308,18 +3308,18 @@
     "veiculo": "Câmara Municipal de Bacabal",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.bacabal.ma.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 39,
+   "votacoes": 42,
    "prefeito": {
     "propostas": 12,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 12,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2101806": {
    "casa": "CMBL",
@@ -3392,7 +3392,7 @@
     "veiculo": "Câmara Municipal de Lago dos Rodrigues",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.lagodosrodrigues.ma.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 10,
    "prefeito": {
@@ -3400,10 +3400,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 9,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2108702": {
    "casa": "CMPIOXII",
@@ -3689,7 +3689,7 @@
     "veiculo": "Câmara Municipal de Brasileira",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.brasileira.pi.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 69,
    "prefeito": {
@@ -3697,10 +3697,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 12,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2201988": {
    "casa": "CMBP",
@@ -3717,7 +3717,7 @@
     "veiculo": "Câmara Municipal de Brejo do Piauí",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.brejodopiaui.pi.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 8,
    "prefeito": {
@@ -3725,10 +3725,10 @@
     "leis": 27,
     "vetos": null
    },
-   "requisicoes": 10,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2202083": {
    "casa": "CMCP",
@@ -3867,7 +3867,7 @@
    "casa": "CMC",
    "nome": "Câmara Municipal de Caxingó",
    "membros": 9,
-   "propostas": 34,
+   "propostas": 33,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -3878,18 +3878,18 @@
     "veiculo": "Câmara Municipal de Caxingó",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.caxingo.pi.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 135,
+   "votacoes": 146,
    "prefeito": {
-    "propostas": 42,
+    "propostas": 43,
     "leis": 49,
     "vetos": null
    },
-   "requisicoes": 8,
+   "requisicoes": 13,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2202703": {
    "casa": "CMC",
@@ -4046,7 +4046,7 @@
     "veiculo": "Câmara Municipal de Guadalupe",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.guadalupe.pi.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 57,
    "prefeito": {
@@ -4054,10 +4054,10 @@
     "leis": 21,
     "vetos": null
    },
-   "requisicoes": 7,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2204659": {
    "casa": "CMIG",
@@ -4129,7 +4129,7 @@
     "veiculo": "Câmara Municipal de Jardim do Mulato",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.jardimdomulato.pi.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 4,
    "prefeito": {
@@ -4140,7 +4140,7 @@
    "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2205557": {
    "casa": "CMLA",
@@ -4241,7 +4241,7 @@
     "veiculo": "Câmara Municipal de Palmeirais",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.palmeirais.pi.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 16,
@@ -4251,7 +4251,7 @@
    "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2207793": {
    "casa": "CMPD",
@@ -4376,7 +4376,7 @@
     "veiculo": "Câmara Municipal de São José do Divino",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.saojosedodivino.pi.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 24,
    "prefeito": {
@@ -4384,10 +4384,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 9,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2211001": {
    "casa": "CMT",
@@ -4757,7 +4757,7 @@
    "casa": "CMI",
    "nome": "Câmara Municipal de Icapuí",
    "membros": 11,
-   "propostas": 89,
+   "propostas": 94,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -4768,18 +4768,18 @@
     "veiculo": "Câmara Municipal de Icapuí",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.icapui.ce.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 125,
    "prefeito": {
     "propostas": 85,
-    "leis": 135,
+    "leis": 137,
     "vetos": 1
    },
-   "requisicoes": 27,
+   "requisicoes": 19,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2306207": {
    "casa": "CMI",
@@ -4935,18 +4935,18 @@
     "veiculo": "Câmara Municipal de Acari",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.acari.rn.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 136,
+   "votacoes": 142,
    "prefeito": {
-    "propostas": 59,
-    "leis": 74,
+    "propostas": 60,
+    "leis": 79,
     "vetos": 2
    },
-   "requisicoes": 10,
+   "requisicoes": 12,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2400505": {
    "casa": "CMA",
@@ -5013,17 +5013,17 @@
     "veiculo": "Câmara Municipal de Angicos",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.angicos.rn.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 40,
     "leis": 122,
     "vetos": 1
    },
-   "requisicoes": 9,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2401008": {
    "casa": "CMA",
@@ -5078,7 +5078,7 @@
    "casa": "CMC",
    "nome": "Câmara Municipal de Caicó",
    "membros": 15,
-   "propostas": 363,
+   "propostas": 365,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -5089,18 +5089,18 @@
     "veiculo": "Câmara Municipal de Caicó",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.caico.rn.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 535,
+   "votacoes": 541,
    "prefeito": {
-    "propostas": 27,
+    "propostas": 28,
     "leis": 93,
     "vetos": 11
    },
-   "requisicoes": 18,
+   "requisicoes": 16,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2402303": {
    "casa": "CMC",
@@ -5367,7 +5367,7 @@
     "veiculo": "Câmara Municipal de Jaçanã",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.jacana.rn.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 8,
    "prefeito": {
@@ -5378,7 +5378,7 @@
    "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2406106": {
    "casa": "CMJ",
@@ -5478,14 +5478,14 @@
     "veiculo": "Câmara Municipal de Nísia Floresta",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.nisiafloresta.rn.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "requisicoes": 7,
    "semTse": 0,
    "conferencia": "o SAPL tem 14 vereadores ativos para 13 vagas",
    "vereadoresComPropostas": 13,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2408300": {
    "casa": "CMNC",
@@ -5638,18 +5638,18 @@
     "veiculo": "Câmara Municipal de Pendências",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.pendencias.rn.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 164,
+   "votacoes": 215,
    "prefeito": {
-    "propostas": 25,
+    "propostas": 26,
     "leis": 60,
-    "vetos": 17
+    "vetos": 18
    },
-   "requisicoes": 13,
+   "requisicoes": 17,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2411007": {
    "casa": "CMRF",
@@ -5833,18 +5833,18 @@
     "veiculo": "Câmara Municipal de São José do Seridó",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.saojosedoserido.rn.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 201,
+   "votacoes": 204,
    "prefeito": {
     "propostas": 43,
-    "leis": 63,
+    "leis": 64,
     "vetos": 1
    },
-   "requisicoes": 14,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2412559": {
    "casa": "CMSMG",
@@ -5941,18 +5941,18 @@
     "veiculo": "Câmara Municipal de Várzea",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.varzea.rn.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 28,
    "prefeito": {
-    "propostas": 37,
+    "propostas": 39,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 8,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2500775": {
    "casa": "CMA",
@@ -6164,18 +6164,18 @@
     "veiculo": "Câmara Municipal de Brejo dos Santos",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.brejodossantos.pb.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 20,
+   "votacoes": 25,
    "prefeito": {
     "propostas": 9,
     "leis": null,
-    "vetos": 1
+    "vetos": 2
    },
-   "requisicoes": 11,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2503001": {
    "casa": "CMC",
@@ -6248,12 +6248,12 @@
     "veiculo": "Câmara Municipal de Cacimba de Dentro",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.cacimbadedentro.pb.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "requisicoes": 10,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2503704": {
    "casa": "CMC",
@@ -6686,7 +6686,7 @@
     "veiculo": "Câmara Municipal de Nova Palmeira",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.novapalmeira.pb.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 26,
    "prefeito": {
@@ -6694,10 +6694,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 15,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2510501": {
    "casa": "CMO",
@@ -6769,7 +6769,7 @@
     "veiculo": "Câmara Municipal de Santa Cruz",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.santacruz.pb.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 58,
    "prefeito": {
@@ -6777,10 +6777,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 19,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2513307": {
    "casa": "CMSH",
@@ -6882,7 +6882,7 @@
     "veiculo": "Câmara Municipal de São Mamede",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.saomamede.pb.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 154,
    "prefeito": {
@@ -6890,10 +6890,10 @@
     "leis": null,
     "vetos": 4
    },
-   "requisicoes": 19,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2516151": {
    "casa": "CMS",
@@ -6955,7 +6955,7 @@
    "casa": "CMVA",
    "nome": "Câmara Municipal de Agrestina",
    "membros": 11,
-   "propostas": 64,
+   "propostas": 68,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -6966,18 +6966,18 @@
     "veiculo": "Câmara Municipal de Agrestina",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.agrestina.pe.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 243,
+   "votacoes": 244,
    "prefeito": {
-    "propostas": 46,
-    "leis": 79,
+    "propostas": 48,
+    "leis": 84,
     "vetos": 1
    },
-   "requisicoes": 15,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2600906": {
    "casa": "CMA",
@@ -7266,18 +7266,18 @@
     "veiculo": "Câmara Municipal de Chã Grande",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.chagrande.pe.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 122,
+   "votacoes": 138,
    "prefeito": {
     "propostas": 41,
     "leis": 53,
     "vetos": null
    },
-   "requisicoes": 19,
+   "requisicoes": 12,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2605004": {
    "casa": "CM",
@@ -7350,7 +7350,7 @@
     "veiculo": "Câmara Municipal de Flores",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.flores.pe.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 24,
    "prefeito": {
@@ -7358,10 +7358,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 18,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2605707": {
    "casa": "CMF",
@@ -7702,17 +7702,17 @@
     "veiculo": "Câmara Municipal do Moreno",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.moreno.pe.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 8,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 14,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2609600": {
    "casa": "CMO",
@@ -7896,7 +7896,7 @@
     "veiculo": "Câmara Municipal de Riacho das Almas",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.riachodasalmas.pe.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 287,
    "prefeito": {
@@ -7904,10 +7904,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 17,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2611804": {
    "casa": "CMR",
@@ -8342,7 +8342,7 @@
     "veiculo": "Câmara Municipal de Craíbas",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.craibas.al.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 37,
    "prefeito": {
@@ -8350,10 +8350,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 15,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2703106": {
    "casa": "CMI",
@@ -8397,19 +8397,19 @@
     "veiculo": "Câmara Municipal de Japaratinga",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.japaratinga.al.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 46,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 17,
+   "requisicoes": 7,
    "semTse": 0,
    "conferencia": "o SAPL tem 13 vereadores ativos para 9 vagas",
    "vereadoresComPropostas": 9,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2704708": {
    "casa": "CMMD",
@@ -8692,7 +8692,7 @@
     "veiculo": "Câmara Municipal de Barra da Estiva",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.barradaestiva.ba.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 122,
    "prefeito": {
@@ -8700,10 +8700,10 @@
     "leis": 56,
     "vetos": null
    },
-   "requisicoes": 17,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2903508": {
    "casa": "CMBC",
@@ -9077,18 +9077,18 @@
     "veiculo": "Câmara Municipal de Itapetinga",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.itapetinga.ba.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 73,
+   "votacoes": 75,
    "prefeito": {
-    "propostas": 36,
+    "propostas": 37,
     "leis": null,
     "vetos": 27
    },
-   "requisicoes": 19,
+   "requisicoes": 13,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "2918001": {
    "casa": "CMJ",
@@ -9420,7 +9420,7 @@
    "casa": "CMA",
    "nome": "Câmara Municipal de Alfenas",
    "membros": 12,
-   "propostas": 201,
+   "propostas": 213,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -9431,18 +9431,18 @@
     "veiculo": "Câmara Municipal de Alfenas",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.alfenas.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 394,
+   "votacoes": 414,
    "prefeito": {
-    "propostas": 94,
-    "leis": 108,
+    "propostas": 95,
+    "leis": 109,
     "vetos": 2
    },
-   "requisicoes": 26,
+   "requisicoes": 21,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3101904": {
    "casa": "CMA",
@@ -9503,7 +9503,7 @@
    "casa": "CMA",
    "nome": "Câmara Municipal de Araguari",
    "membros": 17,
-   "propostas": 414,
+   "propostas": 422,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -9514,18 +9514,18 @@
     "veiculo": "Câmara Municipal de Araguari",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.araguari.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 8,
    "prefeito": {
-    "propostas": 204,
+    "propostas": 207,
     "leis": null,
     "vetos": 27
    },
-   "requisicoes": 17,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3103751": {
    "casa": "CMA",
@@ -9935,7 +9935,7 @@
    "casa": "CMC",
    "nome": "Câmara Municipal de Cambuquira",
    "membros": 9,
-   "propostas": 30,
+   "propostas": 32,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -9946,18 +9946,18 @@
     "veiculo": "Câmara Municipal de Cambuquira",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.cambuquira.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 58,
+   "votacoes": 60,
    "prefeito": {
     "propostas": 10,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 19,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3111002": {
    "casa": "CMC",
@@ -10274,18 +10274,18 @@
     "veiculo": "Câmara Municipal de Carmópolis de Minas",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.carmopolisdeminas.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 236,
+   "votacoes": 238,
    "prefeito": {
-    "propostas": 84,
+    "propostas": 88,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 19,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3114550": {
    "casa": "CMC",
@@ -10302,17 +10302,17 @@
     "veiculo": "Câmara Municipal de Carneirinho",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.carneirinho.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 176,
+    "propostas": 181,
     "leis": 203,
     "vetos": null
    },
-   "requisicoes": 17,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3115300": {
    "casa": "CMC",
@@ -10543,7 +10543,7 @@
    "casa": "CMCF",
    "nome": "Câmara Municipal de Coronel Fabriciano",
    "membros": 17,
-   "propostas": 315,
+   "propostas": 320,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -10554,17 +10554,17 @@
     "veiculo": "Câmara Municipal de Coronel Fabriciano",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.coronelfabriciano.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 72,
+    "propostas": 73,
     "leis": 138,
     "vetos": null
    },
-   "requisicoes": 17,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3121100": {
    "casa": "CMDM",
@@ -10625,7 +10625,7 @@
    "casa": "CMD",
    "nome": "Câmara Municipal de Divinópolis",
    "membros": 17,
-   "propostas": 458,
+   "propostas": 459,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -10636,18 +10636,18 @@
     "veiculo": "Câmara Municipal de Divinópolis",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.divinopolis.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 474,
+   "votacoes": 477,
    "prefeito": {
     "propostas": 79,
-    "leis": 142,
+    "leis": 146,
     "vetos": 2
    },
-   "requisicoes": 34,
+   "requisicoes": 23,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3122470": {
    "casa": "CMDB",
@@ -10775,17 +10775,17 @@
     "veiculo": "Câmara Municipal de Espera Feliz",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.esperafeliz.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 40,
-    "leis": 104,
+    "leis": 107,
     "vetos": 2
    },
-   "requisicoes": 14,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3125309": {
    "casa": "CMFL",
@@ -10802,7 +10802,7 @@
     "veiculo": "Câmara Municipal de Faria Lemos",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.farialemos.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 112,
    "prefeito": {
@@ -10810,10 +10810,10 @@
     "leis": null,
     "vetos": 2
    },
-   "requisicoes": 19,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3126109": {
    "casa": "CMF",
@@ -10857,17 +10857,17 @@
     "veiculo": "Câmara Municipal de Goianá",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.goiana.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 63,
+    "propostas": 65,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 16,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3129202": {
    "casa": "HEL",
@@ -11145,7 +11145,7 @@
    "casa": "CMI",
    "nome": "Câmara Municipal de Itatiaiuçu",
    "membros": 9,
-   "propostas": 103,
+   "propostas": 104,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -11156,18 +11156,18 @@
     "veiculo": "Câmara Municipal de Itatiaiuçu",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.itatiaiucu.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 302,
    "prefeito": {
-    "propostas": 77,
+    "propostas": 78,
     "leis": 125,
     "vetos": 1
    },
-   "requisicoes": 21,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3133758": {
    "casa": "CMIM",
@@ -11184,18 +11184,18 @@
     "veiculo": "Câmara Municipal de Itaú de Minas",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.itaudeminas.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 380,
+   "votacoes": 392,
    "prefeito": {
     "propostas": 81,
     "leis": 123,
     "vetos": 4
    },
-   "requisicoes": 21,
+   "requisicoes": 12,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3133808": {
    "casa": "CMI",
@@ -11460,18 +11460,18 @@
     "veiculo": "Câmara Municipal de Lavras",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.lavras.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 227,
+   "votacoes": 233,
    "prefeito": {
     "propostas": 101,
-    "leis": 162,
+    "leis": 164,
     "vetos": 8
    },
-   "requisicoes": 21,
+   "requisicoes": 13,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3138609": {
    "casa": "CMLD",
@@ -11488,18 +11488,18 @@
     "veiculo": "Câmara Municipal de Lima Duarte",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.limaduarte.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 4,
    "prefeito": {
-    "propostas": 94,
-    "leis": 125,
+    "propostas": 99,
+    "leis": 126,
     "vetos": 4
    },
-   "requisicoes": 20,
+   "requisicoes": 10,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3138625": {
    "casa": "CMLDO",
@@ -11711,17 +11711,17 @@
     "veiculo": "Câmara Municipal de Matozinhos",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.matozinhos.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 147,
+    "propostas": 148,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 14,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3142908": {
    "casa": "CMMA",
@@ -11929,18 +11929,18 @@
     "veiculo": "Câmara Municipal de Nova Ponte",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.novaponte.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 173,
+   "votacoes": 175,
    "prefeito": {
     "propostas": 89,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 20,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3145208": {
    "casa": "CMNS",
@@ -11985,17 +11985,17 @@
     "veiculo": "Câmara Municipal de Ouro Fino",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.ourofino.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 137,
-    "leis": 219,
+    "leis": 222,
     "vetos": 1
    },
-   "requisicoes": 17,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3146503": {
    "casa": "CMP",
@@ -12172,18 +12172,18 @@
     "veiculo": "Câmara Municipal de Pedrinópolis",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.pedrinopolis.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 20,
    "prefeito": {
-    "propostas": 47,
-    "leis": 47,
+    "propostas": 48,
+    "leis": 48,
     "vetos": null
    },
-   "requisicoes": 16,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3149309": {
    "casa": "CMPL",
@@ -12283,7 +12283,7 @@
     "veiculo": "Câmara Municipal Piedade de Ponte Nova",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.piedadedepontenova.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 59,
    "prefeito": {
@@ -12291,10 +12291,10 @@
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 15,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3151503": {
    "casa": "CMP",
@@ -12311,7 +12311,7 @@
     "veiculo": "Câmara Municipal de Piumhi",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.piumhi.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 301,
    "prefeito": {
@@ -12319,10 +12319,10 @@
     "leis": 151,
     "vetos": null
    },
-   "requisicoes": 36,
+   "requisicoes": 10,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3151602": {
    "casa": "CMP",
@@ -12356,7 +12356,7 @@
    "casa": "CMPN",
    "nome": "Câmara Municipal de Ponte Nova",
    "membros": 13,
-   "propostas": 137,
+   "propostas": 138,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -12367,18 +12367,18 @@
     "veiculo": "Câmara Municipal de Ponte Nova",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.pontenova.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 411,
+   "votacoes": 413,
    "prefeito": {
     "propostas": 154,
     "leis": 173,
     "vetos": 5
    },
-   "requisicoes": 36,
+   "requisicoes": 21,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3152600": {
    "casa": "CMPA",
@@ -12505,17 +12505,17 @@
     "veiculo": "Câmara Municipal de Rio Pomba",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.riopomba.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 130,
+    "propostas": 135,
     "leis": null,
     "vetos": 3
    },
-   "requisicoes": 16,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3155900": {
    "casa": "CMRP",
@@ -12632,7 +12632,7 @@
    "casa": "CMSV",
    "nome": "Câmara Municipal de Santana da Vargem",
    "membros": 9,
-   "propostas": 55,
+   "propostas": 57,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -12643,7 +12643,7 @@
     "veiculo": "Câmara Municipal de Santana da Vargem",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.santanadavargem.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 113,
    "prefeito": {
@@ -12651,10 +12651,10 @@
     "leis": 259,
     "vetos": 13
    },
-   "requisicoes": 16,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3158607": {
    "casa": "CMSD",
@@ -12920,18 +12920,18 @@
     "veiculo": "Câmara Municipal de São José da Barra",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.saojosedabarra.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 12,
    "prefeito": {
-    "propostas": 73,
-    "leis": 129,
+    "propostas": 76,
+    "leis": 137,
     "vetos": null
    },
-   "requisicoes": 21,
+   "requisicoes": 10,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3164407": {
    "casa": "CMSSBV",
@@ -13279,7 +13279,7 @@
     "veiculo": "Câmara Municipal de Urucuia",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.urucuia.mg.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 120,
    "prefeito": {
@@ -13287,10 +13287,10 @@
     "leis": 52,
     "vetos": null
    },
-   "requisicoes": 16,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3170602": {
    "casa": "CMVB",
@@ -13713,18 +13713,18 @@
     "veiculo": "Câmara Municipal de Santa Leopoldina",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.santaleopoldina.es.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 138,
+   "votacoes": 139,
    "prefeito": {
-    "propostas": 93,
-    "leis": 113,
+    "propostas": 100,
+    "leis": 116,
     "vetos": 3
    },
-   "requisicoes": 20,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3204559": {
    "casa": "CMSMJ",
@@ -13758,7 +13758,7 @@
    "casa": "CMSM",
    "nome": "Câmara Municipal de São Mateus",
    "membros": 11,
-   "propostas": 86,
+   "propostas": 90,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -13769,17 +13769,17 @@
     "veiculo": "Câmara Municipal de São Mateus",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.saomateus.es.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 87,
-    "leis": 174,
+    "propostas": 88,
+    "leis": 175,
     "vetos": 9
    },
-   "requisicoes": 16,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3205309": {
    "casa": "CMV",
@@ -13870,7 +13870,7 @@
    "casa": "CMBM",
    "nome": "Câmara Municipal de Barra Mansa",
    "membros": 19,
-   "propostas": 328,
+   "propostas": 329,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -13881,24 +13881,24 @@
     "veiculo": "Câmara Municipal de Barra Mansa",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.barramansa.rj.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 176,
+   "votacoes": 177,
    "prefeito": {
     "propostas": 4,
     "leis": 128,
     "vetos": 24
    },
-   "requisicoes": 21,
+   "requisicoes": 12,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3300456": {
    "casa": "CMBR",
    "nome": "Câmara Municipal de Belford Roxo",
    "membros": 25,
-   "propostas": 481,
+   "propostas": 485,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -13909,18 +13909,18 @@
     "veiculo": "Câmara Municipal de Belford Roxo",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.belfordroxo.rj.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 1,
    "prefeito": {
     "propostas": 8,
-    "leis": null,
+    "leis": 8,
     "vetos": null
    },
-   "requisicoes": 21,
+   "requisicoes": 14,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3300803": {
    "casa": "CMCM",
@@ -14658,7 +14658,7 @@
     "veiculo": "Câmara Municipal de Areias",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.areias.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 10,
    "prefeito": {
@@ -14666,10 +14666,10 @@
     "leis": 78,
     "vetos": 2
    },
-   "requisicoes": 18,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3503802": {
    "casa": "CMAN",
@@ -14812,7 +14812,7 @@
    "casa": "CMB",
    "nome": "Câmara Municipal de Birigui",
    "membros": 15,
-   "propostas": 157,
+   "propostas": 158,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -14823,18 +14823,18 @@
     "veiculo": "Câmara Municipal de Birigui",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.birigui.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 576,
    "prefeito": {
     "propostas": 176,
-    "leis": 227,
+    "leis": 235,
     "vetos": 1
    },
-   "requisicoes": 24,
+   "requisicoes": 13,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3506904": {
    "casa": "CMB",
@@ -15073,7 +15073,7 @@
     "veiculo": "Câmara Municipal de Fernão",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.fernao.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 114,
    "prefeito": {
@@ -15081,10 +15081,10 @@
     "leis": 82,
     "vetos": null
    },
-   "requisicoes": 21,
+   "requisicoes": 10,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3516200": {
    "casa": "CMF",
@@ -15590,17 +15590,17 @@
     "veiculo": "Câmara Municipal de Lavrinhas",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.lavrinhas.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 53,
-    "leis": 125,
+    "leis": 128,
     "vetos": 1
    },
-   "requisicoes": 16,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3527009": {
    "casa": "CML",
@@ -15645,7 +15645,7 @@
     "veiculo": "Câmara Municipal de Lourdes",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.lourdes.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 38,
    "prefeito": {
@@ -15653,12 +15653,12 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 15,
+   "requisicoes": 7,
    "semTse": 0,
    "conferencia": "o SAPL tem 6 vereadores ativos para 9 vagas",
    "vereadoresComPropostas": 9,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3528304": {
    "casa": "CMMAGDA",
@@ -16202,7 +16202,7 @@
     "veiculo": "Câmara Municipal de São José do Barreiro",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.saojosedobarreiro.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 2,
    "prefeito": {
@@ -16210,10 +16210,10 @@
     "leis": 95,
     "vetos": 7
    },
-   "requisicoes": 18,
+   "requisicoes": 7,
    "semTse": 1,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3550308": {
    "casa": "CMSP",
@@ -16276,7 +16276,7 @@
    "casa": "CMS",
    "nome": "Câmara Municipal de Serrana",
    "membros": 13,
-   "propostas": 231,
+   "propostas": 235,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -16287,18 +16287,18 @@
     "veiculo": "Câmara Municipal de Serrana",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.serrana.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 347,
+   "votacoes": 354,
    "prefeito": {
-    "propostas": 124,
+    "propostas": 128,
     "leis": null,
     "vetos": 2
    },
-   "requisicoes": 18,
+   "requisicoes": 12,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3552106": {
    "casa": "CMS",
@@ -16315,18 +16315,18 @@
     "veiculo": "Câmara Municipal de Socorro",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.socorro.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 23,
+   "votacoes": 25,
    "prefeito": {
     "propostas": 86,
     "leis": 274,
     "vetos": 52
    },
-   "requisicoes": 20,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "3553005": {
    "casa": "CMT",
@@ -16426,7 +16426,7 @@
     "veiculo": "Câmara Municipal de Votorantim",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.votorantim.sp.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 4,
    "prefeito": {
@@ -16434,12 +16434,12 @@
     "leis": 203,
     "vetos": 63
    },
-   "requisicoes": 19,
+   "requisicoes": 7,
    "semTse": 1,
    "conferencia": "o SAPL tem 12 vereadores ativos para 11 vagas",
    "vereadoresComPropostas": 11,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4100400": {
    "casa": "CMATPR",
@@ -16787,18 +16787,18 @@
     "veiculo": "Câmara Municipal de Califórnia",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.california.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 136,
+   "votacoes": 137,
    "prefeito": {
-    "propostas": 129,
-    "leis": 114,
+    "propostas": 130,
+    "leis": 115,
     "vetos": null
    },
-   "requisicoes": 19,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4103701": {
    "casa": "CMC",
@@ -16871,18 +16871,18 @@
     "veiculo": "Câmara Municipal de Campina do Simão",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.campinadosimao.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 12,
+   "votacoes": 14,
    "prefeito": {
-    "propostas": 23,
+    "propostas": 29,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 20,
+   "requisicoes": 11,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4104006": {
    "casa": "CMCGS",
@@ -16927,18 +16927,18 @@
     "veiculo": "Câmara Municipal de Campo do Tenente",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.campodotenente.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 80,
+   "votacoes": 103,
    "prefeito": {
     "propostas": 57,
     "leis": 54,
     "vetos": 1
    },
-   "requisicoes": 18,
+   "requisicoes": 13,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4104204": {
    "casa": "CMCL",
@@ -17546,7 +17546,7 @@
    "casa": "CMFB",
    "nome": "Câmara Municipal de Francisco Beltrão",
    "membros": 17,
-   "propostas": 143,
+   "propostas": 144,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -17557,18 +17557,18 @@
     "veiculo": "Câmara Municipal de Francisco Beltrão",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.franciscobeltrao.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 109,
    "prefeito": {
-    "propostas": 141,
+    "propostas": 143,
     "leis": null,
-    "vetos": 1
+    "vetos": 2
    },
-   "requisicoes": 23,
+   "requisicoes": 12,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4108809": {
    "casa": "CMG",
@@ -17585,18 +17585,18 @@
     "veiculo": "Câmara Municipal de Guaíra",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.guaira.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 363,
+   "votacoes": 369,
    "prefeito": {
-    "propostas": 115,
+    "propostas": 116,
     "leis": 148,
     "vetos": 2
    },
-   "requisicoes": 22,
+   "requisicoes": 14,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4109104": {
    "casa": "CMG",
@@ -17768,7 +17768,7 @@
    "casa": "CMI",
    "nome": "Câmara Municipal de Irati",
    "membros": 10,
-   "propostas": 80,
+   "propostas": 81,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -17779,18 +17779,18 @@
     "veiculo": "Câmara Municipal de Irati",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.irati.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 68,
    "prefeito": {
     "propostas": null,
-    "leis": 227,
+    "leis": 228,
     "vetos": 1
    },
-   "requisicoes": 18,
+   "requisicoes": 10,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4111209": {
    "casa": "CVITA",
@@ -17835,18 +17835,18 @@
     "veiculo": "Câmara Municipal de Itaúna do Sul",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.itaunadosul.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 3,
    "prefeito": {
-    "propostas": 110,
-    "leis": 104,
+    "propostas": 111,
+    "leis": 105,
     "vetos": null
    },
-   "requisicoes": 15,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4111506": {
    "casa": "CMI",
@@ -18077,7 +18077,7 @@
    "casa": "CML",
    "nome": "Câmara Municipal de Lapa",
    "membros": 9,
-   "propostas": 26,
+   "propostas": 27,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -18088,18 +18088,18 @@
     "veiculo": "Câmara Municipal de Lapa",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.lapa.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 24,
+   "votacoes": 25,
    "prefeito": {
-    "propostas": 285,
+    "propostas": 289,
     "leis": 310,
     "vetos": 1
    },
-   "requisicoes": 23,
+   "requisicoes": 16,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4113403": {
    "casa": "CML",
@@ -18366,18 +18366,18 @@
     "veiculo": "Câmara Municipal de Marilândia do Sul",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.marilandiadosul.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 20,
    "prefeito": {
-    "propostas": 44,
+    "propostas": 45,
     "leis": null,
     "vetos": 2
    },
-   "requisicoes": 21,
+   "requisicoes": 10,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4115309": {
    "casa": "CM",
@@ -18450,7 +18450,7 @@
     "veiculo": "Câmara Municipal de Matelândia",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.matelandia.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 4,
    "prefeito": {
@@ -18458,10 +18458,10 @@
     "leis": 459,
     "vetos": null
    },
-   "requisicoes": 18,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4115754": {
    "casa": "CMMS",
@@ -19109,17 +19109,17 @@
     "veiculo": "Câmara Municipal de Reserva do Iguaçu",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.reservadoiguacu.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 45,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 16,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4122107": {
    "casa": "CMRB",
@@ -19208,7 +19208,7 @@
    "casa": "CMRN",
    "nome": "Câmara Municipal de Rio Negro",
    "membros": 11,
-   "propostas": 31,
+   "propostas": 32,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -19219,7 +19219,7 @@
     "veiculo": "Câmara Municipal de Rio Negro",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.rionegro.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 3,
    "prefeito": {
@@ -19227,10 +19227,10 @@
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 20,
+   "requisicoes": 14,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4122503": {
    "casa": "CMR",
@@ -19358,18 +19358,18 @@
     "veiculo": "Câmara Municipal de Santa Lúcia",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.santalucia.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 8,
    "prefeito": {
-    "propostas": 75,
+    "propostas": 76,
     "leis": 105,
     "vetos": null
    },
-   "requisicoes": 15,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4123956": {
    "casa": "CMSM",
@@ -19916,7 +19916,7 @@
     "veiculo": "Câmara Municipal de Terra Boa",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.terraboa.pr.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 208,
    "prefeito": {
@@ -19924,10 +19924,10 @@
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 17,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4127601": {
    "casa": "CMVTJS",
@@ -20169,19 +20169,19 @@
     "veiculo": "Câmara de Vereadores de Bom Retiro",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.bomretiro.sc.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 116,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 17,
+   "requisicoes": 7,
    "semTse": 0,
    "conferencia": "o SAPL tem 7 vereadores ativos para 9 vagas",
    "vereadoresComPropostas": 9,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4206603": {
    "casa": "CMVGJA",
@@ -20242,7 +20242,7 @@
    "casa": "CMLA",
    "nome": "Câmara Municipal de Luiz Alves",
    "membros": 9,
-   "propostas": 52,
+   "propostas": 53,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -20253,18 +20253,18 @@
     "veiculo": "Câmara Municipal de Luiz Alves",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.luizalves.sc.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 455,
+   "votacoes": 479,
    "prefeito": {
     "propostas": 167,
     "leis": null,
     "vetos": 3
    },
-   "requisicoes": 22,
+   "requisicoes": 15,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4210308": {
    "casa": "CMV",
@@ -20309,18 +20309,18 @@
     "veiculo": "Câmara Municipal de Monte Carlo",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.montecarlo.sc.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 141,
    "prefeito": {
-    "propostas": 108,
+    "propostas": 111,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 15,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4211108": {
    "casa": "CMMC",
@@ -20419,7 +20419,7 @@
     "veiculo": "Câmara Municipal de Quilombo",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.quilombo.sc.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 416,
    "prefeito": {
@@ -20427,12 +20427,12 @@
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 19,
+   "requisicoes": 8,
    "semTse": 0,
    "conferencia": "o SAPL tem 8 vereadores ativos para 9 vagas",
    "vereadoresComPropostas": 9,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4215703": {
    "casa": "CMSAI",
@@ -20754,18 +20754,18 @@
     "veiculo": "Câmara Municipal de Barão de Cotegipe",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.baraodecotegipe.rs.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 148,
+   "votacoes": 155,
    "prefeito": {
     "propostas": 142,
-    "leis": 143,
+    "leis": 150,
     "vetos": null
    },
-   "requisicoes": 17,
+   "requisicoes": 9,
    "semTse": 1,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4301875": {
    "casa": "CMBQ",
@@ -20838,19 +20838,19 @@
     "veiculo": "Câmara Municipal de Butiá",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.butia.rs.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 226,
+    "propostas": 241,
     "leis": 218,
     "vetos": 1
    },
-   "requisicoes": 16,
+   "requisicoes": 9,
    "semTse": 0,
    "conferencia": "o SAPL tem 0 vereadores ativos para 9 vagas",
    "vereadoresComPropostas": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4304408": {
    "casa": "CAL",
@@ -21561,19 +21561,19 @@
     "veiculo": "Câmara Municipal de São José do Ouro",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.saojosedoouro.rs.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 93,
+    "propostas": 96,
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 17,
+   "requisicoes": 9,
    "semTse": 0,
    "conferencia": "o SAPL tem 10 vereadores ativos para 9 vagas",
    "vereadoresComPropostas": 9,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4319505": {
    "casa": "CMSSCAI",
@@ -21690,7 +21690,7 @@
    "casa": "CMU",
    "nome": "Câmara Municipal de Uruguaiana",
    "membros": 11,
-   "propostas": 108,
+   "propostas": 109,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -21701,18 +21701,18 @@
     "veiculo": "Câmara Municipal de Uruguaiana",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.uruguaiana.rs.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 126,
    "prefeito": {
-    "propostas": 185,
+    "propostas": 186,
     "leis": 231,
     "vetos": 2
    },
-   "requisicoes": 25,
+   "requisicoes": 17,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "4323804": {
    "casa": "CMVX",
@@ -21757,18 +21757,18 @@
     "veiculo": "Câmara Municipal de Amambai",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.amambai.ms.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 1,
    "prefeito": {
-    "propostas": 68,
+    "propostas": 70,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 15,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5002209": {
    "casa": "CMBMS",
@@ -22427,18 +22427,18 @@
     "veiculo": "Câmara Municipal de Diamantino",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.diamantino.mt.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
-   "votacoes": 561,
+   "votacoes": 563,
    "prefeito": {
-    "propostas": 117,
-    "leis": 182,
+    "propostas": 120,
+    "leis": 184,
     "vetos": 11
    },
-   "requisicoes": 25,
+   "requisicoes": 13,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5103700": {
    "casa": "CVFN",
@@ -22510,19 +22510,19 @@
     "veiculo": "Câmara Municipal de Guarantã do Norte",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.guarantadonorte.mt.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
     "propostas": 84,
     "leis": null,
     "vetos": 12
    },
-   "requisicoes": 15,
+   "requisicoes": 7,
    "semTse": 0,
    "conferencia": "o SAPL tem 10 vereadores ativos para 9 vagas",
    "vereadoresComPropostas": 7,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5104203": {
    "casa": "CMG",
@@ -22644,7 +22644,7 @@
     "veiculo": "Câmara Municipal de Nova Santa Helena",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.novasantahelena.mt.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 93,
    "prefeito": {
@@ -22652,10 +22652,10 @@
     "leis": 86,
     "vetos": null
    },
-   "requisicoes": 19,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5106257": {
    "casa": "NX",
@@ -22716,7 +22716,7 @@
    "casa": "CMPP",
    "nome": "Câmara Municipal de Pedra Preta",
    "membros": 11,
-   "propostas": 163,
+   "propostas": 164,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -22727,17 +22727,17 @@
     "veiculo": "Câmara Municipal de Pedra Preta",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.pedrapreta.mt.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 252,
+    "propostas": 254,
     "leis": 298,
     "vetos": 1
    },
-   "requisicoes": 20,
+   "requisicoes": 13,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5106653": {
    "casa": "CMPA",
@@ -22808,7 +22808,7 @@
     "veiculo": "Câmara Municipal de Porto Alegre do Norte",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.portoalegredonorte.mt.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 69,
    "prefeito": {
@@ -22816,10 +22816,10 @@
     "leis": null,
     "vetos": 8
    },
-   "requisicoes": 17,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5107040": {
    "casa": "CMPVA",
@@ -22853,7 +22853,7 @@
    "casa": "CMQ",
    "nome": "Câmara Municipal de Querência",
    "membros": 11,
-   "propostas": 84,
+   "propostas": 86,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -22864,17 +22864,17 @@
     "veiculo": "Câmara Municipal de Querência",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2029 (dados abertos)",
     "url": "https://sapl.querencia.mt.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "prefeito": {
-    "propostas": 89,
+    "propostas": 90,
     "leis": 103,
     "vetos": null
    },
-   "requisicoes": 14,
+   "requisicoes": 9,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5107198": {
    "casa": "CMR",
@@ -22891,18 +22891,18 @@
     "veiculo": "Câmara Municipal de Ribeirãozinho",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.ribeiraozinho.mt.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 99,
    "prefeito": {
-    "propostas": 88,
+    "propostas": 89,
     "leis": 71,
     "vetos": null
    },
-   "requisicoes": 19,
+   "requisicoes": 10,
    "semTse": 1,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5107297": {
    "casa": "CMSJP",
@@ -23086,7 +23086,7 @@
     "veiculo": "Câmara Municipal de Nova Guarita",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.novaguarita.mt.leg.br/parlamentar/",
-    "data": "2026-12-05"
+    "data": "2026-12-12"
    },
    "votacoes": 31,
    "prefeito": {
@@ -23094,10 +23094,10 @@
     "leis": 115,
     "vetos": 1
    },
-   "requisicoes": 15,
+   "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-05"
+   "conferido": "2026-12-12"
   },
   "5108907": {
    "casa": "CMNM",

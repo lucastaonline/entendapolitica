@@ -37,7 +37,7 @@
    },
    "ok": false,
    "conferido": "2026-11-21",
-   "erro": "RuntimeError: Falha ao baixar https://sapl.al.al.leg.br/api/materia/materiaemtramitacao/?materia__in=15986,15987,15990,15991,15992,15993,15994,15995,15996,15997,16000,16001,16002,16003,16004,16005,16014,16018,16021,16022,16023,16026,16027,16028,16029,16030,16031,16032,16033,16034,16035,16038,16040,1"
+   "erro": "RuntimeError: Falha ao baixar https://sapl.al.al.leg.br/api/materia/materiaemtramitacao/?materia__in=15976,15979,15981,15983,15986,15987,15990,15991,15992,15993,15994,15995,15996,15997,16000,16001,16002,16003,16004,16005,16014,16018,16021,16022,16023,16026,16027,16028,16029,16030,16031,16032,16033,1"
   },
   "BA": {
    "casa": "Alba",
@@ -99,7 +99,7 @@
   "PB": {
    "casa": "ALPB",
    "membros": 36,
-   "propostas": 8252,
+   "propostas": 8259,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -137,7 +137,7 @@
   "PI": {
    "casa": "Alepi",
    "membros": 30,
-   "propostas": 1473,
+   "propostas": 1478,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -156,7 +156,7 @@
   "RN": {
    "casa": "ALRN",
    "membros": 24,
-   "propostas": 2290,
+   "propostas": 2306,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -233,7 +233,7 @@
   "MG": {
    "casa": "ALMG",
    "membros": 77,
-   "propostas": 7776,
+   "propostas": 7795,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -244,11 +244,10 @@
     "veiculo": "Assembleia Legislativa de Minas Gerais (ALMG)",
     "titulo": "Dados Abertos: API de deputados (deputados em exercício e o registro de cada um)",
     "url": "https://dadosabertos.almg.gov.br/api/v2/deputados/em_exercicio?formato=json",
-    "data": "2026-12-08"
+    "data": "2026-12-16"
    },
-   "ok": false,
-   "conferido": "2026-12-08",
-   "erro": "RuntimeError: o robots.txt de dadosabertos.almg.gov.br não deixa robôs lerem /api/v2/deputados/em_exercicio?formato=json"
+   "ok": true,
+   "conferido": "2026-12-16"
   },
   "RJ": {
    "casa": "Alerj",
@@ -375,7 +374,7 @@
    "ok": true,
    "pendente": true,
    "etapa": "o tempo da rodada acabou",
-   "requisicoes": 47,
+   "requisicoes": 44,
    "erro": "RuntimeError: Falha ao baixar https://sapl.al.am.leg.br/api/materia/materialegislativa/?tipo__in=1,2,5,6,10&data_apresentacao__gte=2023-02-01&page=7&page_size=100: HTTP Error 503: Service Temporarily Unavailable"
   },
   "GO": {
@@ -392,15 +391,14 @@
     "veiculo": "Assembleia Legislativa de Goiás (Alego)",
     "titulo": "Deputados em exercício (página oficial)",
     "url": "https://portal.al.go.leg.br/deputados/em-exercicio",
-    "data": "2026-12-11"
+    "data": "2026-12-16"
    },
    "legislatura": {
     "inicio": "2023-02-01",
     "fim": "2027-01-31"
    },
-   "ok": false,
-   "conferido": "2026-12-12",
-   "erro": "RobotsFechado: robots.txt de portal.al.go.leg.br sem resposta (<urlopen error [Errno -3] Temporary failure in name resolution>); o site não é lido nesta rodada"
+   "ok": true,
+   "conferido": "2026-12-16"
   },
   "MS": {
    "casa": "Alems",
@@ -495,7 +493,7 @@
    "ok": true,
    "pendente": true,
    "etapa": "o tempo da rodada acabou",
-   "requisicoes": 47
+   "requisicoes": 46
   },
   "RR": {
    "casa": "ALE-RR",
@@ -545,7 +543,7 @@
    "ok": true,
    "pendente": true,
    "etapa": "o tempo da rodada acabou",
-   "requisicoes": 49,
+   "requisicoes": 46,
    "erro": "RobotsFechado: robots.txt de www.al.to.leg.br sem resposta (<urlopen error timed out>); o site não é lido nesta rodada"
   },
   "AP": {
@@ -931,7 +929,7 @@
     "leis": 277,
     "vetos": 183
    },
-   "requisicoes": 20,
+   "requisicoes": 3,
    "semTse": 0,
    "ok": true,
    "conferido": "2026-12-16"
@@ -1667,7 +1665,7 @@
     "leis": null,
     "vetos": 1
    },
-   "requisicoes": 5,
+   "requisicoes": 3,
    "semTse": 0,
    "ok": true,
    "conferido": "2026-12-16"
@@ -1989,7 +1987,7 @@
    "semTse": 0,
    "ok": false,
    "conferido": "2026-12-15",
-   "erro": "RuntimeError: o servidor pediu para esperar (HTTP 503); fica para a próxima rodada"
+   "erro": "RuntimeError: robots.txt de https://sapl.boavista.rr.leg.br: HTTP 503; nada é lido desse servidor nesta rodada"
   },
   "1400472": {
    "casa": "CMR",
@@ -2066,7 +2064,7 @@
     "data": "2026-12-16"
    },
    "semTse": 0,
-   "requisicoes": 7,
+   "requisicoes": 0,
    "ok": true,
    "conferido": "2026-12-16"
   },
@@ -4718,11 +4716,11 @@
     "data": "2026-12-16"
    },
    "prefeito": {
-    "propostas": 119,
+    "propostas": 120,
     "leis": 234,
     "vetos": 53
    },
-   "requisicoes": 14,
+   "requisicoes": 5,
    "semTse": 0,
    "ok": true,
    "conferido": "2026-12-16"
@@ -5442,7 +5440,7 @@
    "casa": "CMN",
    "nome": "Câmara Municipal de Natal",
    "membros": 29,
-   "propostas": 1869,
+   "propostas": 1872,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -5456,11 +5454,11 @@
     "data": "2026-12-16"
    },
    "prefeito": {
-    "propostas": 94,
+    "propostas": 95,
     "leis": 484,
     "vetos": 252
    },
-   "requisicoes": 17,
+   "requisicoes": 6,
    "semTse": 0,
    "ok": true,
    "conferido": "2026-12-16"
@@ -9308,7 +9306,7 @@
     "vetos": null
    },
    "semTse": 0,
-   "requisicoes": 150,
+   "requisicoes": 2,
    "ok": true,
    "conferido": "2026-12-16"
   },
@@ -9685,7 +9683,7 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 22,
+   "requisicoes": 0,
    "semTse": 0,
    "ok": true,
    "conferido": "2026-12-16"
@@ -14440,18 +14438,17 @@
     "veiculo": "Câmara Municipal do Rio de Janeiro",
     "titulo": "Vereadores atuais (portal oficial)",
     "url": "https://www.camara.rio/vereadores/quem-sao",
-    "data": "2026-12-15"
+    "data": "2026-12-16"
    },
    "prefeito": {
-    "propostas": 5,
+    "propostas": 6,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 62,
+   "requisicoes": 29,
    "semTse": 0,
-   "ok": false,
-   "conferido": "2026-12-15",
-   "erro": "RuntimeError: robots.txt de https://www.camara.rio não respondeu (URLError); nada é lido desse servidor nesta rodada"
+   "ok": true,
+   "conferido": "2026-12-16"
   },
   "3304805": {
    "casa": "CMSF",
@@ -16223,7 +16220,7 @@
    "casa": "CMSP",
    "nome": "Câmara Municipal de São Paulo",
    "membros": 55,
-   "propostas": 2796,
+   "propostas": 2784,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -16237,13 +16234,13 @@
     "data": "2026-12-16"
    },
    "votacoes": 46,
-   "vereadoresComGastos": 53,
+   "vereadoresComGastos": 52,
    "prefeito": {
     "propostas": 45,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 130,
+   "requisicoes": 3,
    "semTse": 1,
    "ok": true,
    "conferido": "2026-12-16"

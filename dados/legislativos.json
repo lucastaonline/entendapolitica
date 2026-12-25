@@ -14,10 +14,10 @@
     "veiculo": "Assembleia Legislativa do Paraná (Alep)",
     "titulo": "Deputados estaduais em exercício (página oficial)",
     "url": "https://www.assembleia.pr.leg.br/deputados/conheca",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "AL": {
    "casa": "ALE-AL",
@@ -72,10 +72,10 @@
     "veiculo": "Assembleia Legislativa do Ceará (Alece)",
     "titulo": "Deputados em exercício (página oficial)",
     "url": "https://www.al.ce.gov.br/deputados",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "MA": {
    "casa": "Alema",
@@ -91,10 +91,10 @@
     "veiculo": "Assembleia Legislativa do Maranhão (Alema)",
     "titulo": "Parlamentares em atividade na 20ª legislatura (AlemaLegis)",
     "url": "https://alemalegis.al.ma.leg.br/sapl/protocol/parliamentary/research",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "PB": {
    "casa": "ALPB",
@@ -110,10 +110,10 @@
     "veiculo": "Assembleia Legislativa da Paraíba (ALPB)",
     "titulo": "Deputados em exercício na 20ª legislatura (SAPL, dados abertos)",
     "url": "https://sapl.al.pb.leg.br/parlamentar/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "PE": {
    "casa": "Alepe",
@@ -131,7 +131,7 @@
     "url": "https://dadosabertos.alepe.pe.gov.br/api/v1/parlamentares?formato=json",
     "data": "2026-10-23"
    },
-   "ok": true,
+   "ok": false,
    "erro": "Bloqueado: https://dadosabertos.alepe.pe.gov.br/api/v1/parlamentares?formato=json: o robots.txt do site não respondeu (ou pede mais de 120 s entre pedidos); nada é lido dele nesta rodada",
    "pendente": true,
    "etapa": "primeira carga: 2780 projetos sem o detalhe",
@@ -153,8 +153,9 @@
     "url": "https://sapl.al.pi.leg.br/parlamentar/",
     "data": "2026-12-24"
    },
-   "ok": true,
-   "conferido": "2026-12-24"
+   "ok": false,
+   "conferido": "2026-12-24",
+   "erro": "RuntimeError: Falha ao baixar https://sapl.al.pi.leg.br/api/materia/materialegislativa/?autores=54&tipo__in=9,8,10,4,7,11,20,19,21,16,3,22&data_apresentacao__gte=2023-02-01&page_size=1: HTTP Error 429: Too Many Requests"
   },
   "RN": {
    "casa": "ALRN",
@@ -170,10 +171,10 @@
     "veiculo": "Assembleia Legislativa do Rio Grande do Norte (ALRN)",
     "titulo": "Deputados com mandato em vigor (Transparência Legislativa, API)",
     "url": "https://transparencialegislativa.al.rn.leg.br/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "SE": {
    "casa": "Alese",
@@ -247,10 +248,10 @@
     "veiculo": "Assembleia Legislativa de Minas Gerais (ALMG)",
     "titulo": "Dados Abertos: API de deputados (deputados em exercício e o registro de cada um)",
     "url": "https://dadosabertos.almg.gov.br/api/v2/deputados/em_exercicio?formato=json",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "RJ": {
    "casa": "Alerj",
@@ -305,10 +306,10 @@
     "veiculo": "Assembleia Legislativa do Estado de Santa Catarina (Alesc)",
     "titulo": "Deputados da legislatura atual (página oficial)",
     "url": "https://www.alesc.sc.gov.br/deputados/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "SP": {
    "casa": "Alesp",
@@ -344,7 +345,7 @@
     "veiculo": "Assembleia Legislativa do Acre (Aleac)",
     "titulo": "Deputados em exercício na 16ª legislatura (SAPL, dados abertos)",
     "url": "https://sapl.al.ac.leg.br/parlamentar/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "legislatura": {
     "numero": 16,
@@ -352,7 +353,7 @@
     "fim": "2027-01-31"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "AM": {
    "casa": "Aleam",
@@ -375,11 +376,11 @@
     "inicio": "2023-02-01",
     "fim": "2027-01-31"
    },
-   "ok": true,
+   "ok": false,
    "pendente": true,
    "etapa": "o tempo da rodada acabou",
    "requisicoes": 47,
-   "erro": "RobotsFechado: robots.txt de sapl.al.am.leg.br: erro 503; o site não é lido nesta rodada"
+   "erro": "RuntimeError: Falha ao baixar https://sapl.al.am.leg.br/api/materia/materialegislativa/?tipo__in=1,2,5,6,10&data_apresentacao__gte=2023-02-01&page=13&page_size=100: HTTP Error 429: Too Many Requests"
   },
   "GO": {
    "casa": "Alego",
@@ -419,14 +420,14 @@
     "veiculo": "Assembleia Legislativa de Mato Grosso do Sul (Alems)",
     "titulo": "Deputados em exercício (lista oficial do site da Alems)",
     "url": "https://al.ms.gov.br/Partidos/Lista",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "legislatura": {
     "inicio": "2023-02-01",
     "fim": "2027-01-31"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "MT": {
    "casa": "ALMT",
@@ -442,14 +443,14 @@
     "veiculo": "Assembleia Legislativa de Mato Grosso (ALMT)",
     "titulo": "Deputados em exercício (página oficial)",
     "url": "https://www.al.mt.gov.br/parlamento/deputados",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "legislatura": {
     "inicio": "2023-02-01",
     "fim": "2027-01-31"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "PA": {
    "casa": "Alepa",
@@ -465,14 +466,14 @@
     "veiculo": "Assembleia Legislativa do Pará (Alepa)",
     "titulo": "Deputados em exercício (página oficial)",
     "url": "https://www.alepa.pa.gov.br/Home/Page/Deputados",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "legislatura": {
     "inicio": "2023-02-01",
     "fim": "2027-01-31"
    },
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "RO": {
    "casa": "Ale-RO",
@@ -495,11 +496,11 @@
     "inicio": "2023-02-01",
     "fim": "2027-01-31"
    },
-   "ok": true,
+   "ok": false,
    "pendente": true,
    "etapa": "o tempo da rodada acabou",
    "requisicoes": 46,
-   "erro": "RuntimeError: Falha ao baixar https://sapl.al.ro.leg.br/api/parlamentares/legislatura/11/parlamentares/?page=1&page_size=100: HTTP Error 503: Service Temporarily Unavailable"
+   "erro": "RuntimeError: Falha ao baixar https://sapl.al.ro.leg.br/api/materia/materialegislativa/?tipo__in=1,2,5,6,12&data_apresentacao__gte=2023-02-01&page=7&page_size=100: HTTP Error 429: Too Many Requests"
   },
   "RR": {
    "casa": "ALE-RR",
@@ -927,7 +928,7 @@
     "veiculo": "Câmara Municipal de Porto Velho",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.portovelho.ro.leg.br/parlamentar/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "votacoes": 1380,
    "prefeito": {
@@ -938,7 +939,7 @@
    "requisicoes": 8,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "1100254": {
    "casa": "CMPM",
@@ -1663,7 +1664,7 @@
     "veiculo": "Câmara Municipal de Rio Branco",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.riobranco.ac.leg.br/parlamentar/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "votacoes": 840,
    "prefeito": {
@@ -1674,7 +1675,7 @@
    "requisicoes": 5,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "1300680": {
    "casa": "CMBVR",
@@ -1991,8 +1992,9 @@
    },
    "requisicoes": 17,
    "semTse": 0,
-   "ok": true,
-   "conferido": "2026-12-24"
+   "ok": false,
+   "conferido": "2026-12-24",
+   "erro": "RuntimeError: o servidor pediu para esperar (HTTP 429); fica para a próxima rodada"
   },
   "1400472": {
    "casa": "CMR",
@@ -2066,12 +2068,12 @@
     "veiculo": "Câmara Municipal de Belém",
     "titulo": "Vereadores (portal oficial)",
     "url": "https://www.cmb.pa.gov.br/vereadores",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "semTse": 0,
    "requisicoes": 7,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "1502152": {
    "casa": "CMCC",
@@ -4700,8 +4702,8 @@
   "2304400": {
    "casa": "CMFor",
    "nome": "Câmara Municipal de Fortaleza",
-   "membros": 43,
-   "propostas": 1124,
+   "membros": 42,
+   "propostas": 1120,
    "cobertura": {
     "lista": true,
     "propostas": true,
@@ -4712,17 +4714,17 @@
     "veiculo": "Câmara Municipal de Fortaleza",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.fortaleza.ce.leg.br/parlamentar/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "prefeito": {
     "propostas": 120,
     "leis": 239,
     "vetos": 55
    },
-   "requisicoes": 11,
+   "requisicoes": 6,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "2305233": {
    "casa": "CMH",
@@ -5450,17 +5452,17 @@
     "veiculo": "Câmara Municipal de Natal",
     "titulo": "SAPL: vereadores em exercício na legislatura 2025–2028 (dados abertos)",
     "url": "https://sapl.natal.rn.leg.br/parlamentar/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "prefeito": {
     "propostas": 95,
     "leis": 488,
     "vetos": 252
    },
-   "requisicoes": 5,
+   "requisicoes": 7,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "2408201": {
    "casa": "CMNF",
@@ -6532,7 +6534,7 @@
    "vereadoresComGastos": 28,
    "ok": false,
    "conferido": "2026-12-11",
-   "erro": "RuntimeError: o SAPL tem 33 vereadores ativos para 29 vagas: conferir à mão (incluir/excluir)"
+   "erro": "RuntimeError: o servidor pediu para esperar (HTTP 429); fica para a próxima rodada"
   },
   "2508109": {
    "casa": "CML",
@@ -7872,7 +7874,7 @@
     "veiculo": "Câmara Municipal do Recife",
     "titulo": "SAGL: matérias e reuniões plenárias (API pública)",
     "url": "https://publico.recife.pe.leg.br/@@materias",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "votacoes": 212,
    "prefeito": {
@@ -7882,7 +7884,7 @@
    },
    "requisicoes": 6,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "2611705": {
    "casa": "CMRA",
@@ -9298,7 +9300,7 @@
     "veiculo": "Câmara Municipal de Salvador",
     "titulo": "Vereadores - 20ª Legislatura (portal oficial)",
     "url": "https://www.cms.ba.gov.br/vereadores",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "prefeito": {
     "propostas": 40,
@@ -9306,9 +9308,9 @@
     "vetos": null
    },
    "semTse": 0,
-   "requisicoes": 98,
+   "requisicoes": 19,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "2929404": {
    "casa": "CMSMM",
@@ -9676,17 +9678,17 @@
     "veiculo": "Câmara Municipal de Belo Horizonte",
     "titulo": "Vereadores em exercício (portal oficial)",
     "url": "https://www.cmbh.mg.gov.br/vereadores",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "prefeito": {
     "propostas": 68,
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 26,
+   "requisicoes": 27,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "3106903": {
    "casa": "CMB",
@@ -14447,7 +14449,7 @@
    "semTse": 0,
    "ok": false,
    "conferido": "2026-12-16",
-   "erro": "RuntimeError: robots.txt de https://www.camara.rio não respondeu (URLError); nada é lido desse servidor nesta rodada"
+   "erro": "RuntimeError: https://aplicnt.camara.rj.gov.br/APL/Legislativos/scpro.nsf/82669b1a0909c0c1032586320056934c?ReadViewEntries&OutputFormat=JSON&Start=1&Count=1000: HTTP 403"
   },
   "3304805": {
    "casa": "CMSF",
@@ -16233,7 +16235,7 @@
     "veiculo": "Câmara Municipal de São Paulo",
     "titulo": "Vereadores em exercício (portal oficial; SPLegis: ocupação dos gabinetes)",
     "url": "https://www.saopaulo.sp.leg.br/vereadores/membros/",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "votacoes": 53,
    "vereadoresComGastos": 52,
@@ -16242,10 +16244,10 @@
     "leis": null,
     "vetos": null
    },
-   "requisicoes": 130,
+   "requisicoes": 131,
    "semTse": 1,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "3551009": {
    "casa": "CMSV",
@@ -23410,13 +23412,13 @@
     "veiculo": "Câmara Municipal de Goiânia",
     "titulo": "Parlamentares da 20ª Legislatura em exercício (portal oficial)",
     "url": "https://www.goiania.go.leg.br/institucional/parlamentares",
-    "data": "2026-12-24"
+    "data": "2026-12-25"
    },
    "vereadoresComGastos": 37,
-   "requisicoes": 39,
+   "requisicoes": 0,
    "semTse": 0,
    "ok": true,
-   "conferido": "2026-12-24"
+   "conferido": "2026-12-25"
   },
   "5210109": {
    "casa": "CMI",

@@ -53,7 +53,8 @@ def agora_br() -> _dt.datetime:
 
 
 def hoje() -> str:
-    return agora_br().strftime("%Y-%m-%d")
+    """O dia de hoje em Brasília; na rodada do robô, o dia em que ela começou (SITE_HOJE), para todos os scripts usarem o mesmo."""
+    return os.environ.get("SITE_HOJE") or agora_br().strftime("%Y-%m-%d")
 
 
 def data_iso(v) -> str | None:
@@ -193,6 +194,32 @@ def baixar_json(url: str, cache: str | None = None, max_idade_h: float | None = 
     h = {"Accept": "application/json"}
     h.update(kw.pop("headers", {}) or {})
     return json.loads(baixar(url, destino, max_idade_h=max_idade_h, headers=h, **kw).decode("utf-8-sig"))
+
+
+def por_partes(ler, ids: list, max_sumidos: int = 10) -> list:
+    """ler(ids) num sistema que recusa o pedido inteiro (HTTP 400) quando um só dos ids foi apagado lá, como o SAPL com
+    "materia__in=1,2,3": divide o lote até isolar o id apagado e devolve o que há dos outros. Com muitos ids recusados, o
+    problema não é um id apagado: o erro segue."""
+    sumidos = []
+
+    def parte(xs: list) -> list:
+        try:
+            return ler(xs)
+        except RuntimeError as e:
+            if "HTTP Error 400" not in str(e):
+                raise
+            if len(xs) == 1:
+                sumidos.extend(xs)
+                if len(sumidos) > max_sumidos:
+                    raise
+                return []
+        meio = len(xs) // 2
+        return parte(xs[:meio]) + parte(xs[meio:])
+
+    res = parte(list(ids))
+    if sumidos:
+        log(f"  {len(sumidos)} registro(s) apagado(s) na fonte: {', '.join(map(str, sumidos))}")
+    return res
 
 
 def baixar_arquivo(url: str, nome_cache: str, max_idade_h: float | None = 20, **kw) -> Path:

@@ -33,7 +33,7 @@ import re
 import time
 
 import regional
-from comum import data_iso, fonte, hoje, log, nome_proprio, sem_acento
+from comum import data_iso, fonte, hoje, log, nome_proprio, por_partes, sem_acento
 
 from . import _carga
 from . import _ne_gov as gv
@@ -158,8 +158,7 @@ class SaplAssembleia:
         out = []
         ids = sorted({int(i) for i in ids})
         for k in range(0, len(ids), LOTE):
-            parte = ",".join(str(i) for i in ids[k:k + LOTE])
-            out += self.todos(f"{caminho}?{campo}={parte}")
+            out += por_partes(lambda xs: self.todos(f"{caminho}?{campo}={','.join(str(i) for i in xs)}"), ids[k:k + LOTE])
         return out
 
     # ------------------------------------------------------------ pessoas
@@ -298,7 +297,7 @@ class SaplAssembleia:
                         break
                     lote = faltam[i:i + LOTE]
                     aut: dict[str, dict] = {k: {} for k in lote}
-                    for a in self.todos(f"/api/materia/autoria/?materia__in={','.join(lote)}"):
+                    for a in self.em_lotes("/api/materia/autoria/", lote):
                         if str(a["materia"]) in aut:
                             aut[str(a["materia"])][str(a["autor"])] = [bool(a.get("primeiro_autor")), a["id"]]
                     for k in lote:
@@ -311,7 +310,7 @@ class SaplAssembleia:
                         break
                     lote = faltam[i:i + LOTE]
                     sits = {str(t["materia"]): self._situacao_tram(t)
-                            for t in self.todos(f"/api/materia/materiaemtramitacao/?materia__in={','.join(lote)}")}
+                            for t in self.em_lotes("/api/materia/materiaemtramitacao/", lote)}
                     for k in lote:
                         mats[k]["st"] = sits.get(k) or [None, None, None]
                     self.rede.guardar(est, "estado.json")
@@ -802,7 +801,12 @@ class SaplAssembleia:
             def por_ids(caminho: str, ids: list[str]) -> list[dict] | None:
                 """Os registros de `ids` pelo filtro id__in, ou None se este SAPL ignora o filtro (o da ALPB devolve a lista
                 inteira): aí vale um registro por pedido (vt["sem_in"])."""
-                d = self.api(f"{caminho}?id__in={','.join(ids)}&page=1&page_size={LOTE}", None, None)
+                try:
+                    d = self.api(f"{caminho}?id__in={','.join(ids)}&page=1&page_size={LOTE}", None, None)
+                except RuntimeError as e:
+                    if "HTTP Error 400" not in str(e):
+                        raise
+                    return self.em_lotes(caminho, ids, "id__in")   # um deles foi apagado no SAPL
                 res = d.get("results") or []
                 total = (d.get("pagination") or {}).get("total_entries")
                 if (total is not None and total > len(ids)) or any(str(x.get("id")) not in ids for x in res):
@@ -909,7 +913,7 @@ class SaplAssembleia:
                                  - {k[1:] for k in ords if k[0] == pre}, key=int)
                     for i in range(0, len(ids), LOTE):
                         pedir()
-                        for o in self.todos(f"{caminho}?id__in={','.join(ids[i:i + LOTE])}"):
+                        for o in self.em_lotes(caminho, ids[i:i + LOTE], "id__in"):
                             ords[f"{pre}{o['id']}"] = {"s": o.get("sessao_plenaria"), "d": (o.get("data_ordem") or "")[:10] or None}
                         guardar()
             cache_m = (self.est or {}).get("materias") or {}
@@ -919,7 +923,7 @@ class SaplAssembleia:
             for i in range(0, len(sem_m), 1 if vt.get("sem_in") else LOTE):
                 pedir()
                 ms = ([x for x in [um("/api/materia/materialegislativa/", sem_m[i])] if x] if vt.get("sem_in")
-                      else self.todos(f"/api/materia/materialegislativa/?id__in={','.join(sem_m[i:i + LOTE])}"))
+                      else self.em_lotes("/api/materia/materialegislativa/", sem_m[i:i + LOTE], "id__in"))
                 for m in ms:
                     mats[str(m["id"])] = {"t": m.get("tipo"), "n": m.get("numero"), "a": m.get("ano"),
                                           "e": re.sub(r"\s+", " ", m.get("ementa") or "").strip() or None}
@@ -1012,10 +1016,10 @@ class SaplAssembleia:
     def nota_votacoes(self) -> tuple[str, str]:
         """Nota da Casa sobre as votações (o que entra e de onde; e, se for o caso, desde quando o SAPL registra os votos)."""
         s = self.info["sigla"]
-        pt = (f"Votações: entram as votações nominais do Plenário (com o voto de cada deputado) desde 1º/2/2023, como estão "
+        pt = (f"Votações: entram as votações nominais do Plenário (com o voto de cada deputado) desde 1º/2/{INICIO[:4]}, como estão "
               f"registradas no sistema da {s} (SAPL, dados abertos). As votações simbólicas não entram: nelas o voto de cada um "
               "não fica registrado.")
-        en = (f"Votes: roll-call votes in the full Assembly (with each deputy's vote) since February 1, 2023 are included, as "
+        en = (f"Votes: roll-call votes in the full Assembly (with each deputy's vote) since February 1, {INICIO[:4]} are included, as "
               f"recorded in the {s} system (SAPL, open data). Voice votes are not included: in them, each member's vote is not "
               "recorded.")
         info = self.votos_info or (self.rede.estado("votos.json", {}) or {}).get("info") or {}

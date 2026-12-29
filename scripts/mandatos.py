@@ -17,6 +17,7 @@ Uso: from mandatos import vigente; vigente("governador")  ->  {"eleicao": 2022, 
 from __future__ import annotations
 
 import datetime as _dt
+import os
 
 CF = {"veiculo": "Planalto", "titulo": "Constituição Federal, arts. 28, 29, 44, 57 e 82",
       "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm", "data": "1988-10-05"}
@@ -50,6 +51,8 @@ def _cargo(c: str) -> str:
 
 
 def _hoje() -> str:
+    if os.environ.get("SITE_HOJE"):  # o dia em que a rodada do robô começou (ela pode atravessar a meia-noite), ou uma simulação
+        return os.environ["SITE_HOJE"]
     return (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(hours=3)).date().isoformat()  # horário de Brasília
 
 

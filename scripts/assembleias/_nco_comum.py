@@ -27,10 +27,10 @@ from . import _carga
 
 INICIO = regional.INICIO_ESTADUAL  # 2023-02-01
 
-ESCOPO = ("Projetos apresentados desde 1º/2/2023 (começo da legislatura atual): projetos de lei (PL), de lei complementar "
+ESCOPO = (f"Projetos apresentados desde 1º/2/{INICIO[:4]} (começo da legislatura atual): projetos de lei (PL), de lei complementar "
           "(PLP), de emenda à Constituição do estado (PEC), de decreto legislativo (PDL) e de resolução (PRC). "
           "Requerimentos, indicações, moções e emendas não entram.")
-ESCOPO_EN = ("Bills filed since February 1, 2023 (start of the current term): bills (PL), complementary bills (PLP), "
+ESCOPO_EN = (f"Bills filed since February 1, {INICIO[:4]} (start of the current term): bills (PL), complementary bills (PLP), "
              "amendments to the state Constitution (PEC), legislative decrees (PDL) and resolutions (PRC). Requests, "
              "suggestions to the government, motions and amendments are not included.")
 

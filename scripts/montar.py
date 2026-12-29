@@ -384,7 +384,7 @@ def _lista_velha(a: dict, inicio: str) -> bool:
     leg = a.get("legislatura") or {}
     if leg.get("fim") and leg["fim"] < hoje():
         return True
-    return (a.get("atualizado") or "") < inicio
+    return (a.get("listaDe") or a.get("atualizado") or "") < inicio
 
 
 # eleitos 2026 (até a posse): frente "quem assume" (dados/eleitos/, feitos por scripts/eleitos.py)
@@ -496,6 +496,14 @@ def juntar_legislativos() -> tuple[int, int]:
         v["aviso"] = f"Lista oficial da {k.get('casa') or 'Câmara Municipal'}: quem está no cargo hoje, inclusive suplentes que assumiram."
         v["aviso_en"] = (f"Official list from the {k.get('casa_en') or 'City Council'}: who is in office today, "
                          "including substitutes who took a seat.")
+        if k.get("listaDe"):  # a lista de hoje da Câmara não passou na conferência: fica a última que passou
+            a_, m_, d_ = k["listaDe"].split("-")
+            v["aviso"] = (f"Última lista oficial conferida da {k.get('casa') or 'Câmara Municipal'}, de {d_}/{m_}/{a_}. A lista que "
+                          "a Câmara publica hoje não bate com o número de vagas (isso acontece quando alguém entra ou sai), então "
+                          "pode haver uma troca recente que ainda não aparece aqui.")
+            v["aviso_en"] = (f"Last official list we could check from the {k.get('casa_en') or 'City Council'}, dated {k['listaDe']}. "
+                             "The list the Council publishes today does not match the number of seats (this happens when someone "
+                             "joins or leaves), so a recent change may not appear here yet.")
         v["fonte"] = k.get("fonte") or v.get("fonte")
         v["infoCasa"] = _info_casa(k, canais_cam.get(ibge), conf_cam.get(ibge))
         c["vereadores"] = v

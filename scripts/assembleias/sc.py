@@ -49,7 +49,7 @@ import regional
 from comum import chave_nome, data_iso, hoje, log, sem_acento
 
 from . import _carga
-from ._sse_comum import (Rede, SemTempo, bloco_executivo, bloco_gastos, casar_membros, com_status_en, desde, escopo,
+from ._sse_comum import (Rede, SemTempo, ano_sem_arquivo, bloco_executivo, bloco_gastos, casar_membros, com_status_en, desde, escopo,
                          escopo_governo, fonte, gravar, gravar_governo, https, legislatura, membro, nome_lei, partido_sigla,
                          periodo_governo, qtd, resumo_status, sem_html, virou)
 from ._votos_gastos import Nomes, aplicar, bloco_votacoes, escopo_votos, item_voto, placar
@@ -212,7 +212,12 @@ def _gastos(rede: Rede, quem) -> dict[str, list]:
     atual = int(hoje()[:4])
     achados: dict[str, str | None] = {}
     for ano in range(int(INICIO[:4]), atual + 1):
-        b = rede.bruto(f"{TRANSP}/gabinetes-parlamentares/csv/{ano}", f"gabinetes-{ano}.csv", 70 if ano == atual else 24 * 7)
+        try:
+            b = rede.bruto(f"{TRANSP}/gabinetes-parlamentares/csv/{ano}", f"gabinetes-{ano}.csv", 70 if ano == atual else 24 * 7)
+        except RuntimeError as e:
+            if not ano_sem_arquivo(UF, ano, e):
+                raise
+            continue
         for r in csv.DictReader(io.StringIO(b.decode("utf-8-sig", "replace")), delimiter=";"):
             conta = (r.get("Conta") or "").strip()
             if conta not in achados:

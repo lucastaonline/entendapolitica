@@ -29,7 +29,7 @@ import xml.etree.ElementTree as ET
 import regional
 from comum import PESSOAS, hoje, ler_json, log, sem_acento
 
-from ._sse_comum import (Rede, SemTempo, bloco_executivo, bloco_gastos, casar_membros, com_status_en, desde, dia_rodizio,
+from ._sse_comum import (Rede, SemTempo, ano_sem_arquivo, bloco_executivo, bloco_gastos, casar_membros, com_status_en, desde, dia_rodizio,
                          escopo, escopo_governo, fonte, gravar, gravar_governo, legislatura, membro, nome_lei, partido_sigla,
                          periodo_governo, qtd, resumo_status, sem_html, virou)
 
@@ -381,8 +381,13 @@ def _gastos(rede: Rede, mats: set[str]) -> dict[str, list]:
     out: dict[str, list] = {}
     for ano in range(int(INICIO[:4]), atual + 1):
         # o arquivo do ano de hoje muda todo mês; os anteriores quase nunca (conferidos uma vez por semana)
-        b = rede.bruto(f"{REPO}/deputados/despesas_gabinetes_{ano}.xml", f"despesas_{ano}.xml", 70 if ano == atual else 24 * 7,
-                       timeout=600)
+        try:
+            b = rede.bruto(f"{REPO}/deputados/despesas_gabinetes_{ano}.xml", f"despesas_{ano}.xml", 70 if ano == atual else 24 * 7,
+                           timeout=600)
+        except RuntimeError as e:
+            if not ano_sem_arquivo(UF, ano, e):
+                raise
+            continue
         for d in ET.fromstring(b):
             mat = (d.findtext("Matricula") or "").strip()
             if mat not in mats:

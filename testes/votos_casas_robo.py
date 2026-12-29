@@ -148,6 +148,30 @@ def roda():
     confere(not TMP.exists(), "pasta de teste apagada")
 
 
+def alepa():
+    """O coletor da Alepa não perde votação publicada: página sem os votos (28/12/2026) ou fora das 12 mais novas do mês."""
+    from assembleias import pa
+
+    class Rede:
+        def __init__(self, *respostas):
+            self.respostas, self.idades = list(respostas), []
+
+        def texto(self, url, nome, idade):
+            self.idades.append(idade)
+            return self.respostas.pop(0)
+    boa = '<div class="voto-item">Ana</div>'
+    r = Rede("<p>sem votos</p>", boa)
+    confere(pa._detalhe(r, "u", "1") == boa and r.idades[1] == 0, "Alepa: página sem votos (mesmo do cache) é pedida de novo")
+    r = Rede(boa)
+    confere(pa._detalhe(r, "u", "1") == boa and len(r.idades) == 1, "Alepa: página com votos é lida uma vez só")
+    antes = {k: {"data": d, "proposta": k} for k, d in (("v:1", "2026-12-01"), ("v:2", "2026-12-02"), ("v:3", "2026-12-03"))}
+    cat = {"v:3": {"data": "2026-12-03", "proposta": "nova"}, "v:2": {"data": None, "proposta": "vazia"}}
+    pes = {"a": {"v:3": ["v:3", "Sim", "2026-12-03"]}}
+    ficam = pa.manter_votacoes(cat, pes, antes, {"a": [["v:3", "Não"], ["v:2", "Sim"], ["v:1", "Não"]], "b": [["v:1", "Sim"], ["x", "Sim"]]})
+    confere(sorted(ficam) == ["v:1", "v:2"] and cat["v:2"] == antes["v:2"] and cat["v:3"]["proposta"] == "nova", "Alepa: ficam as votações que não vieram; a leitura nova vale")
+    confere({k: v[1] for k, v in pes["a"].items()} == {"v:1": "Não", "v:2": "Sim", "v:3": "Sim"} and list(pes["b"]) == ["v:1"], "Alepa: e os votos de quem segue na Casa")
+
+
 def reais():
     """Os arquivos de verdade conferem com os perfis: cada voto do arquivo é o voto daquela pessoa no perfil dela."""
     dados = RAIZ / "dados"
@@ -182,6 +206,7 @@ if __name__ == "__main__":
     V.RECENTES = 30
     roda()
     V.RECENTES = 30
+    alepa()
     reais()
     print(f"\n{ok} ok, {falhas} falhas")
     sys.exit(1 if falhas else 0)

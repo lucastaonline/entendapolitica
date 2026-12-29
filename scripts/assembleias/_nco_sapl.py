@@ -33,7 +33,7 @@ import re
 import time
 
 import regional
-from comum import DADOS, STATUS_TXT, chave_nome, data_iso, fonte, hoje, ler_json, log, sem_acento
+from comum import DADOS, STATUS_TXT, chave_nome, data_iso, fonte, hoje, ler_json, log, por_partes, sem_acento
 
 from . import _carga
 from ._nco_comum import (INICIO, OUTROS_TXT, Rede, SemTempo, casar_membros, classificar, com_status_en, gravar, limpa_civil,
@@ -313,7 +313,7 @@ class Sapl:
         for i in range(0, len(pedir), LOTE):
             lote = pedir[i:i + LOTE]
             try:
-                res = self.todos(f"/api/materia/autoria/?materia__in={','.join(lote)}")
+                res = por_partes(lambda xs: self.todos(f"/api/materia/autoria/?materia__in={','.join(xs)}"), lote)
             except SemTempo:
                 break
             aut: dict[str, dict] = {k: {} for k in lote}
@@ -374,7 +374,7 @@ class Sapl:
         for i in range(0, len(ids), LOTE):
             lote = ids[i:i + LOTE]
             try:
-                res = self.todos(f"/api/materia/materiaemtramitacao/?materia__in={','.join(lote)}")
+                res = por_partes(lambda xs: self.todos(f"/api/materia/materiaemtramitacao/?materia__in={','.join(xs)}"), lote)
             except SemTempo:
                 break
             sits = {}
@@ -384,7 +384,7 @@ class Sapl:
                     sits[str(t["materia"])] = [partes[1].strip() or None, data_iso(partes[2].strip()), t.get("tramitacao")]
             for k in lote:
                 for v in urgentes.get(k, []) + rotina.get(k, []):
-                    v["st"] = sits.get(k) or [None, None, None]
+                    v["st"] = sits.get(k) or v.get("st") or [None, None, None]
                     v.pop("rever", None)
             feitas += len(lote)
         return feitas, len(ids)
@@ -1035,8 +1035,8 @@ class Sapl:
             resumo = {"total": len(lista), "Sim": 0, "Não": 0, "Abstenção": 0, "Obstrução": 0, "Outro": 0}
             for _, v, _ in lista:
                 resumo[v if v in resumo else "Outro"] += 1
-            out[parl] = {"escopo": f"Votações nominais (com o voto de cada deputado) no Plenário da {nome_casa} desde 1º/2/2023",
-                         "escopo_en": f"Roll-call votes (where each member's vote is recorded) in the full {nome_casa} since February 1, 2023",
+            out[parl] = {"escopo": f"Votações nominais (com o voto de cada deputado) no Plenário da {nome_casa} desde 1º/2/{INICIO[:4]}",
+                         "escopo_en": f"Roll-call votes (where each member's vote is recorded) in the full {nome_casa} since February 1, {INICIO[:4]}",
                          "resumo": resumo, "fonte": fonte_v, "arquivo": arq_rel, "votos": [[c, v] for c, v, _ in lista]}
         log(f"  {self.uf}: {len(catalogo)} votações nominais desde {inicio}; votos de {len(out)} deputados")
         return out

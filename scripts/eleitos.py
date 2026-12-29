@@ -768,7 +768,7 @@ def suplementares(mapa_ue: dict, antigas: dict) -> dict:
     return {k: sorted(v, key=lambda x: x["data"]) for k, v in out.items()}
 
 
-def arquivo_municipal(todas: list[dict], mapa_ue: dict, saida: Path, fontes: dict) -> dict:
+def arquivo_municipal(todas: list[dict], mapa_ue: dict, saida: Path, fontes: dict, incompletos: set = frozenset()) -> dict:
     """dados/eleitos/municipal.json: a próxima eleição municipal, as suplementares e quem tem um cargo na cidade e foi
     eleito em 2026 (vereador eleito deputado, por exemplo: na posse, deixa a Câmara Municipal e o suplente assume)."""
     antigo = ler_json(saida / "municipal.json") or {}
@@ -785,6 +785,10 @@ def arquivo_municipal(todas: list[dict], mapa_ue: dict, saida: Path, fontes: dic
             if p.get("antes"):
                 d["deixou"] = True  # deixou o cargo para concorrer (Constituição, art. 14, § 6º)
             por_cid[m.group(1)].append(d)
+    for cod, v in (antigo.get("cidades") or {}).items():
+        if ibge.UF_CODIGO.get(cod[:2]) in incompletos:  # estado que veio incompleto do TSE (segura_vagas): fica o de antes
+            tem = {x["link"] for x in por_cid.get(cod, [])}
+            por_cid[cod] += [x for x in v.get("eleitos2026") or [] if x["link"] not in tem and (x.get("posse") or "") > hoje_()]
     cids = {}
     for cod in sorted(set(sup) | set(por_cid)):
         c = {}
@@ -916,6 +920,32 @@ def grava(caminho: Path, obj: dict) -> bool:
     return salvar_json(caminho, sem_mudar_data(obj, caminho))
 
 
+LISTAS_VAGAS = {"senado": "eleitos", "camara": "membros", "assembleia": "membros"}
+
+
+def segura_vagas(d: dict | None, antigo: dict | None, onde: str) -> tuple[dict | None, list[str]]:
+    """Antes da posse, o número de eleitos de cada casa não diminui (as vagas são fixas em lei). Se o arquivo do TSE vier
+    com menos eleitos do que já estava publicado (em 12/11/2026 o Amapá veio sem os 8 deputados federais e os 24 estaduais),
+    fica o que estava publicado daquele grupo, com aviso. Devolve (dados, grupos guardados)."""
+    guardados = []
+    for g, velho in (antigo or {}).items():
+        if g not in ("presidencia", "governo", *LISTAS_VAGAS) or not isinstance(velho, dict) or (velho.get("posse") or "") <= hoje_():
+            continue
+        novo = (d or {}).get(g)
+        lista = LISTAS_VAGAS.get(g)
+        if novo and (not lista or len(novo.get(lista) or []) >= len(velho.get(lista) or [])):
+            continue
+        d = d if d is not None else {k: antigo[k] for k in ("uf", "nome", "eleicao", "posses") if k in antigo}
+        d[g] = velho
+        if g in (antigo.get("contas") or {}):
+            d.setdefault("contas", {})[g] = antigo["contas"][g]
+        guardados.append(g)
+    if guardados:
+        log(f"  [aviso] {onde}: o arquivo do TSE veio com menos eleitos do que o publicado ({', '.join(guardados)}); fica o de antes")
+        d["tiposBem"] = dict(antigo.get("tiposBem") or {})
+    return d, guardados
+
+
 def main() -> int:
     global HOJE
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -953,10 +983,13 @@ def main() -> int:
         "posse": fontes_posse(),
     }
     saida.mkdir(parents=True, exist_ok=True)
-    escritos, apagados = [], []
+    escritos, apagados, incompletos = [], [], set()
 
     def escreve(nome: str, d: dict | None, ps: list[dict]) -> None:
         caminho = saida / f"{nome}.json"
+        d, guardados = segura_vagas(d, ler_json(caminho), nome)
+        if guardados and nome != "BR":
+            incompletos.add(nome)
         if d is None:
             if caminho.exists():
                 caminho.unlink()
@@ -964,7 +997,7 @@ def main() -> int:
             return
         cods = sorted({str(i[0]) for p in ps if p["link"] == p["id"] for i in (p.get("bens") or {}).get("itens") or []})
         if cods:
-            d["tiposBem"] = {c: tipos_bem[c] for c in cods if c in tipos_bem}
+            d["tiposBem"] = dict(d.get("tiposBem") or {}, **{c: tipos_bem[c] for c in cods if c in tipos_bem})
         d["fontes"] = fontes
         if grava(caminho, d):
             escritos.append(nome)
@@ -984,7 +1017,7 @@ def main() -> int:
             d["turnos"] = turnos
         escreve(uf, d, por_uf.get(uf, []))
     try:
-        if grava(saida / "municipal.json", arquivo_municipal(todas, mapa_ue, saida, fontes)):
+        if grava(saida / "municipal.json", arquivo_municipal(todas, mapa_ue, saida, fontes, incompletos)):
             escritos.append("municipal")
     except Exception as e:  # noqa: BLE001
         log(f"[aviso] dados/eleitos/municipal.json: {e}; fica o de antes")

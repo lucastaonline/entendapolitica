@@ -221,6 +221,8 @@
     [/^Suplente em exercício no lugar de (.+?), que está de licença$/i, function (m) { return "Alternate serving in place of " + esc(m[1]) + ", who is on leave"; }],
     [/^Suplente em exercício no lugar de (.+?), que está afastad[oa] do mandato$/i, function (m) { return "Alternate serving in place of " + esc(m[1]) + ", who is away from office"; }],
     [/^Suplente em exercício no lugar de ([^,]+)$/i, function (m) { return "Alternate serving in place of " + esc(m[1]); }],
+    [/^Não está em exercício no Senado$/i, "Not currently serving in the Senate"],
+    [re("^Os dados desta página vão até DATA$"), function (m) { return "The data on this page goes up to " + dataBr(m[1]); }],
     [re("^Voltou a exercer o mandato em DATA$"), function (m) { return "Back in office since " + dataBr(m[1]); }],
     [/^Datas da legislatura: a Câmara não informa as datas exatas deste mandato$/i, "Dates of the legislative term: the Chamber of Deputies does not report the exact dates of this term"],
     [/^O mandato vai até a posse do próximo presidente, em 5 de janeiro de 2027 \(regra da Emenda Constitucional 111, de 2021\)$/i,

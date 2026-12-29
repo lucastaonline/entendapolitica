@@ -687,6 +687,16 @@ def salvar_extras_cidade(ibge: str, pessoas: dict[str, dict], fontes: list | Non
     return salvar_json(caminho, sem_mudar_data(dados, caminho))
 
 
+def lista_de_antes(ibge: str, inicio: str) -> tuple[list[dict], str, dict | None]:
+    """(membros, data, fonte) da última lista oficial que passou na conferência e está publicada, se for desta legislatura
+    (que começou em `inicio`); senão ([], "", None)."""
+    k = ler_json(DADOS / "camaras" / f"{ibge}.json") or {}
+    data = k.get("listaDe") or k.get("atualizado") or ""
+    if not k.get("membros") or data < inicio:
+        return [], "", None
+    return k["membros"], data, k.get("fonte")
+
+
 def salvar(ibge: str, uf: str, casa: dict, membros: list[dict], extras: dict[str, dict], cobertura: dict,
            notas: list[tuple[str, str]] | None = None, escopo: tuple[str, str] | None = None,
            prefeito: tuple[str, dict] | None = None, oficial: bool = True, ids_validos: set[str] | None = None,
@@ -727,10 +737,7 @@ def salvar(ibge: str, uf: str, casa: dict, membros: list[dict], extras: dict[str
     apagados = regional.limpar_extras(f"ver-{ibge}-", set())
     if apagados:
         log(f"  {apagados} arquivos antigos dados/pessoas/ver-{ibge}-*.json apagados (agora é um arquivo por cidade)")
-    locais = {m["id"] for m in membros if oficial and (m.get("foto") or "").startswith("img/pessoas/")}
-    for arq in FOTOS.glob(f"ver-{ibge}-*.jpg"):  # fotos de quem saiu
-        if arq.stem not in locais:
-            arq.unlink()
+    # as fotos de quem saiu ficam: suplentes vão e voltam, e o site da Câmara pode não deixar baixar a foto outra vez
     nprop = len({p["id"] for pid, x in pessoas.items() if pid.startswith("ver-")
                  for p in ((x.get("propostas") or {}).get("lista") or [])})
     r = {"casa": casa.get("sigla"), "nome": casa.get("casa"), "membros": len(membros) if oficial else 0, "propostas": nprop,

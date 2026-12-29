@@ -282,7 +282,8 @@ def _governo(rede: Rede, hj: str) -> None:
 
 def coletar() -> dict:
     rede = Rede("alerj", pausa=1.5, timeout=120)
-    t = rede.texto(f"{SITE}/Deputados/QuemSao", "quemsao.html", 20)
+    # o servidor confere se quem lê aceita cookies: sem este, redireciona para o mesmo endereço sem parar
+    t = rede.texto(f"{SITE}/Deputados/QuemSao", "quemsao.html", 20, headers={"Cookie": "AspxAutoDetectCookieSupport=1"})
     pessoas = []
     for bloco in re.findall(r'<div class="controle_deputado[^"]*">(.*?)<span></span>', t, flags=re.S):
         m = re.search(r'href="/Deputados/PerfilDeputado/(\d+)\?Legislatura=(\d+)"', bloco)

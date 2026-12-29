@@ -1968,7 +1968,9 @@ def main():
     prazo = seis_meses_antes(b26.turno1) if b26.turno1 else None  # para concorrer em 2026, deixar a prefeitura até aqui
     sitp = situacao_prefeitos_2024()  # quem teve mais votos para prefeito e se foi cassado (cidades sem eleito)
     for ue, (uf, _) in sorted(ues24.items()):
-        cod = mapa[ue]
+        cod = mapa.get(ue)
+        if not cod:  # cidade sem par no IBGE (nome novo): fica o arquivo de antes, abaixo
+            continue
         nome = municipios[cod]["nome"]
         cid = montar_cidade(ue, cod, nome, uf, por_ue.get(ue, []), vot[2024], data24, supl_ids, contagem, man_pref.get(cod),
                             b26, prazo, sitp)
@@ -1979,6 +1981,16 @@ def main():
                                   "prefeito": f"{p['nome']} ({p['partido']})" if p and p.get("nome") else None,
                                   "interino": True if p and p.get("nome") and p.get("interino") else None},
                                  manter=("prefeito",)))
+    for cod in sorted(set(municipios) - set(cidades)):  # sem par nesta rodada: continua como estava
+        cid = ler_json(CIDADES / municipios[cod]["uf"] / f"{cod}.json")
+        if not cid:
+            continue
+        cidades[cod] = cid
+        p = cid.get("prefeito")
+        listas[cid["uf"]].append(limpar({"ibge": cod, "nome": cid["nome"],
+                                         "prefeito": f"{p['nome']} ({p['partido']})" if p and p.get("nome") else None,
+                                         "interino": True if p and p.get("nome") and p.get("interino") else None},
+                                        manter=("prefeito",)))
     for uf in UFS:
         salvar(CIDADES / f"{uf}.json", sorted(listas.get(uf, []), key=lambda x: chave_ord(x["nome"], x["ibge"])))
     # arquivos de cidades que não existem mais (ex.: código que mudou)

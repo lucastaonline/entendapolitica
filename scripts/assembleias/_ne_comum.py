@@ -27,6 +27,7 @@ from . import _carga
 from ._carga import SemTempo
 
 INICIO = regional.INICIO_ESTADUAL  # 2023-02-01
+ANO_ELEICAO = int(INICIO[:4]) - 1  # a eleição que escolheu a legislatura de hoje (2022 até a posse de 2027; depois, 2026)
 
 
 def posse_atual(h: str | None = None) -> str:
@@ -46,10 +47,10 @@ def legislatura_estadual(numero_2023: int, h: str | None = None) -> int:
     """Número da legislatura em curso, sabendo o número da que tomou posse em 2023 (20ª na maioria; 31ª no Ceará)."""
     return numero_2023 + (int(posse_atual(h)[:4]) - 2023) // 4
 
-ESCOPO = ("Projetos apresentados desde 1º/2/2023 (começo da legislatura atual): projetos de lei (PL), de lei complementar "
+ESCOPO = (f"Projetos apresentados desde 1º/2/{INICIO[:4]} (começo da legislatura atual): projetos de lei (PL), de lei complementar "
           "(PLP), de emenda à Constituição do estado (PEC), de decreto legislativo (PDL) e de resolução (PRC). "
           "Requerimentos, indicações, moções e emendas não entram.")
-ESCOPO_EN = ("Bills filed since February 1, 2023 (start of the current term): bills (PL), complementary bills (PLP), "
+ESCOPO_EN = (f"Bills filed since February 1, {INICIO[:4]} (start of the current term): bills (PL), complementary bills (PLP), "
              "amendments to the state Constitution (PEC), legislative decrees (PDL) and resolutions (PRC). Requests, "
              "suggestions to the government, motions and amendments are not included.")
 
@@ -284,9 +285,9 @@ def partido_sigla(txt: str | None) -> str | None:
 
 # ---------------------------------------------------------------- TSE
 def candidatos(uf: str) -> list[dict]:
-    """Candidatos a deputado estadual de 2022 que foram eleitos ou ficaram como suplentes (quem está no cargo hoje só
-    pode ter vindo daí)."""
-    return [c for c in regional.candidatos_tse(2022, {"DEPUTADO ESTADUAL"}, uf)
+    """Candidatos a deputado estadual que foram eleitos ou ficaram como suplentes na eleição da legislatura de hoje (quem
+    está no cargo só pode ter vindo daí)."""
+    return [c for c in regional.candidatos_tse(ANO_ELEICAO, {"DEPUTADO ESTADUAL"}, uf)
             if c["sit"].startswith("ELEITO") or c["sit"] == "SUPLENTE"]
 
 
@@ -297,10 +298,10 @@ def _parecido(a: str | None, b: str | None) -> bool:
 
 def casar_membros(uf: str, pessoas: list[dict], manual: dict | None = None) -> tuple[dict, list[str]]:
     """pessoas = [{"chave", "nome", "nomeCivil", "partido"}] da lista oficial; manual = {chave: SQ do TSE ou "-"}
-    (conferido à mão). Devolve ({chave: candidato do TSE ou None}, avisos para conferir)."""
+    (conferido à mão, vale para a eleição de 2022). Devolve ({chave: candidato do TSE ou None}, avisos para conferir)."""
     cands = candidatos(uf)
-    por_sq = {c["sq"]: c for c in regional.candidatos_tse(2022, {"DEPUTADO ESTADUAL"}, uf)}
-    manual = {str(k): v for k, v in (manual or {}).items()}
+    por_sq = {c["sq"]: c for c in regional.candidatos_tse(ANO_ELEICAO, {"DEPUTADO ESTADUAL"}, uf)}
+    manual = {str(k): v for k, v in (manual or {}).items()} if ANO_ELEICAO == 2022 else {}
     out, avisos, usados = {}, [], {}
     for p in pessoas:
         k = str(p["chave"])
@@ -321,7 +322,7 @@ def casar_membros(uf: str, pessoas: list[dict], manual: dict | None = None) -> t
         if c:
             usados[c["sq"]] = p["nome"]
         else:
-            avisos.append(f"{p['nome']} ({p.get('nomeCivil') or '-'}): sem candidato do TSE de 2022 ligado")
+            avisos.append(f"{p['nome']} ({p.get('nomeCivil') or '-'}): sem candidato do TSE de {ANO_ELEICAO} ligado")
         out[k] = c
     return out, avisos
 
@@ -359,7 +360,7 @@ def gravar(uf: str, casa: dict, membros: list[dict], extras: dict[str, dict], co
     if len(ids) != len(set(ids)):
         raise RuntimeError(f"{uf}: ids repetidos na lista oficial")
     notas = notas or []
-    _suplentes_2022(uf, membros, extras)
+    _suplentes(uf, membros, extras)
     dados = {
         "uf": uf, "ibge": None, "casa": casa["casa"], "casa_en": casa["casa_en"], "sigla": casa["sigla"], "site": casa["site"],
         "sic": casa.get("sic") or SIC.get(uf),
@@ -376,20 +377,20 @@ def gravar(uf: str, casa: dict, membros: list[dict], extras: dict[str, dict], co
     return {"casa": casa["sigla"], "membros": len(membros), "propostas": total, "cobertura": cobertura, "fonte": fonte_lista}
 
 
-def _suplentes_2022(uf: str, membros: list[dict], extras: dict[str, dict]) -> None:
-    """Quem está no cargo, mas ficou como suplente na eleição de 2022, não aparece na lista de eleitos do TSE: o perfil
+def _suplentes(uf: str, membros: list[dict], extras: dict[str, dict]) -> None:
+    """Quem está no cargo, mas ficou como suplente na eleição, não aparece na lista de eleitos do TSE: o perfil
     ganha a situação dele na eleição (TSE) e uma frase dizendo como chegou ao cargo."""
-    por_sq = {c["sq"]: c for c in regional.candidatos_tse(2022, {"DEPUTADO ESTADUAL"}, uf)}
+    por_sq = {c["sq"]: c for c in regional.candidatos_tse(ANO_ELEICAO, {"DEPUTADO ESTADUAL"}, uf)}
     for m in membros:
         c = por_sq.get(m["id"].rsplit("-", 1)[-1])
         x = extras.get(m["id"])
         if not c or x is None or c["sit"] != "SUPLENTE":
             continue
-        x.setdefault("eleicao", {"ano": 2022, "cargo": None, "votos": None, "situacao": "Suplente",
-                                 "fonte": fonte("TSE", f"Dados Abertos: candidaturas de 2022 ({uf}), situação de cada candidato",
-                                                "https://dadosabertos.tse.jus.br/dataset/candidatos-2022")})
-        x.setdefault("comoAssumiu", "Ficou como suplente na eleição de 2022 e depois assumiu uma vaga na Assembleia Legislativa")
-        x.setdefault("comoAssumiu_en", "Was an alternate in the 2022 election and later took a seat in the Legislative Assembly")
+        x.setdefault("eleicao", {"ano": ANO_ELEICAO, "cargo": None, "votos": None, "situacao": "Suplente",
+                                 "fonte": fonte("TSE", f"Dados Abertos: candidaturas de {ANO_ELEICAO} ({uf}), situação de cada candidato",
+                                                f"https://dadosabertos.tse.jus.br/dataset/candidatos-{ANO_ELEICAO}")})
+        x.setdefault("comoAssumiu", f"Ficou como suplente na eleição de {ANO_ELEICAO} e depois assumiu uma vaga na Assembleia Legislativa")
+        x.setdefault("comoAssumiu_en", f"Was an alternate in the {ANO_ELEICAO} election and later took a seat in the Legislative Assembly")
 
 
 def membro(pid: str, nome: str, nome_civil: str | None, partido: str | None, genero: str | None, foto: str | None,

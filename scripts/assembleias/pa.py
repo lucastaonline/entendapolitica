@@ -113,12 +113,35 @@ def _palavras_voto(n: str) -> set[str]:
 VOTO = {"sim": "Sim", "nao": "Não", "abstencao": "Abstenção", "nao votaram": "NR", "nao votou": "NR", "obstrucao": "Obstrução"}
 
 
-def votacoes(rede: Sessao, membros: list[dict]) -> dict[str, dict]:
+def _detalhe(rede: Sessao, url: str, idv: str) -> str:
+    """A página de uma votação. Às vezes o site responde com a página sem os votos: ela não vale (nem a guardada no cache,
+    que duraria 30 dias) e é pedida de novo uma vez."""
+    nome = f"votos/detalhe-{idv}.html"
+    det = rede.texto(url, nome, 24 * 30)
+    return det if 'class="voto-item"' in det else rede.texto(url, nome, 0)
+
+
+def manter_votacoes(catalogo: dict, por_pessoa: dict[str, dict], antes: dict, votos_antes: dict[str, list]) -> list[str]:
+    """Votação já publicada não some porque o site não a mostrou nesta leitura (a lista do mês só dá as 12 mais novas) nem
+    porque a página dela veio sem os votos: fica como estava, com os votos de quem segue na Casa. Muda catalogo e por_pessoa;
+    devolve as mantidas."""
+    lidas = {c for d in por_pessoa.values() for c in d}
+    ficam = [k for k in antes if k not in lidas]
+    for k in ficam:
+        catalogo[k] = antes[k]
+    for pid, votos in votos_antes.items():
+        for c, v in votos:
+            if c in ficam:
+                por_pessoa.setdefault(pid, {})[c] = [c, v, antes[c].get("data") or ""]
+    return ficam
+
+
+def votacoes(rede: Sessao, membros: list[dict]) -> tuple[dict[str, dict], list[str]]:
     """Votações nominais do Plenário: lista oficial de cada mês (/Home/Page/VotacoesNominais, até 12 por mês numa página) e
     o detalhe de cada votação (/Legislativo/DetalhesVotacaoNominal), com o voto de cada deputado."""
     import datetime as dt
     import time as _t
-    from comum import DADOS, chave_nome, data_iso, hoje, salvar_json, sem_acento, sem_mudar_data
+    from comum import DADOS, PESSOAS, chave_nome, data_iso, hoje, ler_json, salvar_json, sem_acento, sem_mudar_data
     pag = f"{SITE}/Home/Page/VotacoesNominais"
     aberta = False
     h = dt.date.fromisoformat(hoje())
@@ -156,7 +179,7 @@ def votacoes(rede: Sessao, membros: list[dict]) -> dict[str, dict]:
             cheios.append(f"{m:02d}/{a}")
         for idp, idv, titulo in re.findall(r"href='/Legislativo/DetalhesVotacaoNominal\?IdProposicao=(\d+)&IdVotacao=(\d+)'>([^<]+)</a>", lista):
             url = f"{SITE}/Legislativo/DetalhesVotacaoNominal?IdProposicao={idp}&IdVotacao={idv}"
-            det = rede.texto(url, f"votos/detalhe-{idv}.html", 24 * 30)
+            det = _detalhe(rede, url, idv)
             corpo = det[det.find('class="pauta-container"'):]
             cab = {k: texto_html(v) for k, v in re.findall(r"<strong>([^<:]+):</strong>(.*?)</td>", corpo, re.S)}
             chave = f"alepa-vot:{idv}"
@@ -182,6 +205,10 @@ def votacoes(rede: Sessao, membros: list[dict]) -> dict[str, dict]:
         log(f"  PA votações: nomes sem pessoa na lista de hoje: {sorted(sem_nome)[:15]}")
     fonte_v = fonte(VEICULO, "Votações nominais do Plenário (página oficial)", pag)
     arq_v = DADOS / "votacoes" / "alepa.json"
+    votos_antes = {m["id"]: ((ler_json(PESSOAS / f"{m['id']}.json") or {}).get("votacoes") or {}).get("votos") or [] for m in membros}
+    ficam = manter_votacoes(catalogo, por_pessoa, (ler_json(arq_v) or {}).get("votacoes") or {}, votos_antes)
+    if ficam:
+        log(f"  PA votações: {len(ficam)} já publicadas não vieram nesta leitura e continuam como estavam: {ficam[:15]}")
     if catalogo:
         dados = {"votacoes": dict(sorted(catalogo.items(), key=lambda kv: (kv[1]["data"] or "", kv[0]), reverse=True)),
                  "fonte": fonte_v, "atualizado": hoje()}

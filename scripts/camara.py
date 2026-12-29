@@ -16,8 +16,8 @@ Fontes (todas da Câmara dos Deputados):
   - API de Dados Abertos v2: lista dos deputados em exercício, ficha e histórico de cada um.
   - Arquivos em lote dos Dados Abertos: deputados, profissões, órgãos (comissões), proposições,
     autores, temas e votações. Um arquivo por ano, refeito todo dia pela Câmara.
-  - Cota parlamentar (CEAP): arquivos Ano-AAAA.csv.zip e a página de consulta do portal
-    (o arquivo não traz as passagens aéreas emitidas pelo sistema da Câmara, o SIGEPA; o portal traz).
+  - Cota parlamentar (CEAP): arquivos Ano-AAAA.csv.zip, conferidos por amostra na consulta do portal
+    (desde dezembro de 2026 o arquivo traz também as passagens aéreas do sistema da Câmara, o SIGEPA).
 
 Uso:
   python scripts/camara.py                       tudo
@@ -34,7 +34,6 @@ import json
 import os
 import re
 import sys
-import threading
 import time
 import urllib.error
 import urllib.request
@@ -80,8 +79,6 @@ MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "a
          "outubro", "novembro", "dezembro"]
 
 csv.field_size_limit(2 ** 31 - 1)
-TRAVA = threading.Lock()
-DIF_COTA: list[str] = []
 
 
 # =================================================================== rede e cache
@@ -128,16 +125,44 @@ def baixar_lote(url: str, nome: str, max_idade_h: float | None = 20, tentativas:
     raise RuntimeError(f"Falha ao baixar {url}: {erro}")
 
 
-def lote(nome: str, sufixo=None) -> Path:
+def ano_ja_publicado(ano: int) -> bool:
+    """O site já tem alguma votação, proposta ou despesa de deputado federal deste ano?"""
+    cat = (ler_json(DADOS / "votacoes" / "camara.json") or {}).get("votacoes") or {}
+    if any((v.get("data") or "").startswith(str(ano)) for v in cat.values()):
+        return True
+    for f in PESSOAS.glob("dep-*.json"):
+        p = ler_json(f) or {}
+        if (p.get("gastos") or {}).get("ano") == ano or any(
+                (x.get("data") or "").startswith(str(ano)) for x in (p.get("propostas") or {}).get("lista") or []):
+            return True
+    return False
+
+
+def do_ano(baixa, nome: str, ano) -> Path | None:
+    """O arquivo do ano. A Câmara só cria os arquivos de um ano quando há o que publicar: em janeiro e fevereiro o do ano
+    novo pode ainda não existir (404), e isso não pode parar a leitura de tudo. Só vale enquanto o site não tem nada
+    desse ano: depois, a falta do arquivo é falha e a leitura para, para os dados publicados ficarem como estão."""
+    try:
+        return baixa()
+    except RuntimeError as e:
+        if ano == ANO and HOJE[5:7] in ("01", "02") and "404" in str(e) and not ano_ja_publicado(ano):
+            log(f"  {nome}: a Câmara ainda não publicou o arquivo de {ano}")
+            return None
+        raise
+
+
+def lote(nome: str, sufixo=None) -> Path | None:
     arq = f"{nome}-{sufixo}.csv" if sufixo is not None else f"{nome}.csv"
-    return baixar_lote(f"{ARQ}/{nome}/csv/{arq}", arq)
+    return do_ano(lambda: baixar_lote(f"{ARQ}/{nome}/csv/{arq}", arq), arq, sufixo)
 
 
-def cota_zip(ano: int) -> Path:
-    return baixar_lote(f"{PORTAL}/cotas/Ano-{ano}.csv.zip", f"cota-{ano}.csv.zip")
+def cota_zip(ano: int) -> Path | None:
+    return do_ano(lambda: baixar_lote(f"{PORTAL}/cotas/Ano-{ano}.csv.zip", f"cota-{ano}.csv.zip"), f"cota-{ano}", ano)
 
 
-def ler_csv(caminho: Path):
+def ler_csv(caminho: Path | None):
+    if caminho is None:
+        return
     with open(caminho, encoding="utf-8-sig", newline="") as f:
         yield from csv.DictReader(f, delimiter=";")
 
@@ -601,10 +626,10 @@ def txt_lei(lei: dict | None, tipo: str) -> str:
 
 
 # =================================================================== votações
-def lote_vot(nome: str, ano: int, idade: float | None = 20) -> Path:
+def lote_vot(nome: str, ano: int, idade: float | None = 20) -> Path | None:
     """Arquivo anual de votações (idade = horas até baixar de novo; None = usa o cache como estiver)."""
     arq = f"{nome}-{ano}.csv"
-    return baixar_lote(f"{ARQ}/{nome}/csv/{arq}", arq, max_idade_h=idade)
+    return do_ano(lambda: baixar_lote(f"{ARQ}/{nome}/csv/{arq}", arq, max_idade_h=idade), arq, ano)
 
 
 def ler_votacoes(ids: set[str], idade: float | None = 20) -> tuple[dict, dict]:
@@ -738,128 +763,119 @@ def bloco_votacoes(dep: str, itens: dict, votos: dict) -> dict:
 
 
 # =================================================================== gastos (cota parlamentar)
-RE_TIPO_COTA = re.compile(r'id="linkSumarizado(\d+)"[^>]*>\s*([^<]+?)\s*</a>', re.S)
-RE_VAL_COTA = re.compile(r'id="sumarizado(\d+)"[^>]*>\s*(-?)\s*R\$\s*(-?[\d.,]+)', re.S)  # "-R$ 158,41" = estorno
+URL_COTA = (PORTAL + "/cota-parlamentar/resultado-pesquisa-1?tipoPesquisa=deputado&dataInicial={ini}&dataFinal={fim}"
+            "&tipoDetalhe=T&tipoSolicitante=D&idSolicitante={nu}&legislatura={leg}")
+RE_TOTAL_COTA = re.compile(r"Total gasto:\s*(?:<[^>]+>\s*)*(-?)\s*R\$\s*(-?[\d.]+,\d\d)")
+AMOSTRA_COTA = 6      # deputados conferidos na consulta do portal em cada leitura
 
 
 def valor_br(s: str) -> float:
     return float(s.replace(".", "").replace(",", "."))
 
 
+def valor_liquido(r: dict) -> float:
+    """O valor líquido de uma despesa. Desde 22/12/2026 o arquivo traz as despesas reembolsadas com o sinal trocado
+    (documento de 250,00 com líquido de -250,00), nos quatro anos; a consulta do portal mostra as mesmas despesas
+    positivas. Estorno de verdade (passagem cancelada) tem o próprio documento negativo e continua negativo."""
+    doc, liq = float(r["vlrDocumento"] or 0), float(r["vlrLiquido"] or 0)
+    return -liq if doc > 0 and liq < 0 else liq
+
+
 def ler_cota_csv(ids: set[str]) -> dict:
-    """Soma do valor líquido por deputado, ano, mês e tipo (arquivos oficiais). Serve de conferência
-    e de reserva se a página do portal falhar. Também dá o nuDeputadoId usado pelo portal."""
-    nu, soma = {}, defaultdict(lambda: defaultdict(float))
-    ultimo = 0
+    """Soma do valor líquido por deputado, ano, mês e tipo (arquivos oficiais) e o nuDeputadoId usado pelo portal.
+    "ano" é o ano mostrado no perfil: o atual, ou o anterior enquanto não há nenhuma despesa lançada no atual."""
+    nu, soma, ultimo = {}, defaultdict(lambda: defaultdict(float)), defaultdict(int)
     for ano in range(ANO_VOT, ANO + 1):
-        z = zipfile.ZipFile(cota_zip(ano))
+        arquivo = cota_zip(ano)
+        if arquivo is None:
+            continue
+        z = zipfile.ZipFile(arquivo)
         with z.open(z.namelist()[0]) as f:
             for r in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig", newline=""), delimiter=";"):
                 ide = r["ideCadastro"]
                 mes = int(r["numMes"] or 0)
                 a = int(r["numAno"] or 0)
-                if a == ANO and mes:
-                    ultimo = max(ultimo, mes)
                 if ide not in ids:
                     continue
                 if r["nuDeputadoId"]:
                     nu[ide] = r["nuDeputadoId"]
                 if (a, mes) < (ANO_VOT, 2):
-                    continue  # janeiro de 2023 ainda é a legislatura anterior
-                soma[ide][(a, mes, r["txtDescricao"])] += float(r["vlrLiquido"] or 0)
-    return {"nu": nu, "soma": soma, "ultimo_mes": ultimo or None}
+                    continue  # janeiro do ano da posse ainda é a legislatura anterior
+                ultimo[a] = max(ultimo[a], mes)
+                soma[ide][(a, mes, r["txtDescricao"])] += valor_liquido(r)
+    ano = ANO if ultimo[ANO] or ANO == ANO_VOT else ANO - 1
+    return {"nu": nu, "soma": soma, "ano": ano, "ultimo_mes": ultimo[ano] or None}
 
 
-def nu_pelo_portal(dep: str) -> str | None:
-    """nuDeputadoId (código da cota) pela página de consulta, para quem não aparece nos arquivos."""
-    url = f"{PORTAL}/cota-parlamentar/consulta-cota-parlamentar?ideDeputado={dep}&dataInicio=02{ANO_VOT}&dataFim=12{ANO}"
+def url_cota(nu: str | None, ini: str, fim: str) -> str:
+    if not nu:
+        return f"{PORTAL}/cota-parlamentar/"
+    return URL_COTA.format(ini=ini.replace("/", "%2F"), fim=fim.replace("/", "%2F"), nu=nu, leg=LEG_ATUAL)
+
+
+def total_no_portal(nu: str, ano: int) -> float | None:
+    """Total do ano na consulta do portal (None = a página não respondeu ou mudou)."""
+    ini = 2 if ano == ANO_VOT else 1
+    time.sleep(1)
     try:
-        b = baixar(url, CC / "cota" / f"{dep}-consulta.html", max_idade_h=20, tentativas=3, timeout=60).decode("utf-8", "replace")
+        b = baixar(url_cota(nu, f"{ini:02d}/{ano}", f"12/{ano}"), tentativas=2, timeout=60).decode("utf-8", "replace")
     except Exception:
         return None
-    m = re.search(r"nuDeputadoId=(\d+)", b)
-    return m.group(1) if m else None
+    m = RE_TOTAL_COTA.search(html.unescape(b))
+    return (-1 if m.group(1) else 1) * valor_br(m.group(2)) if m else None
 
 
-def cota_portal(dep: str, nu: str, ini: str, fim: str) -> dict | None:
-    """Página 'sumarizado' do portal (mesmos valores do arquivo + passagens SIGEPA). {tipo: valor}."""
-    url = (f"{PORTAL}/cota-parlamentar/sumarizado?nuDeputadoId={nu}&dataInicio={ini}&dataFim={fim}&despesa="
-           f"&nomeHospede=&nomePassageiro=&nomeFornecedor=&cnpjFornecedor=&numDocumento=&sguf="
-           f"&filtroNivel1=1&filtroNivel2=2&filtroNivel3=3")
-    time.sleep(PAUSA)
-    try:
-        b = baixar(url, CC / "cota" / f"{dep}-{ini.replace('/', '')}-{fim.replace('/', '')}.html",
-                   max_idade_h=20, tentativas=2, timeout=60).decode("utf-8", "replace")
-    except Exception as e:
-        # o portal devolve erro 500 quando o período não tem despesas (tratado em bloco_gastos)
-        return None
-    tipos = {m.group(1): html.unescape(m.group(2)) for m in RE_TIPO_COTA.finditer(b)}
-    vals = {m.group(1): (-1 if m.group(2) else 1) * valor_br(m.group(3)) for m in RE_VAL_COTA.finditer(b)}
-    if tipos.keys() != vals.keys():
-        return None
-    if not tipos and "Resultado da pesquisa" not in b:
-        return None  # página diferente do esperado
-    out = defaultdict(float)
-    for k, t in tipos.items():
-        out[limpa(t)] += vals[k]
-    return dict(out)
+def total_do_ano(cota: dict, dep: str) -> float:
+    return sum(v for (a, _, _), v in cota["soma"].get(dep, {}).items() if a == cota["ano"])
 
 
-def bloco_gastos(dep: str, cota: dict, conferencia: Counter) -> dict:
-    nu = cota["nu"].get(dep) or nu_pelo_portal(dep)
-    soma = cota["soma"].get(dep, {})
-    mes = cota["ultimo_mes"] or int(HOJE[5:7])
+def cota_confere(cota: dict) -> bool:
+    """Confere o arquivo com a consulta do portal numa amostra que muda a cada dia. Só reprova com divergência grande
+    (mais de 5%) na maioria: o portal e o arquivo não são refeitos na mesma hora."""
+    com = sorted(d for d in cota["soma"] if cota["nu"].get(d) and total_do_ano(cota, d))
+    if not com:
+        return True
+    ini = datetime.date.fromisoformat(HOJE).toordinal() * AMOSTRA_COTA
+    lidos = [(d, total_do_ano(cota, d), total_no_portal(cota["nu"][d], cota["ano"]))
+             for d in sorted({com[(ini + k * 83) % len(com)] for k in range(AMOSTRA_COTA)})]
+    lidos = [x for x in lidos if x[2] is not None]
+    ruins = [x for x in lidos if abs(x[1] - x[2]) > max(1.0, 0.05 * abs(x[2]))]
+    log(f"  conferência na consulta do portal: {len(lidos)} de {AMOSTRA_COTA} lidos, {len(ruins)} diferentes {ruins or ''}")
+    return len(ruins) * 2 <= len(lidos)
 
-    def do_csv(a0, m0, a1, m1):
-        out = defaultdict(float)
-        for (a, m, t), v in soma.items():
-            if (a0, m0) <= (a, m) <= (a1, m1):
-                out[t] += v
-        return out
 
-    ano_csv = do_csv(ANO, 1, ANO, 12)
-    mand_csv = do_csv(ANO_VOT, 2, ANO, 12)
-    ano_p = cota_portal(dep, nu, f"1/{ANO}", f"12/{ANO}") if nu else None
-    mand_p = cota_portal(dep, nu, f"2/{ANO_VOT}", f"12/{ANO}") if nu else None
-    if nu and ano_p is None and mand_p is not None:
-        # o portal responde erro 500 quando o período não tem nenhuma despesa: ano = mandato - anos anteriores
-        antes = cota_portal(dep, nu, f"2/{ANO_VOT}", f"12/{ANO - 1}")
-        if antes is not None:
-            ano_p = {t: v - antes.get(t, 0.0) for t, v in mand_p.items()}
-    url = f"{PORTAL}/cota-parlamentar/consulta-cota-parlamentar?ideDeputado={dep}&dataInicio=01{ANO}&dataFim=12{ANO}"
-    periodo = f"janeiro a {MESES[mes - 1]} de {ANO}" if mes > 1 else f"janeiro de {ANO}"
+def bloco_gastos(dep: str, cota: dict) -> dict:
+    ano, mes, soma = cota["ano"], cota["ultimo_mes"] or int(HOJE[5:7]), cota["soma"].get(dep, {})
+    por_tipo = defaultdict(float)
+    for (a, _, t), v in soma.items():
+        if a == ano:
+            por_tipo[limpa(t)] += v
+    ini = 2 if ano == ANO_VOT else 1
+    periodo = (f"{MESES[ini - 1]} a {MESES[mes - 1]} de {ano}" if mes > ini else f"{MESES[ini - 1]} de {ano}")
     ate = f"lançamentos até {HOJE[8:10]}/{HOJE[5:7]}/{ANO}"
-    if ano_p is not None and mand_p is not None:
-        dif = False
-        # conferência: o que está no arquivo deve bater com o portal (o portal tem a mais SIGEPA e outros itens)
-        for base, port in ((ano_csv, ano_p), (mand_csv, mand_p)):
-            for t, v in base.items():
-                if abs(port.get(limpa(t), 0.0) - v) > 0.01:
-                    dif = True
-        with TRAVA:
-            conferencia["portal"] += 1
-            if dif:
-                conferencia["diferenca"] += 1
-                DIF_COTA.append(dep)
-        por_tipo, total, total_m = ano_p, sum(ano_p.values()), sum(mand_p.values())
-        titulo = (f"Cota parlamentar (CEAP) de {ANO}: valor líquido de {periodo} ({ate}), "
-                  f"pela consulta oficial do portal da Câmara")
-    elif not nu and not soma:
-        with TRAVA:
-            conferencia["sem_despesa"] += 1
-        por_tipo, total, total_m = {}, 0.0, 0.0
-        titulo = f"Cota parlamentar (CEAP) de {ANO}: nenhuma despesa lançada para este mandato ({ate})"
-    else:
-        with TRAVA:
-            conferencia["arquivo"] += 1
-            DIF_COTA.append(f"{dep}(arquivo)")
-        por_tipo, total, total_m = ano_csv, sum(ano_csv.values()), sum(mand_csv.values())
-        titulo = (f"Cota parlamentar (CEAP) de {ANO}: valor líquido de {periodo} ({ate}), pelo arquivo de dados abertos "
-                  f"(a consulta do portal falhou; o arquivo não traz passagens aéreas do sistema da Câmara, o SIGEPA)")
+    titulo = (f"Cota parlamentar (CEAP) de {ano}: valor líquido de {periodo} ({ate}), pelo arquivo de dados abertos da Câmara"
+              if soma else f"Cota parlamentar (CEAP) de {ano}: nenhuma despesa lançada para este mandato ({ate})")
     lista = [{"tipo": nome_despesa(t), "valor": round(v, 2)} for t, v in por_tipo.items() if abs(v) >= 0.005]
     lista.sort(key=lambda x: (-x["valor"], chave_nome(x["tipo"])))
-    return {"ano": ANO, "total": round(total, 2), "porTipo": lista, "mandatoTotal": round(total_m, 2), "desde": INICIO_LEG[:7],
-            "fonte": fonte(VEIC, titulo, url, HOJE)}
+    return {"ano": ano, "total": round(sum(por_tipo.values()), 2), "porTipo": lista,
+            "mandatoTotal": round(sum(soma.values()), 2), "desde": INICIO_LEG[:7],
+            "fonte": fonte(VEIC, titulo, url_cota(cota["nu"].get(dep), f"{ini:02d}/{ano}", f"12/{ano}"), HOJE)}
+
+
+def gastos_dos_deputados(ids: set[str], cota: dict) -> dict:
+    """{dep: gastos}. O que já está publicado só é trocado por uma leitura boa: se o arquivo não confere com o portal, ou
+    se o total do mandato encolheu demais na maioria dos deputados (o que já foi gasto não some: em 26/11 e em 22/12/2026
+    o arquivo mudou e os totais despencaram), ficam os valores salvos."""
+    novos = {d: bloco_gastos(d, cota) for d in ids}
+    salvos = {d: (ler_json(PESSOAS / f"dep-{d}.json") or {}).get("gastos") for d in ids}
+    salvos = {d: g for d, g in salvos.items() if g and g.get("desde") == INICIO_LEG[:7] and (g.get("mandatoTotal") or 0) > 1000}
+    caiu = [d for d, g in salvos.items() if novos[d]["mandatoTotal"] < 0.9 * g["mandatoTotal"]]
+    if (len(salvos) >= 20 and len(caiu) * 5 > len(salvos)) or not cota_confere(cota):
+        log(f"  AVISO: arquivo da cota não confere (total do mandato caiu em {len(caiu)} de {len(salvos)}): ficam os gastos salvos")
+        return {d: salvos.get(d) for d in ids}
+    if caiu:
+        log(f"  AVISO: total do mandato caiu mais de 10% em {len(caiu)} deputados: {caiu[:20]}")
+    return novos
 
 
 # =================================================================== montagem
@@ -868,7 +884,7 @@ def fontes_perfil(dep: str) -> list[dict]:
         fonte(VEIC, f"Página do(a) deputado(a) {dep} no portal da Câmara", f"{PORTAL}/deputados/{dep}", HOJE),
         fonte(VEIC, f"Dados Abertos: ficha e histórico do(a) deputado(a) {dep}", f"{API}/deputados/{dep}", HOJE),
         fonte(VEIC, "Dados Abertos: arquivos de proposições, autores, temas, órgãos e votações", DOC_ARQUIVOS, HOJE),
-        fonte(VEIC, "Cota parlamentar (CEAP): consulta no portal e arquivos Ano-AAAA.csv.zip",
+        fonte(VEIC, "Cota parlamentar (CEAP): arquivos Ano-AAAA.csv.zip e consulta no portal",
               f"{PORTAL}/cota-parlamentar/", HOJE),
     ]
 
@@ -1055,12 +1071,8 @@ def main():
 
     log("Cota parlamentar")
     cota = ler_cota_csv(ids)
-    conferencia = Counter()
-    gastos = dict(zip(sorted(ids), em_paralelo(lambda d: bloco_gastos(d, cota, conferencia), sorted(ids))))
-    log(f"  portal: {conferencia['portal']}, sem nenhuma despesa: {conferencia['sem_despesa']}, só arquivo: {conferencia['arquivo']}, "
-        f"categorias do arquivo diferentes do portal: {conferencia['diferenca']} deputados ({time.time() - t0:.0f}s)")
-    if conferencia["arquivo"]:
-        log(f"  AVISO: gastos pelo arquivo (portal falhou): {[d for d in DIF_COTA if d.endswith('(arquivo)')]}")
+    gastos = gastos_dos_deputados(ids, cota)
+    log(f"  {sum(1 for d in ids if cota['soma'].get(d))} de {len(ids)} com despesas no mandato ({time.time() - t0:.0f}s)")
 
     simples = carregar_simples()
     escritos = 0

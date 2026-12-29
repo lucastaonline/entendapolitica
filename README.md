@@ -277,8 +277,9 @@ As Câmaras Municipais entram de dois jeitos, sempre lendo só o sistema oficial
 O que cada Câmara com SAPL dá (`scripts/camaras/_sapl.py`, só a API pública `<endereço>/api/` do Interlegis):
 1. **quem está no cargo hoje** (legislatura atual, mandatos e o campo "ativo"), ligado ao candidato do TSE de 2024 pelo nome
    (`ver-<IBGE>-<SQ>`). Conferência: o número de vereadores ativos tem de ser igual ao de vagas (eleitos em 2024) e pelo
-   menos 70% deles têm de ser achados no TSE; se não bater, a página continua com a lista do TSE e as propostas entram só
-   para quem foi ligado sem dúvida (as notas da Câmara dizem por quê);
+   menos 70% deles têm de ser achados no TSE; se não bater, fica a última lista que passou nesta legislatura, com a data
+   dela na página (`listaDe` no arquivo da Câmara); sem nenhuma, a página continua com a lista do TSE. As propostas entram só
+   para quem foi ligado sem dúvida (teste: `python testes/lista_camara_robo.py`);
 2. as **propostas desde 1º/1/2025** (projetos de lei, de lei complementar, de emenda à Lei Orgânica, de decreto legislativo e
    de resolução), com autor ou coautor e a situação (a da última tramitação e a norma ligada: "virou lei");
 3. o **prefeito** (`pref-<IBGE>`): os projetos que a prefeitura mandou à Câmara desde a posse (ou desde que assumiu, se era

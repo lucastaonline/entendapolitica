@@ -652,7 +652,7 @@ def montar_cidade(b: dict, sigi: dict, diarios: dict, nomes_assoc: dict) -> dict
 def iri(url: str | None) -> str | None:
     """Endereço mais curto e legível: '%C3%A7' vira 'ç' (os navegadores aceitam os dois). Só as letras acentuadas são
     trocadas; '%20', '%2F' e outros sinais continuam como estão."""
-    if not url:
+    if not url or re.fullmatch(r"https?:/*", url.strip()):
         return None
 
     def troca(m):
@@ -674,6 +674,10 @@ def _nome_proprio_diario(nome_cidade: str) -> str:
 MIN_CIDADES_PLATAFORMA = 3
 NAO_DIARIO = re.compile(r"in\.gov\.br|e-diariooficial\.com|play\.google|apps\.apple|esic\.|/esic|ouvidoria|"
                         r"controlepublicacao|/login|painel\.|:\d{3,5}/|noticia|/blog/|/post/")
+# Outros serviços do fornecedor (folha, protocolo, nota fiscal, painel, entrada com senha) e a página inicial dele: aparecem
+# no rodapé ou no menu da página do Diário, mas não são o Diário.
+OUTRO_SERVICO = re.compile(r"//minhafolha\.|//protocolo\.|//nfs?e[\-.]|//(www\.)?portalfacil\.com\.br/?$|painel\.|/login|"
+                           r"ouvidoria|/noticias?(/|$)")
 NOMES_HOST = {  # plataformas compartilhadas que não estão em _paginas.PLATAFORMAS (nome que aparece no próprio site)
     "diarioficialdosmunicipios.org": "Diário Oficial dos Municípios (diarioficialdosmunicipios.org)",
     "diariooficialdasprefeituras.org": "Diário Oficial das Prefeituras, Municípios e Câmaras (diariooficialdasprefeituras.org)",
@@ -700,7 +704,7 @@ def hosts_diario() -> dict[str, int]:
 
 def _link_de_diario(link: str | None, texto: str | None) -> bool:
     """O link é mesmo do Diário Oficial? (não é notícia, nem a cidade "Dom Expedito Lopes", nem o DOU)"""
-    if not link or NAO_DIARIO.search(link.lower()) or P.parece_noticia(link) or re.search(r"/20\d\d/\d\d/", link):
+    if not link or NAO_DIARIO.search(link.lower()) or OUTRO_SERVICO.search(link.lower()) or P.parece_noticia(link) or re.search(r"/20\d\d/\d\d/", link):
         return False
     if re.search(r"diario|imprensa-?oficial|jornaloficial|jornal-oficial|doem\.|/dom\b|//dom\.|diariomunicipal",
                  link.lower()):
@@ -734,7 +738,10 @@ def _escolher_diario(b: dict, pref: dict, diarios: dict, nomes_assoc: dict) -> d
     if not _link_de_diario(link, pref.get("diarioTexto")):
         link = None
     pag = pref.get("diarioPagina") or {}
-    alvo = (pag.get("plataforma") if link else None) or link
+    plataforma = pag.get("plataforma")
+    if plataforma and OUTRO_SERVICO.search(plataforma.lower()):
+        plataforma = None    # o endereço achado dentro da página não é o do Diário (rodapé do fornecedor, folha...)
+    alvo = (plataforma if link else None) or link
     pid, pnome = P.plataforma_diario(alvo) if alvo else (None, None)
     if alvo and pid != "propria":
         if pid == "sigpub":
@@ -923,6 +930,8 @@ def manter_publicado(novo: dict, velho: dict | None, b: dict) -> dict:
     uf, ibge = b.get("uf"), b.get("ibge")
     for parte in ("camara", "prefeitura"):
         n, v = novo.get(parte) or {}, velho.get(parte) or {}
+        if OUTRO_SERVICO.search(((v.get("diarioOficial") or {}).get("url") or "").lower()):
+            v = {**v, "diarioOficial": None}    # publicado antes de o filtro conhecer esse endereço
         if not v.get("site") or (v.get("conferido") or "") < limite or alheio(v["site"], uf, ibge):
             continue
         h = _host(v["site"])

@@ -248,6 +248,22 @@ def mandato_atual(p: dict, fic: dict, titulares: dict) -> tuple[dict, list[dict]
     return mand, anteriores
 
 
+def marcar_fora(ids: set[str]) -> list[str]:
+    """Perfis de quem não está mais na lista de senadores em exercício: a página fica (as votações apontam para ela), mas para
+    de dizer que a pessoa está em exercício. Se ela voltar, o perfil é refeito na leitura seguinte."""
+    fora = []
+    for arq in sorted(PESSOAS.glob("sen-*.json")):
+        p = ler_json(arq) or {}
+        mand = p.get("mandato") or {}
+        if arq.stem in ids or mand.get("situacao") != "Em exercício":
+            continue
+        mand["situacao"] = "Fora do exercício"
+        mand["obs"] = f"Não está em exercício no Senado. Os dados desta página vão até {data_br(p.get('atualizado'))}."
+        salvar_json(arq, p)
+        fora.append(arq.stem)
+    return fora
+
+
 def info_titular(cod_t: str) -> dict:
     """Último afastamento do titular (renúncia, falecimento, licença...)."""
     try:
@@ -886,12 +902,30 @@ def bloco_votacoes(votos: dict, detalhes: dict, nome_civil: str, cod=None) -> di
 
 
 # ---------------------------------------------------------------- gastos (CEAPS)
+def ceaps_do_ano(ano: int, ano_atual: int) -> list:
+    """As despesas de um ano. O Senado só abre o ano novo quando publica a primeira despesa (até lá responde 404), e isso
+    não pode parar a leitura de tudo. Só vale enquanto o site não tem gasto desse ano: depois, o 404 é falha e a leitura
+    para, para os dados publicados ficarem como estão."""
+    try:
+        return L(api(f"{ADM}/senadores/despesas_ceaps/{ano}", f"ceaps/{ano}.json", 20 if ano == ano_atual else 24 * 30, timeout=900))
+    except RuntimeError as e:
+        if ano != ano_atual or hoje()[5:7] not in ("01", "02", "03", "04") or "404" not in str(e) or any(
+                g.get("ano") == ano and g.get("total") for g in
+                ((ler_json(f) or {}).get("gastos") or {} for f in PESSOAS.glob("sen-*.json"))):
+            raise
+        log(f"  CEAPS: o Senado ainda não publicou as despesas de {ano}")
+        return []
+
+
 def ceaps() -> tuple[dict, dict]:
+    """Gastos por senador: total e tipos do ano mais recente com despesa publicada, e o total do mandato."""
     ano_atual = int(hoje()[:4])
     por = collections.defaultdict(lambda: {"ano": 0.0, "tipos": collections.defaultdict(float), "mandato": 0.0})
-    meta = {"ano": ano_atual, "ultimoMes": None}
-    for ano in range(int(INICIO_LEG[:4]), ano_atual + 1):
-        d = L(api(f"{ADM}/senadores/despesas_ceaps/{ano}", f"ceaps/{ano}.json", 20 if ano == ano_atual else 24 * 30, timeout=900))
+    lidos = {ano: ceaps_do_ano(ano, ano_atual) for ano in range(int(INICIO_LEG[:4]), ano_atual + 1)}
+    # começo do ano, sem nenhuma despesa publicada: a página mostra o ano anterior (se é deste mandato), não um zero
+    mostra = ano_atual if lidos[ano_atual] or ano_atual - 1 not in lidos else ano_atual - 1
+    meta = {"ano": mostra, "ultimoMes": None}
+    for ano, d in lidos.items():
         for r in d:
             cod = str(r.get("codSenador") or "")
             try:
@@ -903,7 +937,7 @@ def ceaps() -> tuple[dict, dict]:
                 continue
             if (a, m) >= (int(INICIO_LEG[:4]), int(INICIO_LEG[5:7])):
                 por[cod]["mandato"] += valor
-            if a == ano_atual:
+            if a == mostra:
                 por[cod]["ano"] += valor
                 tipo = limpa(r.get("tipoDespesa")) or "Outros"
                 por[cod]["tipos"][tipo.rstrip(".")] += valor
@@ -1081,6 +1115,9 @@ def main():
         }
         arq = DADOS / "senado.json"
         salvar_json(arq, sem_mudar_datas(geral, arq))
+        if len(membros) >= 75:
+            for x in marcar_fora({m["id"] for m in membros}):
+                log(f"  {x}: não está mais em exercício")
     log(f"Pronto: {len(membros)} senadores em {time.time() - t0:.0f}s. Situações em {CS / 'situacoes.txt'}")
     log("  status: " + ", ".join(f"{k}={v}" for k, v in sorted(por_status.items())))
 

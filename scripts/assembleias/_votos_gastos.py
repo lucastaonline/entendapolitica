@@ -28,6 +28,7 @@ from mandatos import mes_ano
 
 from ._sse_comum import bloco_gastos  # noqa: F401  (re-exportado: o mesmo formato para todas as Casas)
 
+_ANO = regional.INICIO_ESTADUAL[:4]  # o ano da posse da legislatura em curso
 VOTOS_RESUMO = ("Sim", "Não", "Abstenção", "Obstrução")
 
 
@@ -60,7 +61,7 @@ def bloco_votacoes(itens: list[dict], escopo: str, escopo_en: str, fonte_v: dict
     return {"escopo": escopo, "escopo_en": escopo_en, "resumo": resumo, "fonte": fonte_v, "lista": lista}
 
 
-def escopo_votos(sigla: str, desde_pt: str = "1º/2/2023", desde_en: str = "February 1, 2023", extra: tuple[str, str] | None = None,
+def escopo_votos(sigla: str, desde_pt: str = f"1º/2/{_ANO}", desde_en: str = f"February 1, {_ANO}", extra: tuple[str, str] | None = None,
                  artigo: str = "da") -> tuple[str, str]:
     pt = f"Votações nominais (com o voto de cada deputado) no Plenário {artigo} {sigla} desde {desde_pt}"
     en = f"Roll-call votes (where each member's vote is recorded) in the full {sigla} since {desde_en}"

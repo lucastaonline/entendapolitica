@@ -34,6 +34,11 @@ jobs:
 
       - run: pip install pillow
 
+      # a rodada leva horas e pode atravessar a meia-noite: todos os scripts usam o dia em que ela começou (Brasília), para
+      # não misturar dois mandatos num dia de posse
+      - name: Dia da rodada
+        run: echo "SITE_HOJE=$(TZ=America/Sao_Paulo date +%Y-%m-%d)" >> "$GITHUB_ENV"
+
       # arquivos grandes do TSE: os de eleições encerradas não mudam mais. O nome do cache muda quando uma eleição
       # fecha (1º de fevereiro do ano seguinte), para os arquivos dela entrarem no cache novo.
       - name: Nome do cache do TSE
@@ -176,9 +181,10 @@ jobs:
         run: |
           git config user.name "lucastaonline"
           git config user.email "31556507+lucastaonline@users.noreply.github.com"
+          # o site só é publicado no dia 1º do mês, num dia de posse (ou na 1ª rodada depois, se a do dia não publicou) ou
+          # quando pedido (scripts/publicar_hoje.py, que anota a publicação em dados/publicado.json)
+          if [ "$(python scripts/publicar_hoje.py --gravar)" = "sim" ]; then marca=" [publicar]"; else marca=""; fi
           git add -A dados img/pessoas 'sitemap*.xml'
-          # o site só é publicado no dia 1º do mês, num dia de posse ou quando pedido (scripts/publicar_hoje.py)
-          if [ "$(python scripts/publicar_hoje.py)" = "sim" ]; then marca=" [publicar]"; else marca=""; fi
           if git diff --cached --quiet && [ -z "$marca" ]; then
             echo "Nada mudou."
           else

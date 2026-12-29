@@ -196,6 +196,8 @@ class Rede:
         if self._robots(url) == "erro":
             raise Falha(f"{urllib.parse.urlsplit(url).netloc} não respondeu (nem o robots.txt abriu)")
         if not self.pode(url):
+            if self._robots(url) == "fechado":
+                raise Falha(f"{urllib.parse.urlsplit(url).netloc} recusou até o robots.txt; sem ele, nada é lido")
             raise Falha(f"o robots.txt não deixa ler {url}")
         try:
             corpo = self._abre(url)
@@ -942,6 +944,13 @@ def avisa(txt: str) -> None:
         print(f"::warning title=STF::{txt}", flush=True)
 
 
+def sem_leitura(conf: str | None, motivo: str) -> None:
+    """Fica o arquivo de antes. Depois de duas leituras perdidas, isso vira aviso no resumo do robô, para alguém conferir."""
+    txt = f"{motivo}. Fica o arquivo de antes ({conf or 'nenhum'})."
+    velho = not conf or (dt.date.fromisoformat(hoje()) - dt.date.fromisoformat(conf)).days >= 2 * DIAS_ENTRE_LEITURAS
+    (avisa if velho else lambda t: log("STF: " + t))(txt)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--agora", action="store_true", help="lê já, mesmo sem ter passado uma semana")
@@ -959,11 +968,11 @@ def main() -> None:
     try:
         novo = montar(rede, antigo)
     except Falha as e:
-        log(f"STF: {e}. Fica o arquivo de antes ({conf or 'nenhum'}).")
+        sem_leitura(conf, str(e))
         return
     prob = conferir(novo)
     if prob:
-        log("STF: leitura incompleta, fica o arquivo de antes: " + "; ".join(prob))
+        sem_leitura(conf, "leitura incompleta: " + "; ".join(prob))
         return
     if a.cache and conf:  # sem rede, os sites não foram conferidos de novo: fica a data da última leitura
         novo["conferido"] = conf

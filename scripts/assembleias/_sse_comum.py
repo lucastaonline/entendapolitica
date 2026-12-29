@@ -417,6 +417,14 @@ def resumo_status(listas) -> dict:
 NOME_GASTOS = ("Verba indenizatória", "Expense allowance (verba indenizatória)")
 
 
+def ano_sem_arquivo(uf: str, ano: int, erro: Exception) -> bool:
+    """True quando o arquivo anual de gastos ainda não existe (404) no começo do ano e o site não tem gasto desse ano: a Casa
+    ainda não publicou nada, e o resto da leitura segue. Em qualquer outro caso é falha."""
+    h = hoje()
+    return "HTTP Error 404" in str(erro) and str(ano) == h[:4] and h[5:7] in ("01", "02", "03", "04") and not any(
+        ((ler_json(f) or {}).get("gastos") or {}).get("ano") == ano for f in (DADOS / "pessoas").glob(f"dest-{uf}-*.json"))
+
+
 def bloco_gastos(linhas: list[tuple[str, str, float]], fonte_gastos: dict, inicio: str = regional.INICIO_ESTADUAL,
                  nome: tuple[str, str] = NOME_GASTOS) -> dict | None:
     """linhas = [(mês "AAAA-MM", tipo de despesa, valor reembolsado)] de uma pessoa. Mesmo formato dos gastos federais:

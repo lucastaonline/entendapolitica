@@ -5,14 +5,17 @@ Sem servidor e sem internet. Usa cópias em .cache/stf/teste/ (o dados/stf.json 
 2. o STF responde (cache) mas o Senado cai: cada ministro fica com o bloco do Senado de antes;
 3. a página do STF volta com menos ministros do que o mínimo: a leitura é recusada e o arquivo de antes fica;
 4. a composição muda (alguém sai, alguém entra, troca a presidência, muda a Turma, chega uma indicação): o log avisa;
-5. o robô diário não lê de novo antes de uma semana (sai sem nenhum pedido).
+5. o robô diário não lê de novo antes de uma semana (sai sem nenhum pedido);
+6. o STF recusa até o robots.txt: nada é lido e, depois de duas semanas, o robô avisa.
 Uso: python testes/stf_robo.py"""
 import contextlib
 import copy
+import datetime as dt
 import io
 import json
 import shutil
 import sys
+import urllib.error
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -69,7 +72,7 @@ def main():
 
     # 2. o STF (cache) responde, o Senado não: fica o bloco do Senado de antes
     stf.CS = T / "cache-so-stf"
-    shutil.copytree(RAIZ / ".cache" / "stf" / "stf", stf.CS / "stf")
+    shutil.copytree(RAIZ / ".cache" / "stf" / "stf", stf.CS / "stf", copy_function=shutil.copyfile)
     log = roda("--agora")
     novo = json.loads(arq.read_text(encoding="utf-8"))
     velho = json.loads(antes.decode("utf-8"))
@@ -82,7 +85,7 @@ def main():
     # 3. a página do STF volta quebrada (só 3 ministros): a leitura é recusada
     shutil.copy(real, arq)
     stf.CS = T / "cache-quebrado"
-    shutil.copytree(RAIZ / ".cache" / "stf", stf.CS, ignore=shutil.ignore_patterns("teste", "explora"))
+    shutil.copytree(RAIZ / ".cache" / "stf", stf.CS, ignore=shutil.ignore_patterns("teste", "explora"), copy_function=shutil.copyfile)
     h = (stf.CS / "stf" / "ostf.html").read_text(encoding="utf-8")
     partes = h.split('class="ministro-conteudo')
     (stf.CS / "stf" / "ostf.html").write_text('class="ministro-conteudo'.join(partes[:4]) + h[h.find("card-turmas-ostf") - 30:], encoding="utf-8")
@@ -116,8 +119,23 @@ def main():
     # 5. o robô diário: conferido há menos de 7 dias -> sai sem pedir nada
     shutil.copy(real, arq)
     stf.CS = T / "cache-vazio"
+    arq.write_text(json.dumps(dict(json.loads(antes), conferido=stf.hoje())), encoding="utf-8")
+    guardado = arq.read_bytes()
     log = roda()
-    ok("robô diário: não lê de novo antes de uma semana", "próxima leitura" in log and arq.read_bytes() == antes, log.strip()[:140])
+    ok("robô diário: não lê de novo antes de uma semana", "próxima leitura" in log and arq.read_bytes() == guardado, log.strip()[:140])
+
+    # 6. o STF recusa até o robots.txt: nada é lido, o arquivo fica, e depois de duas semanas isso vira aviso
+    def recusa(self, url, *a, **k):
+        raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+
+    stf.Rede._abre = recusa
+    for dias, avisado in ((8, False), (14, True)):
+        conf = (dt.date.fromisoformat(stf.hoje()) - dt.timedelta(days=dias)).isoformat()
+        arq.write_text(json.dumps(dict(json.loads(antes), conferido=conf)), encoding="utf-8")
+        guardado = arq.read_bytes()
+        log = roda()
+        ok(f"STF recusa o robots.txt há {dias} dias: {'avisa' if avisado else 'só anota no log'} e fica o arquivo de antes",
+           "recusou até o robots.txt" in log and ("⚠️" in log) == avisado and arq.read_bytes() == guardado, log.strip()[:160])
 
     shutil.rmtree(T, ignore_errors=True)
     print(f"\n{sum(RES)}/{len(RES)} passaram")

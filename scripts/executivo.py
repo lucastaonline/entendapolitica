@@ -103,9 +103,37 @@ def nome_norma(desc: str | None) -> tuple[str | None, str]:
     return f"{tipo} nº {num}" + (f"/{ano}" if ano else ""), ("o" if tipo.lower().startswith("decreto") else "a")
 
 
+def ano_ja_publicado(ano: int) -> bool:
+    """O site já tem alguma proposta ou algum veto da Presidência deste ano?"""
+    for f in PESSOAS.glob("pres-*.json"):
+        p = ler_json(f) or {}
+        datas = [x.get("data") for x in (p.get("propostas") or {}).get("lista") or []]
+        datas.append(((p.get("executivo") or {}).get("periodo") or {}).get("ultimoVeto"))
+        if any((d or "").startswith(str(ano)) for d in datas):
+            return True
+    return False
+
+
+def do_ano(baixa, nome: str, ano: int):
+    """O arquivo do ano (ou None). A Câmara e o Senado só criam o de um ano quando há o que publicar: em janeiro e
+    fevereiro o do ano novo pode não existir (404), e isso não pode parar a leitura (em 5 de janeiro, a página continuaria
+    com o mandato que acabou). Só vale enquanto o site não tem nada desse ano: depois, a falta do arquivo é falha."""
+    try:
+        return baixa()
+    except RuntimeError as e:
+        dia = hoje()
+        if ano == int(dia[:4]) and dia[5:7] in ("01", "02") and "404" in str(e) and not ano_ja_publicado(ano):
+            log(f"  {nome}: o arquivo de {ano} ainda não foi publicado")
+            return None
+        raise
+
+
 # ---------------------------------------------------------------- arquivos da Câmara
 def ler_csv(nome: str, ano: int):
-    arq = baixar_arquivo(f"{CAMARA_ARQ}/{nome}/csv/{nome}-{ano}.csv", f"executivo/{nome}-{ano}.csv", max_idade_h=20)
+    arq = do_ano(lambda: baixar_arquivo(f"{CAMARA_ARQ}/{nome}/csv/{nome}-{ano}.csv", f"executivo/{nome}-{ano}.csv", max_idade_h=20),
+                 nome, ano)
+    if arq is None:
+        return
     with open(arq, encoding="utf-8-sig", newline="") as f:
         yield from csv.DictReader(f, delimiter=";")
 
@@ -274,7 +302,8 @@ def leis_e_vetos() -> dict:
     vetos = collections.Counter()
     promulgadas = []  # leis que nasceram da derrubada de um veto total (promulgadas, não sancionadas)
     for ano in range(int(INICIO[:4]) - 4, ano_atual + 1):
-        d = senado(f"/materia/vetos/{ano}.json", f"vetos_{ano}.json", 20 if ano >= ano_atual - 1 else 24 * 30)
+        d = do_ano(lambda: senado(f"/materia/vetos/{ano}.json", f"vetos_{ano}.json", 20 if ano >= ano_atual - 1 else 24 * 30),
+                   "vetos", ano) or {}
         for v in L(((d.get("ListaVetosAnoCN") or {}).get("Vetos") or {}).get("Veto")):
             dp = data_iso(v.get("DataPublicacao")) or ""
             if dp >= INICIO:

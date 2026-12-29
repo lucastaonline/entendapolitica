@@ -68,6 +68,7 @@ EXCECOES_TSE = {
     "03158": "1400605",  # RR: SÃO LUIZ = São Luiz do Anauá
     "04120": "1502954",  # PA: ELDORADO DOS CARAJÁS = Eldorado do Carajás
     "05290": "1506500",  # PA: SANTA ISABEL DO PARÁ = Santa Izabel do Pará
+    "07609": "2104552",  # MA: GOVERNADOR EDISON LOBÃO = Ribeirãozinho do Maranhão (nome novo: Lei estadual 12.965/2026)
     "17035": "2405306",  # RN: BOA SAÚDE = Januário Cicco
     "31011": "2800100",  # SE: AMPARO DE SÃO FRANCISCO = Amparo do São Francisco
     "34118": "2905602",  # BA: CAMACÃ = Camacan
@@ -77,6 +78,9 @@ EXCECOES_TSE = {
     "71013": "3550001",  # SP: SÃO LUÍS DO PARAITINGA = São Luiz do Paraitinga
     "91553": "5107800",  # MT: SANTO ANTÔNIO DO LEVERGER = Santo Antônio de Leverger
 }
+
+
+MAX_SEM_PAR = 10  # cidades do TSE sem par no IBGE que ainda são aceitas (só com aviso)
 
 
 def _api_ou_guardada(url: str, cache: str, chave: str) -> list:
@@ -137,11 +141,18 @@ def fonte_ibge() -> dict:
 
 def casar_tse(tse: dict) -> dict:
     """tse = {sg_ue: (uf, nome no TSE)} -> {sg_ue: código IBGE}.
-    Levanta erro se algum município do TSE não casar ou se dois casarem com o mesmo IBGE."""
+    Quando uma cidade muda de nome, o IBGE troca antes do TSE: vale também o nome que ela tinha na cópia do repositório
+    (RESERVA), com o mesmo código. Poucas cidades sem par ficam de fora, com aviso (quem chama guarda o que já tinha
+    delas): uma cidade não pode parar as outras 5.568. Levanta erro se faltarem mais de MAX_SEM_PAR (a lista veio errada)
+    ou se duas casarem com o mesmo código."""
     locs = municipios()
     por_nome = {}
     for cod, m in locs.items():
         por_nome.setdefault((m["uf"], chave_nome(m["nome"])), cod)
+    for m in json.loads(RESERVA.read_text(encoding="utf-8"))["municipios"]:
+        cod = str(m["id"])
+        if cod in locs:
+            por_nome.setdefault((locs[cod]["uf"], chave_nome(m["nome"])), cod)
     out, faltam = {}, []
     for ue, (uf, nome) in tse.items():
         cod = EXCECOES_TSE.get(ue) or por_nome.get((uf, chave_nome(nome)))
@@ -154,7 +165,9 @@ def casar_tse(tse: dict) -> dict:
         if c in vistos:
             repetidos.append(c)
         vistos.add(c)
-    if faltam or repetidos:
+    if faltam and len(faltam) <= MAX_SEM_PAR and not repetidos:
+        log(f"  [aviso] TSE x IBGE: sem par (o nome mudou? conferir EXCECOES_TSE): {faltam}; fica o que já estava publicado")
+    elif faltam or repetidos:
         raise RuntimeError(f"TSE x IBGE: sem par: {faltam}; IBGE repetido: {repetidos}")
     return out
 

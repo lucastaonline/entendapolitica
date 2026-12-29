@@ -467,7 +467,8 @@ class Sapl:
 
     def membros(self, e: dict) -> tuple[list[dict], dict, dict]:
         """(pessoas no cargo hoje, legislatura, {id SAPL: dados do SAPL} de todos com mandato nesta legislatura).
-        Os mandatos só são pedidos de novo quando muda quem está ativo (ou depois de 30 dias)."""
+        Os mandatos só são pedidos de novo quando muda quem está ativo, quando vence o mandato guardado de alguém que
+        continua ativo, ou depois de 30 dias."""
         leg = self.legislatura_atual()
         L = leg["id"]
         try:
@@ -482,11 +483,18 @@ class Sapl:
         mudou = ativos != e.get("ativos")
         mandatos = self.todos("/api/parlamentares/mandato/", {"legislatura": L}, cache=f"leg{L}-mandatos",
                               idade_h=0 if mudou else FIXO_H)
+        h = hoje()
+
+        def vigente(m: dict) -> bool:
+            return (m.get("data_inicio_mandato") or "") <= h and (not m.get("data_fim_mandato") or m["data_fim_mandato"] >= h)
+
+        if not mudou and set(ativos) & ({m["parlamentar"] for m in mandatos} - {m["parlamentar"] for m in mandatos if vigente(m)}):
+            # o mandato guardado venceu, mas a pessoa continua ativa: a Câmara pode ter prorrogado (licença do titular)
+            mandatos = self.todos("/api/parlamentares/mandato/", {"legislatura": L}, cache=f"leg{L}-mandatos", idade_h=0)
         e["ativos"] = ativos
         por_id = {v["id"]: dict(v) for v in vinc}
         for m in mandatos:
             por_id.setdefault(m["parlamentar"], {"id": m["parlamentar"]})
-        h = hoje()
         for pid, v in por_id.items():
             v["mandatos"] = [m for m in mandatos if m["parlamentar"] == pid]
             if "ativo" not in v or "partido" not in v:  # SAPL antigo, sem a ação .../parlamentares/
@@ -502,8 +510,7 @@ class Sapl:
             v["titular"] = any(m.get("titular") for m in v["mandatos"]) if v["mandatos"] else v.get("titular") in (True, "Sim")
         no_cargo = []
         for pid, v in por_id.items():
-            cobre = [m for m in v["mandatos"] if (m.get("data_inicio_mandato") or "") <= h
-                     and (not m.get("data_fim_mandato") or m["data_fim_mandato"] >= h)]
+            cobre = [m for m in v["mandatos"] if vigente(m)]
             ok = bool(v.get("ativo")) and (bool(cobre) or not v["mandatos"])
             fora = pid in self.excluir and (self.excluir[pid] is None or h <= self.excluir[pid])
             v["mandato_hoje"] = max(cobre, key=lambda m: m.get("data_inicio_mandato") or "") if cobre else None
@@ -1354,6 +1361,12 @@ class Sapl:
                               f"This City Council's SAPL system has only {conf['distintas']} law(s) recorded since {den}: too "
                               "few to tell whether the records are complete, so the number of laws signed is left out of the "
                               "mayor's profile.")
+            elif ult_p < _menos_dias(h, LEIS_ATRASO_DIAS) <= ultima:
+                # há leis novas, mas com números que a cidade já tinha usado ou fora da sequência (Mendes/RJ, 2025 e 2026)
+                parte_leis = ("No SAPL desta Câmara, os números das leis se repetem ou saem da sequência: não dá para conferir se "
+                              "a lista está completa, e o número de leis sancionadas fica fora do perfil do prefeito.",
+                              "In this City Council's SAPL system, law numbers repeat or fall out of sequence: there is no way to "
+                              "check whether the list is complete, so the number of laws signed is left out of the mayor's profile.")
             elif ult_p < _menos_dias(h, LEIS_ATRASO_DIAS):
                 parte_leis = (f"As leis no SAPL desta Câmara vão só até {data_pt(ult_p)}: o número de leis sancionadas fica "
                               "fora do perfil do prefeito até a Câmara atualizar o cadastro.",
@@ -1541,21 +1554,24 @@ class Sapl:
             membros, por_pid = self.fichas(presentes, tse)
             problema = self.conferir(membros, tse)
             oficial, validos = True, None
+            antes, lista_de, fonte_de = [], "", None
             if problema:
                 if not self.sem_lista_se_falhar:
                     raise RuntimeError(f"{problema}: conferir à mão (incluir/excluir)")
-                # sem a lista oficial: a página da cidade fica com a lista do TSE; as propostas vão para quem está nela e foi
-                # ligado ao TSE pelo nome sem dúvida (casar_tse só liga quando não há empate)
+                # a lista de hoje não passou (na troca de um vereador, o SAPL costuma ter um nome a mais por uns dias): fica a
+                # última que passou, com a data dela. Sem nenhuma, a página da cidade fica com a lista do TSE. As propostas vão
+                # para quem está na lista publicada e foi ligado a ela sem dúvida (casar_tse só liga quando não há empate)
                 oficial = False
-                validos = tse.ids_eleitos()
+                antes, lista_de, fonte_de = B.lista_de_antes(self.ibge, leg["data_inicio"])
+                validos = {m["id"] for m in antes} or tse.ids_eleitos()
                 tse = B.Tse(self.ibge, self.uf, self.tse_manual)
                 todos, por_pid_t = self.fichas(list(todos_leg.values()), tse)
                 contagem: dict[str, int] = {}
                 for m in todos:
                     contagem[m["id"]] = contagem.get(m["id"], 0) + 1
-                por_pid = {k: v for k, v in por_pid_t.items() if v[0]["id"] in validos and v[0].get("_cand")
+                por_pid = {k: v for k, v in por_pid_t.items() if v[0]["id"] in validos and (antes or v[0].get("_cand"))
                            and contagem[v[0]["id"]] == 1}
-                membros = []
+                membros = antes
             for m in membros:
                 m.pop("_cand", None)
             etapa = "tipos"
@@ -1670,7 +1686,7 @@ class Sapl:
             if (m.get("foto") or "").startswith("img/pessoas/"):
                 x["fotoCredito"] = self.casa
             mh = v.get("mandato_hoje")
-            if oficial and mh and mh.get("data_inicio_mandato"):
+            if (oficial or (antes and v.get("ativo"))) and mh and mh.get("data_inicio_mandato"):
                 x["mandato"] = {"inicio": mh["data_inicio_mandato"], "fim": mh.get("data_fim_mandato") or leg["data_fim"],
                                 "situacao": "Em exercício", "obs": None, "fonte": fonte_lista}
                 if mh["data_inicio_mandato"] > leg["data_inicio"]:
@@ -1720,11 +1736,15 @@ class Sapl:
         if tse.sem_ligacao:
             log(f"  {self.sigla} {self.ibge}: sem ligação com o TSE: {', '.join(tse.sem_ligacao)}")
         if problema:
-            log(f"  {self.sigla} {self.ibge}: sem lista oficial ({problema}); propostas ligadas à lista do TSE")
-        cobertura = {"lista": oficial, "propostas": bool(autores), "votacoes": bool(cat_vot), "gastos": False}
+            log(f"  {self.sigla} {self.ibge}: sem lista oficial ({problema}); "
+                + (f"fica a última conferida, de {lista_de}" if antes else "propostas ligadas à lista do TSE"))
+        cobertura = {"lista": oficial or bool(antes), "propostas": bool(autores), "votacoes": bool(cat_vot), "gastos": False}
         casa = {"casa": self.casa, "casa_en": self.casa_en, "sigla": self.sigla, "site": self.site, "fonte": fonte_lista,
                 "sistema": "SAPL", "api": f"{self.base}/api/"}
-        r = B.salvar(self.ibge, self.uf, casa, membros, extras, cobertura, notas, escopo, prefeito=pref, oficial=oficial,
+        if antes:
+            casa.update(fonte=fonte_de or fonte_lista, listaDe=lista_de)
+        r = B.salvar(self.ibge, self.uf, casa, membros, extras, cobertura, notas, escopo, prefeito=pref,
+                     oficial=oficial or bool(antes),
                      ids_validos=validos, votacoes=cat_vot)
         # só agora (a cidade foi publicada inteira) a carga conta como completa; um erro antes deixa a cidade na fila. Com
         # as votações nominais pela metade, a cidade volta amanhã (_lista.pendentes) e as páginas delas ficam guardadas.
@@ -1737,7 +1757,7 @@ class Sapl:
         if problema:
             r["conferencia"] = problema
             r["vereadoresComPropostas"] = len(extras)
-        log(f"  {self.sigla} {self.ibge}: {len(membros)} no cargo{'' if oficial else ' (sem lista oficial)'}, {r['propostas']} propostas, "
+        log(f"  {self.sigla} {self.ibge}: {len(membros)} no cargo{'' if oficial else f' (lista de {lista_de})' if antes else ' (sem lista oficial)'}, {r['propostas']} propostas, "
             f"prefeito {r.get('prefeito')}, {self.n_req} pedidos, {time.time() - t0:.0f} s")
         return r
 

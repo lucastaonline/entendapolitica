@@ -63,22 +63,33 @@ ETAPAS = [
 MANUAL: dict[str, str] = {}
 
 
-def _membros(rede: Rede) -> tuple[list[dict], dict[str, str], list[str]]:
-    t = rede.texto(f"{SITE}{LISTA}", "deputados.html", 20)
-    i = t.find("Legislatura Atual")
-    if i < 0:
+def _cartoes(t: str) -> list[dict]:
+    """Os deputados da página "Legislatura atual" (o desenho dela mudou no fim de novembro de 2026). O período escrito na
+    página tem de ser o da legislatura em curso: depois da posse, a página pode mostrar a anterior por alguns dias."""
+    g = re.search(r'<section[^>]*class="grid-legislatura".*?</section>', t, re.S)
+    if not g:
         raise RuntimeError("CLDF: não achei a lista da legislatura atual")
-    cartoes = re.findall(r'<a class="card[^"]*"\s+href="([^"]+)">(.*?)</a>', t[i:], flags=re.S)
+    periodo = sem_html((re.search(r'grid-legislatura__periodo">(.*?)</p>', g[0], re.S) or [None, ""])[1]) or ""
+    if not periodo.startswith(INICIO[:4]):
+        raise RuntimeError(f"CLDF: a lista oficial é da legislatura {periodo or 'sem período'}, não da que começou em {INICIO}")
     pessoas = []
-    for href, corpo in cartoes:
-        nome = sem_html((re.search(r'card-title">(.*?)</span>', corpo, re.S) or [None, ""])[1])
-        if not nome:
+    for corpo in re.findall(r'<li class="grid-legislatura__item">(.*?)</li>', g[0], flags=re.S):
+        nome = sem_html((re.search(r'grid-legislatura__nome">(.*?)</span>', corpo, re.S) or [None, ""])[1])
+        href = (re.search(r'<a class="grid-legislatura__link"\s+href="([^"?]+)', corpo) or [None, None])[1]
+        if not nome or not href:
             continue
-        ptxt = sem_html((re.search(r'card-text">(.*?)</span>', corpo, re.S) or [None, ""])[1]) or ""
+        ptxt = sem_html((re.search(r'grid-legislatura__partido">(.*?)</span>', corpo, re.S) or [None, ""])[1]) or ""
         sig = re.search(r"\(([^)]+)\)\s*$", ptxt)
-        foto = (re.search(r'<img src="([^"]+)"', corpo) or [None, None])[1]
+        foto = (re.search(r'<img[^>]*?\ssrc="([^"]+)"', corpo) or [None, None])[1]
+        foto = foto.replace("&amp;", "&") if foto else None
         pessoas.append({"chave": nome, "nome": nome, "nomeCivil": None, "partido": partido_sigla(sig.group(1) if sig else ptxt),
-                        "url": href if href.startswith("http") else SITE + href, "foto": foto.replace("&amp;", "&") if foto else None})
+                        "url": href if href.startswith("http") else SITE + href,
+                        "foto": SITE + foto if foto and foto.startswith("/") else foto})
+    return pessoas
+
+
+def _membros(rede: Rede) -> tuple[list[dict], dict[str, str], list[str]]:
+    pessoas = _cartoes(rede.texto(f"{SITE}{LISTA}", "deputados.html", 20))
     if not 20 <= len(pessoas) <= 30:
         raise RuntimeError(f"CLDF: a lista oficial veio com {len(pessoas)} pessoas")
     casados, avisos = casar_membros(UF, pessoas, MANUAL)

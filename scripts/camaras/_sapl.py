@@ -66,6 +66,7 @@ from . import _base as B
 LOTE = 100               # ids por requisição (materia__in=...) e tamanho da página (o SAPL não passa de 100)
 ORCAMENTO = int(os.environ.get("SAPL_PEDIDOS") or 60)   # pedidos por cidade em cada rodada (com 60 s entre eles: 1 hora)
 LOG_PEDIDOS = bool(os.environ.get("SAPL_LOG_PEDIDOS"))  # 1 = escreve no log cada pedido feito (para medir)
+OBS_ACABOU = ("O sistema da Câmara registra que este mandato já terminou", "The City Council's system shows this term has ended")
 FOLGA_DIAS = 4           # "o que mudou desde a última vez" pede alguns dias a mais, para não perder nada
 LISTA_COMPLETA_DIAS = 90 # de tempos em tempos, a lista inteira de matérias e normas (pega o que foi apagado)
 REVISAR_DIAS = 60        # revisão do histórico de cada proposta (só com sobra de orçamento)
@@ -1691,6 +1692,16 @@ class Sapl:
                                 "situacao": "Em exercício", "obs": None, "fonte": fonte_lista}
                 if mh["data_inicio_mandato"] > leg["data_inicio"]:
                     x["desde"] = mh["data_inicio_mandato"]
+            elif antes:
+                # está na última lista que passou, mas o mandato registrado já acabou (ex.: suplente que saiu): a data do fim
+                # fica no perfil, senão parece que continua no cargo
+                reg = max((r for r in v.get("mandatos") or [] if r.get("data_inicio_mandato")),
+                          key=lambda r: r["data_inicio_mandato"], default=None)
+                if reg and (reg.get("data_fim_mandato") or h) < h:
+                    x["mandato"] = {"inicio": reg["data_inicio_mandato"], "fim": reg["data_fim_mandato"], "situacao": None,
+                                    "obs": OBS_ACABOU[0], "obs_en": OBS_ACABOU[1], "fonte": fonte_lista}
+                    if reg["data_inicio_mandato"] > leg["data_inicio"]:
+                        x["desde"] = reg["data_inicio_mandato"]
             extras[m["id"]] = x
 
         # votações nominais: o voto de cada vereador (no perfil) e o que foi votado (catálogo no arquivo da cidade)

@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react'
+import { ArrowRight, ChevronDown, List } from 'lucide-react'
+import { cn } from 'cn'
 import { Vizinhas } from '@/componentes/Vizinhas'
-import { useEffect } from 'react'
-import { ArrowRight } from 'lucide-react'
 import { Ir } from '@/componentes/basico'
 import { Palco } from '@/componentes/Palco'
 import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Bola, Mapa } from '@/diagramas/entenda/Mapa'
 import { useCabecaFixa } from '@/lib/cabeca'
 import { t } from '@/lib/idioma'
@@ -17,6 +19,7 @@ export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
   useCabecaFixa(cabeca, url.entenda)
   const feitos = useFeitos()
   const monta = useMonta()
+  const [lendo, setLendo] = useState(false)
   const lista = paradas()
   const quantos = lista.filter((p) => feitos[p.n]).length
   const falta = lista.find((p) => !feitos[p.n])
@@ -31,23 +34,23 @@ export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
       <Palco className="max-w-7xl pt-6 md:pt-8">
         <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-balance md:text-4xl">{t('Mapa da Política', 'Politics Map')}</h1>
         {naoAchou && <p role="alert" className="mt-3 w-fit rounded-lg bg-destaque px-4 py-2.5 font-bold text-destaque-texto">{t('Essa parada não existe. Escolha uma das 10 paradas do mapa!', 'That stop does not exist. Pick one of the 10 stops on the map!')}</p>}
-        <p className="mt-2 max-w-prose text-lg text-palco-suave">{t('Toque em um lugar para aprender. A estrada amarela mostra uma ordem sugerida, mas você pode escolher qualquer um.', 'Tap a place to learn about it. The yellow road shows a suggested order, but you can choose any place.')}</p>
-        {quantos > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p className="flex items-center gap-2 font-bold">
-              <span aria-hidden="true" className="flex gap-1">{lista.map((p) => <span key={p.n} className={feitos[p.n] ? 'h-3 w-4 rounded-sm bg-[#8cc98a] md:w-6' : 'h-3 w-4 rounded-sm bg-palco-2 md:w-6'} />)}</span>
-              {t(`Você já fez ${quantos} de 10`, `You have done ${quantos} of 10`)}
-            </p>
-            {falta && <Button asChild className="h-auto max-w-full shrink pointer-coarse:h-auto min-h-11 bg-destaque whitespace-normal text-destaque-texto hover:bg-destaque/90"><Ir para={`entenda.html#parte-${falta.n}`}>{t('Continuar: ', 'Continue: ')}{falta.nome}<ArrowRight aria-hidden="true" /></Ir></Button>}
-          </div>
-        )}
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-4">
+          {falta && (
+            <Button asChild className="h-auto min-h-14 max-w-full shrink rounded-2xl bg-destaque px-6 py-3 text-xl font-extrabold whitespace-normal text-destaque-texto hover:bg-destaque/90 pointer-coarse:h-auto">
+              <Ir para={`entenda.html#parte-${falta.n}`}><span>{quantos ? t('Continuar: ', 'Continue: ') + falta.nome : t('Começar', 'Start')}</span><ArrowRight aria-hidden="true" className="size-6" /></Ir>
+            </Button>
+          )}
+          <p className="text-lg">{t('Ou toque em um lugar do mapa.', 'Or tap a place on the map.')}</p>
+        </div>
         <Mapa lugares={lugares} className="mx-auto mt-4 max-w-md min-[720px]:mt-6 min-[720px]:max-w-6xl" />
       </Palco>
       {!falta && <Portas />}
-      <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('As 10 paradas, em ordem', 'The 10 stops, in order')}</h2>
-        <p className="mt-1 text-muted-foreground">{t('A ordem é só uma sugestão: escolha qualquer uma.', 'The order is just a suggestion: pick any stop.')}</p>
-        <ol className="mt-4 grid gap-x-10 md:grid-cols-2">
+      <Collapsible open={lendo} onOpenChange={setLendo} className="mx-auto max-w-6xl px-4 pt-5 md:px-6">
+        <CollapsibleTrigger asChild>
+          <Button variant="outline" className="h-12 px-5 text-lg font-bold"><List aria-hidden="true" />{t('Ver em lista', 'See as a list')}<ChevronDown aria-hidden="true" className={cn('size-5', lendo && 'rotate-180')} /></Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+        <ol className="mt-3 grid gap-x-10 md:grid-cols-2">
           {lista.map((p) => (
             <li key={p.n} className="border-b">
               <Ir para={`entenda.html#parte-${p.n}`} className="group flex h-full gap-3 rounded-lg py-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/60">
@@ -61,7 +64,8 @@ export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
             </li>
           ))}
         </ol>
-      </div>
+        </CollapsibleContent>
+      </Collapsible>
       <Vizinhas rotulo={t('Antes e depois', 'Before and after')} depois={{ n: 2, nome: t('Brasil', 'Brazil'), para: url.brasil() }} />
     </>
   )

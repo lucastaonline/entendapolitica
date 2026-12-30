@@ -78,6 +78,19 @@ export function carregaParte(n: number, en: boolean, teste: boolean) {
   return vai
 }
 
+type Frase = { pt: string; en: string; de: string }
+/** As frases curtas da história: o que aparece antes de "Saber mais". `de` diz de que pedaço do passo cada uma saiu. */
+export type Historia = { parte: number; passos: { titulo?: Frase; linhas: Frase[]; fontes?: string[] }[] }
+const historias = import.meta.glob<{ default: Historia }>('../../../../conteudo/entenda/historia/parte-*.json')
+export async function carregaHistoria(p: Parte): Promise<Historia | undefined> {
+  try {
+    const h = (await historias[`${raiz}historia/parte-${p.parte}.json`]?.())?.default
+    return h?.passos.length === trilhaDe(p, false).passos.length ? h : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export type Trilha = { passos: Slide[]; avancado: boolean }
 export const temAvancado = (p: Parte) => !!p.avancado?.slides?.length
 export function trilhaDe(p: Parte, avancado: boolean): Trilha {
@@ -87,12 +100,12 @@ export function trilhaDe(p: Parte, avancado: boolean): Trilha {
   return { passos: [...comeco, ...lista], avancado: av }
 }
 
-export type Endereco = { n: number; avancado: boolean; passo: number }
+export type Endereco = { n: number; avancado: boolean; passo: number; mais?: boolean }
 export function leEndereco(hash: string): Endereco | null {
-  const m = /^#parte-(\d+)(-avancado)?(?:-(\d+))?$/.exec(hash)
-  return m && { n: +m[1], avancado: !!m[2], passo: Math.max(1, +(m[3] ?? 1)) }
+  const m = /^#parte-(\d+)(-avancado)?(?:-(\d+))?(-mais)?$/.exec(hash)
+  return m && { n: +m[1], avancado: !!m[2], passo: Math.max(1, +(m[3] ?? 1)), mais: !!m[4] }
 }
-export const endereco = ({ n, avancado, passo }: Endereco) => `#parte-${n}${avancado ? '-avancado' : ''}${passo > 1 ? '-' + passo : ''}`
+export const endereco = ({ n, avancado, passo, mais }: Endereco) => `#parte-${n}${avancado ? '-avancado' : ''}${passo > 1 ? '-' + passo : ''}${mais ? '-mais' : ''}`
 /** Endereços de antes da divisão da parte 10 (#parte-10-15 a #parte-10-28) e passos que passam do fim. */
 export function acertaEndereco(p: Parte, e: Endereco): Endereco {
   const total = (av: boolean) => trilhaDe(p, av).passos.length + 1
@@ -103,7 +116,7 @@ export function acertaEndereco(p: Parte, e: Endereco): Endereco {
     avancado = antigo.startsWith('avancado')
     passo = +(/(\d+)$/.exec(antigo)?.[1] ?? 1)
   }
-  return { n: e.n, avancado, passo: Math.min(passo, total(avancado)) }
+  return { n: e.n, avancado, passo: Math.min(passo, total(avancado)), mais: e.mais && passo < total(avancado) }
 }
 
 const limpa = (s: string) => s.replace(/\*\*|\{\{|\}\}/g, '')
@@ -125,4 +138,5 @@ export function palavrasDo(s: Slide, p: Parte) {
   }).slice(0, 4)
 }
 export const glossarioDe = (p: Parte) => [...(p.glossario ?? [])].sort((a, b) => norm(a.termo).localeCompare(norm(b.termo)))
-export const fontesDo = (s: Slide, p: Parte) => (s.fontes ?? []).flatMap((id) => p.fontes?.find((f) => f.id === id) ?? [])
+export const fontesDe = (ids: string[] | undefined, p: Parte) => (ids ?? []).flatMap((id) => p.fontes?.find((f) => f.id === id) ?? [])
+export const fontesDo = (s: Slide, p: Parte) => fontesDe(s.fontes, p)

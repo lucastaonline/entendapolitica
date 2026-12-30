@@ -5,6 +5,7 @@ import { cn } from 'cn'
 import { Aviso, Carregando, Falhou, Ir } from '@/componentes/basico'
 import { Palco } from '@/componentes/Palco'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { cenaDoPasso } from '@/diagramas/entenda/desenhos'
 import { Iso } from '@/diagramas/pecas'
@@ -16,8 +17,13 @@ import { semMovimento as semAnimar } from '@/lib/leitura'
 import { conta } from '@/lib/conta'
 import { url, useMonta } from '@/lib/urls'
 import { cabeca } from './cabeca'
-import { acertaEndereco, carregaParte, endereco, glossarioDe, leEndereco, temAvancado, tituloDoPasso, trilhaDe, type Endereco, type Parte as TipoParte, type Slide } from './conteudo'
+import { useAnimacao } from './Cena'
+import { acertaEndereco, carregaHistoria, carregaParte, endereco, glossarioDe, leEndereco, temAvancado, tituloDoPasso, trilhaDe, type Endereco, type Historia, type Parte as TipoParte, type Slide } from './conteudo'
 import { Fim } from './Fim'
+import { momentoAtual, momentos, ondeFica, useAndar } from './andar'
+import { useGestos } from './gestos'
+import { falasDe, Historinha, passosDosMomentos } from './Historinha'
+import { Ouvir } from './Ouvir'
 import { Passo } from './Passos'
 import { marcaFeita, useFeitos } from './progresso'
 import { Rodape } from './Rodape'
@@ -25,7 +31,7 @@ import { SIMULADORES, type Simuladores } from './simuladores'
 import { Texto } from './Texto'
 import '@/diagramas/entenda/entenda.css'
 
-type Carga = { parte: TipoParte; traduzida: boolean; sims: Simuladores }
+type Carga = { parte: TipoParte; traduzida: boolean; sims: Simuladores; historia?: Historia }
 export default function Parte({ lugar, teste }: { lugar: Endereco; teste: boolean }) {
   const { en } = useSite()
   const [carga, setCarga] = useState<Carga>()
@@ -39,7 +45,8 @@ export default function Parte({ lugar, teste }: { lugar: Endereco; teste: boolea
         const sims: Simuladores = {}
         // um joguinho que não carrega vira um aviso no lugar dele; o resto da parada aparece
         await Promise.all([...nomes].map(async (n) => { sims[n] = await SIMULADORES[n]?.().then((m) => m.default as never, () => undefined) }))
-        if (vale) setCarga({ ...c, sims })
+        const historia = lugar.avancado || teste ? undefined : await carregaHistoria(c.parte)
+        if (vale) setCarga({ ...c, sims, historia })
       } catch (e) {
         if (vale) setErro(e as Error)
       }
@@ -54,24 +61,44 @@ export default function Parte({ lugar, teste }: { lugar: Endereco; teste: boolea
 const secao = (k: number) => document.getElementById(`passo-${k}`)
 
 function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
-  const { parte, traduzida, sims } = carga
+  const { parte, traduzida, sims, historia } = carga
+  const { en } = useSite()
   const loc = useLocation()
   const tipo = useNavigationType()
   const navega = useNavigate()
   const monta = useMonta()
   const feitos = useFeitos()
   const certo = acertaEndereco(parte, lugar)
+  if (!historia) certo.mais = false
   const { passos, avancado } = useMemo(() => trilhaDe(parte, certo.avancado), [parte, certo.avancado])
   const total = passos.length + 1
+  const barra = useRef<HTMLElement>(null)
   const [visto, setVisto] = useState(certo.passo)
   const [menu, setMenu] = useState(false)
   const [placar, setPlacar] = useState<Record<number, boolean>>({})
   const indo = useRef(0)
+  const [abertos, setAbertos] = useState<ReadonlySet<number>>(() => new Set(certo.mais ? [certo.passo] : []))
+  const pedeMais = certo.mais ? certo.passo : 0
+  const [pedido, setPedido] = useState(pedeMais)
+  if (pedido !== pedeMais) {
+    setPedido(pedeMais)
+    if (pedeMais && !abertos.has(pedeMais)) setAbertos(new Set(abertos).add(pedeMais))
+  }
+  // na história, a página anda de momento em momento: cada frase é um
+  const moradas = useMemo(() => historia && passosDosMomentos(historia, passos), [historia, passos])
+  const [m, setM] = useState(() => (moradas ? moradas.indexOf(certo.passo) : 0))
+  const abertoDe = useRef<number>(undefined)
+  const [apertado, setApertado] = useState<'apertado' | 'baixinho' | ''>('')
+  const aoSair = useRef<(d: 1 | -1, i: number) => void>(() => {})
+  const andar = useAndar(aoSair)
+  const paraAndar = andar.para
+  useGestos(!!historia, andar)
   const nomes = useMemo(() => passos.map((s) => tituloDoPasso(s, parte)), [passos, parte])
 
   useCabeca(visto === 1 ? parte.nome : `${visto === total ? t('Fim', 'End') : nomes[visto - 1]} · ${parte.nome}`, cabeca.descricao[+idioma.en], url.entenda)
 
   const hashDe = useCallback((passo: number, av = avancado) => endereco({ n: parte.parte, avancado: av, passo }), [avancado, parte.parte])
+  const hashVisto = useCallback((passo: number) => endereco({ n: parte.parte, avancado, passo, mais: abertos.has(passo) }), [avancado, parte.parte, abertos])
   const troca = useCallback((hash: string, o: { replace?: boolean; state?: unknown }) => navega({ pathname: location.pathname, search: location.search, hash }, { preventScrollReset: true, ...o }), [navega])
 
   // endereço antigo ou que passa do fim: conserta sem criar uma volta a mais no histórico
@@ -92,14 +119,17 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
   }, [total])
 
   /** Leva até o passo e segura a posição enquanto os desenhos e as letras terminam de chegar. */
-  const leva = useCallback((k: number, suave: boolean) => {
-    const alvo = secao(k)
+  const leva = useCallback((k: number, suave: boolean, mais = false) => {
+    const alvo = mais ? document.getElementById(`mais-${k}`) : secao(k)
     if (!alvo) return () => {}
+    paraAndar()
     indo.current = k
     setVisto(k)
+    if (moradas) setM(mais ? moradas.lastIndexOf(k) : moradas.indexOf(k))
     let id = 0
     let vivo = true
-    const poe = (behavior: ScrollBehavior) => (k === 1 ? scrollTo({ top: 0, behavior }) : alvo.scrollIntoView({ behavior, block: 'start' }))
+    const momento = moradas && !mais ? momentos()[moradas.indexOf(k)] : undefined
+    const poe = (behavior: ScrollBehavior) => (momento || (k === 1 && !mais) ? scrollTo({ top: momento ? ondeFica(momento) : 0, behavior }) : alvo.scrollIntoView({ behavior, block: 'start' }))
     const larga = () => {
       vivo = false
       cancelAnimationFrame(id)
@@ -124,25 +154,32 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
       passo()
     }
     return larga
-  }, [])
+  }, [moradas, paraAndar])
 
   // chegou por link, menu ou botão: vai até o passo. Rolou a página: o endereço acompanha, sem mexer na rolagem.
   const antes = useRef<string>(null)
   const passoPedido = certo.passo
   useLayoutEffect(() => {
-    if (antes.current === loc.key) return
+    // endereço digitado ou trocado por fora chega sempre com a mesma chave: o que muda é o #
+    const este = loc.key + loc.hash
+    if (antes.current === este) return
     const primeira = antes.current === null
-    antes.current = loc.key
+    antes.current = este
     const st = loc.state as { espiou?: boolean; suave?: boolean } | null
     if (!primeira && tipo === 'REPLACE' && st?.espiou) return
-    if (primeira && passoPedido === 1 && tipo !== 'POP') return
+    if (primeira && passoPedido === 1 && !pedeMais && tipo !== 'POP') return
     if (tipo === 'POP') {
       // voltar e recarregar: a página devolve o lugar exato; aqui só se ela não souber
-      let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => { if (qualVejo() !== passoPedido) leva(passoPedido, false) }) })
+      const longe = () => {
+        if (!primeira || !pedeMais || (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload') return false
+        const r = document.getElementById(`mais-${pedeMais}`)?.getBoundingClientRect()
+        return !!r && (r.top > innerHeight * 0.7 || r.bottom < 100)
+      }
+      let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => { if ((moradas ? moradas[momentoAtual()] : qualVejo()) !== passoPedido || longe()) leva(passoPedido, false, !!pedeMais) }) })
       return () => cancelAnimationFrame(id)
     }
-    leva(passoPedido, !!st?.suave)
-  }, [loc.key, loc.state, tipo, passoPedido, leva, qualVejo])
+    leva(passoPedido, !!st?.suave, !!pedeMais)
+  }, [loc.key, loc.hash, loc.state, tipo, passoPedido, pedeMais, leva, qualVejo, moradas])
 
   useEffect(() => {
     let id = 0
@@ -150,24 +187,33 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
     const olha = () => {
       id = 0
       if (indo.current) return
-      const k = qualVejo()
+      const i = moradas ? momentoAtual() : 0
+      const k = moradas ? moradas[i] : qualVejo()
+      setM(i)
       setVisto(k)
       clearTimeout(espera)
+      const deAntes = location.hash
       espera = window.setTimeout(() => {
-        const h = hashDe(k)
+        // o endereço mudou agora mesmo: quem manda é ele
+        if (location.hash !== deAntes) return
+        const h = hashVisto(k)
         // só mexe no endereço se ainda estamos nesta parada
         const la = leEndereco(location.hash)
         if (location.hash !== h && la?.n === parte.parte && la.avancado === avancado && !indo.current) troca(h, { replace: true, state: { espiou: true } })
       }, 250)
     }
     const rola = () => { id ||= requestAnimationFrame(olha) }
+    // um link acabou de mudar o endereço: o que a rolagem ia escrever já não vale
+    const desiste = () => clearTimeout(espera)
     addEventListener('scroll', rola, { passive: true })
+    addEventListener('popstate', desiste)
     return () => {
       removeEventListener('scroll', rola)
+      removeEventListener('popstate', desiste)
       cancelAnimationFrame(id)
       clearTimeout(espera)
     }
-  }, [qualVejo, hashDe, troca, parte.parte, avancado])
+  }, [qualVejo, moradas, hashVisto, troca, parte.parte, avancado])
 
   useEffect(() => {
     if (visto === total) marcaFeita(parte.parte)
@@ -186,6 +232,38 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
     // o foco vai junto, para quem usa teclado ou leitor de tela continuar dali
     setTimeout(() => secao(alvo)?.focus({ preventScroll: true }), 60)
   }, [total, visto, hashDe, leva, troca])
+  const abre = useCallback((k: number, rola?: boolean) => {
+    setAbertos((a) => (a.has(k) ? a : new Set(a).add(k)))
+    troca(endereco({ n: parte.parte, avancado, passo: k, mais: true }), { replace: true, state: { espiou: true } })
+    // o papel sobe até ficar fácil de ler; quem abriu pela busca do navegador já está no lugar
+    if (!rola) return
+    abertoDe.current = momentoAtual()
+    paraAndar()
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`mais-${k}`)
+      // de uma frase do meio, vai direto: as outras não passam correndo
+      const longe = moradas && abertoDe.current !== moradas.lastIndexOf(k)
+      el?.scrollIntoView({ behavior: longe || semAnimar() ? 'instant' : 'smooth', block: 'start' })
+      el?.focus({ preventScroll: true })
+    })
+  }, [troca, parte.parte, avancado, moradas, paraAndar])
+  const fecha = useCallback((k: number) => {
+    setAbertos((a) => { const n = new Set(a); n.delete(k); return n })
+    troca(hashDe(k), { replace: true, state: { espiou: true } })
+    requestAnimationFrame(() => {
+      const i = abertoDe.current
+      const alvo = momentos()[moradas && i !== undefined && moradas[i] === k ? i : (moradas?.lastIndexOf(k) ?? 0)]
+      if (alvo) scrollTo({ top: ondeFica(alvo), behavior: 'instant' })
+      // os botões voltam a valer uns quadros depois, quando o papel sai de cima deles
+      let falta = 40
+      const foca = () => {
+        const botao = document.getElementById(`abre-${k}`)
+        botao?.focus({ preventScroll: true })
+        if (botao && document.activeElement !== botao && falta--) requestAnimationFrame(foca)
+      }
+      requestAnimationFrame(foca)
+    })
+  }, [troca, hashDe, moradas])
   const aoMapa = useCallback(() => navega(monta('entenda.html'), { state: { topo: true } }), [navega, monta])
 
   useEffect(() => {
@@ -193,24 +271,63 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       const a = e.target as HTMLElement
       if (a.closest?.('input, textarea, select, [role=dialog], [role=radio], [contenteditable]') || document.querySelector('[role=dialog][data-state=open]')) return
-      if (e.key === 'ArrowRight') vai(visto + 1)
-      else if (e.key === 'ArrowLeft') vai(visto - 1)
+      const lado = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (lado && moradas) {
+        if (a.closest?.('a, button, summary, [role=button]') && !a.closest('.doca')) return
+        andar.anda(lado)
+      } else if (lado) vai(visto + lado)
       else if (e.key === 'Escape') aoMapa()
       else return
       e.preventDefault()
     }
     addEventListener('keydown', tecla)
     return () => removeEventListener('keydown', tecla)
-  }, [vai, visto, aoMapa])
+  }, [vai, visto, aoMapa, moradas, andar.anda])
+
+  // seguir em frente fecha o papel que estava aberto no caminho
+  useEffect(() => {
+    aoSair.current = (d, i) => {
+      const k = moradas?.[i]
+      if (d > 0 && k && abertos.has(k)) setAbertos((a) => { const n = new Set(a); n.delete(k); return n })
+    }
+  }, [moradas, abertos])
+  useEffect(() => {
+    if (!historia) return
+    const mede = () => {
+      const linhas = innerHeight / parseFloat(getComputedStyle(document.documentElement).fontSize)
+      setApertado(linhas < 21 ? 'baixinho' : linhas < 29 && !matchMedia('(min-width: 560px) and (max-height: 480px)').matches ? 'apertado' : '')
+    }
+    mede()
+    const o = new ResizeObserver(mede)
+    if (barra.current) o.observe(barra.current)
+    addEventListener('resize', mede)
+    return () => { o.disconnect(); removeEventListener('resize', mede) }
+  }, [historia])
 
   const quizzes = passos.flatMap((s, i) => (s.tipo === 'quiz' ? i + 1 : []))
-  const estado: Estado = { parte, avancado, total, visto, vai, hashDe, sims, acertos: quizzes.filter((k) => placar[k]).length, perguntas: quizzes.length, respondeu: (k, ok) => setPlacar((p) => (k in p ? p : { ...p, [k]: ok })) }
+  const estado: Estado = { parte, passos, avancado, total, visto, vai, hashDe, sims, acertos: quizzes.filter((k) => placar[k]).length, perguntas: quizzes.length, respondeu: (k, ok) => setPlacar((p) => (k in p ? p : { ...p, [k]: ok })) }
+  const falas = historia && falasDe(historia, { parte, total }, passos, en)[visto - 1]
+  const segue = useRef(true)
+  useEffect(() => {
+    const solta = () => { segue.current = false }
+    addEventListener('wheel', solta, { passive: true })
+    addEventListener('touchmove', solta, { passive: true })
+    return () => { removeEventListener('wheel', solta); removeEventListener('touchmove', solta) }
+  }, [])
+  /** Quem ouve vê a frase que está sendo lida, a não ser que tenha rolado a página por conta própria. */
+  const aoFalar = (i: number, inicio: boolean) => {
+    if (inicio) segue.current = true
+    if (!moradas || !segue.current || passos[visto - 1]?.tipo === 'quiz') return
+    const alvo = moradas.indexOf(visto) + Math.max(0, i - 1)
+    if (alvo !== momentoAtual()) andar.leva(alvo)
+  }
+  const falaDaqui = moradas && m > moradas.indexOf(visto) ? m - moradas.indexOf(visto) + 1 : 0
   return (
-    <div lang={traduzida ? undefined : 'pt-BR'}>
-      <nav aria-label={t('Passos desta parada', 'Steps in this stop')} className="palco sticky top-0 z-30 border-b border-white/15 bg-palco text-palco-texto">
+    <div lang={traduzida ? undefined : 'pt-BR'} className={historia && 'trilha-historia'}>
+      <nav ref={barra} aria-label={t('Passos desta parada', 'Steps in this stop')} className={cn('barra-historia palco sticky top-0 z-30 border-b border-white/15 bg-palco text-palco-texto', apertado)}>
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-2 md:px-6">
           <Button asChild variant="ghost" className={cn(botaoPalco, 'max-sm:w-11 max-sm:px-0')}><Ir para="entenda.html"><MapaIcone aria-hidden="true" /><span className="max-sm:sr-only">{t('Mapa', 'Map')}</span></Ir></Button>
-          <ol className="mx-auto hidden items-center lg:flex">
+          <ol className={cn('mx-auto hidden items-center', !historia && 'lg:flex')}>
             {Array.from({ length: total }, (_, i) => i + 1).map((k) => (
               <li key={k} className="flex items-center">
                 {k > 1 && <span aria-hidden="true" className={cn('estrada-deitada h-1', total > 14 ? 'w-1.5' : 'w-4', k > visto && 'opacity-40')} />}
@@ -224,19 +341,23 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
               </li>
             ))}
           </ol>
-          <div className="mx-auto min-w-0 flex-1 px-1 lg:hidden">
+          <div className={cn('mx-auto min-w-0 flex-1 px-1', !historia && 'lg:hidden')}>
             <p className="truncate text-center text-sm font-bold">{visto === total ? t('Fim da parada', 'End of the stop') : t(`Passo ${visto} de ${total - 1}`, `Step ${visto} of ${total - 1}`)}</p>
-            <div aria-hidden="true" className="mx-auto mt-1 h-1.5 max-w-60 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-destaque transition-[width]" style={{ width: `${(Math.min(visto, total - 1) / (total - 1)) * 100}%` }} /></div>
+            <div aria-hidden="true" className="mx-auto mt-1 h-1.5 max-w-60 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-destaque transition-[width] duration-500" style={{ width: `${(moradas ? (m + 1) / moradas.length : Math.min(visto, total - 1) / (total - 1)) * 100}%` }} /></div>
           </div>
+          {falas && <Ouvir key={`${visto}-${andar.vezes}`} falas={falas} enxuto={!!apertado} de={falaDaqui} en={en} aoFalar={aoFalar} className={botaoPalco} />}
+          {!historia && <>
           <Button variant="ghost" size="icon" className={botaoPalco} disabled={visto === 1} onClick={() => vai(visto - 1)} aria-label={t('Passo anterior', 'Previous step')}><ArrowLeft aria-hidden="true" /></Button>
           <Button variant="ghost" size="icon" className={cn(botaoPalco, 'bg-destaque text-destaque-texto hover:bg-destaque/85 hover:text-destaque-texto')} disabled={visto === total} onClick={() => vai(visto + 1)} aria-label={t('Próximo passo', 'Next step')}><ArrowRight aria-hidden="true" /></Button>
+          </>}
           <Sheet open={menu} onOpenChange={setMenu}>
             <SheetTrigger asChild><Button variant="ghost" size="icon" className={botaoPalco} aria-label={t('Todas as páginas desta parada', 'All the pages in this stop')}><List aria-hidden="true" /></Button></SheetTrigger>
-            <Menu e={estado} nomes={nomes} />
+            <Menu e={estado} nomes={nomes} animado={!!historia} />
           </Sheet>
         </div>
       </nav>
       {!traduzida && <div className="mx-auto max-w-6xl px-4 pt-4 md:px-6"><Aviso><p lang="en">Not translated yet: showing the Portuguese original.</p></Aviso></div>}
+      {historia ? <Historinha h={historia} e={estado} andar={andar} m={m} apertado={apertado} feitos={{ ...feitos, [parte.parte]: true }} abertos={abertos} abre={abre} fecha={fecha} aoAvancado={() => { guardaSimples(parte.parte, visto); troca(hashDe(1, true), { state: { topo: true } }) }} /> : <>
       <Cuidado titulo={nomes[0]} k={1}><Abertura e={estado} s={passos[0]} /></Cuidado>
       <div className="mx-auto max-w-6xl px-4 pt-6 md:px-6 md:pt-10">
         {avancado && (
@@ -268,14 +389,16 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
       <section id={`passo-${total}`} tabIndex={-1} className="scroll-mt-14 outline-none">
         <Cuidado titulo={t('Fim', 'End')} k={total}><Fim e={estado} feitos={{ ...feitos, [parte.parte]: true }} aoSimples={() => troca(hashDe(1, false), { state: { topo: true } })} aoAvancado={() => { guardaSimples(parte.parte, visto); troca(hashDe(1, true), { state: { topo: true } }) }} /></Cuidado>
       </section>
+      </>}
     </div>
   )
 }
 export type Estado = {
   parte: TipoParte; avancado: boolean; total: number; visto: number; vai(k: number): void; hashDe(k: number, av?: boolean): string; sims: Simuladores
-  acertos: number; perguntas: number; respondeu(k: number, ok: boolean): void
+  passos: Slide[]; acertos: number; perguntas: number; respondeu(k: number, ok: boolean): void
 }
-export type PropsPasso = { s: Slide; k: number; e: Estado }
+/** dentro: o passo está dobrado em "Saber mais". enxuto: a pergunta fica no meio da história. */
+export type PropsPasso = { s: Slide; k: number; e: Estado; dentro?: boolean; enxuto?: boolean; ativo?: boolean; aoResponder?(v?: number): void }
 const botaoPalco = 'h-11 min-w-11 font-bold text-palco-texto hover:bg-palco-2 hover:text-palco-texto focus-visible:ring-destaque'
 
 // quem entra na parte avançada volta para o passo simples onde estava
@@ -284,7 +407,7 @@ export const guardaSimples = (n: number, passo: number) => void deixou.set(n, pa
 const voltaSimples = (n: number) => deixou.get(n) ?? 1
 
 /** Um passo com defeito mostra um aviso no lugar dele; os outros continuam funcionando. */
-class Cuidado extends Component<{ titulo: string; k: number; children: ReactNode }, { erro?: Error }> {
+export class Cuidado extends Component<{ titulo: string; k: number; children: ReactNode }, { erro?: Error }> {
   state: { erro?: Error } = {}
   static getDerivedStateFromError = (erro: Error) => ({ erro })
   render() {
@@ -318,7 +441,8 @@ function Abertura({ e, s }: { e: Estado; s: Slide }) {
   )
 }
 
-function Menu({ e, nomes }: { e: Estado; nomes: string[] }) {
+function Menu({ e, nomes, animado }: { e: Estado; nomes: string[]; animado: boolean }) {
+  const [anima, setAnima] = useAnimacao()
   const { parte: p, avancado, total, visto } = e
   const palavras = glossarioDe(p)
   const loc = useLocation()
@@ -332,6 +456,12 @@ function Menu({ e, nomes }: { e: Estado; nomes: string[] }) {
         </div>
         <SheetClose asChild><Button variant="ghost" size="icon" aria-label={t('Fechar', 'Close')}><X aria-hidden="true" /></Button></SheetClose>
       </SheetHeader>
+      {animado && (
+        <label className="mx-4 flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl bg-muted px-4 py-2 text-base font-bold">
+          {t('Desenho animado em 3D', '3D animated drawing')}
+          <Switch checked={anima} onCheckedChange={setAnima} />
+        </label>
+      )}
       <ol className="px-2 text-base">
         {[...nomes, avancado ? t('Fim da parte avançada', 'End of the advanced part') : t('Fim da parada', 'End of the stop')].map((nome, i) => (
           <li key={i}>

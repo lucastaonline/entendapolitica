@@ -11,6 +11,14 @@ const poe = (v: boolean) => {
   lendo = v
   ouvintes.forEach((f) => f())
 }
+/** O aparelho não tem voz para ler. */
+let mudo = false
+const poeMudo = (v: boolean) => {
+  if (mudo === v) return
+  mudo = v
+  ouvintes.forEach((f) => f())
+}
+export const useSemVoz = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => void ouvintes.delete(f) }, () => mudo)
 export const useLendo = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => void ouvintes.delete(f) }, () => lendo)
 
 export function cala() {
@@ -66,27 +74,52 @@ function frases(txt: string) {
   return l
 }
 
+type Frase = { f: string; en: boolean; aoFalar?(): void }
+/** Uma página que tem o próprio jeito de ser lida (a história do Entenda, frase por frase) diz aqui como. */
+let daPagina: (() => void) | undefined
+export function leitorDaPagina(f: () => void) {
+  daPagina = f
+  return () => { if (daPagina === f) daPagina = undefined }
+}
+
 export function le() {
-  const alvo = document.querySelector('[role="dialog"][data-state="open"]:not([data-painel])') ?? document.getElementById('conteudo')
-  if (!alvo) return
+  const janela = document.querySelector('[role="dialog"][data-state="open"]:not([data-painel])')
+  if (!janela && daPagina) return daPagina()
+  const alvo = janela ?? document.getElementById('conteudo')
+  if (alvo) fala(pedacos(alvo).flatMap(({ txt, en }) => frases(txt).map((f) => ({ f, en }))))
+}
+
+/** Fala as frases em ordem, com a voz do aparelho no idioma de cada uma. */
+export function fala(fila: Frase[]) {
   speechSynthesis.cancel()
-  const fila = pedacos(alvo).flatMap(({ txt, en }) => frases(txt).map((f) => ({ f, en })))
+  poeMudo(false)
   if (!fila.length) return
   const minha = ++vez
   const vozes = speechSynthesis.getVoices()
+  const acha = (l: string) => {
+    const lg = vozes.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(l.slice(0, 2)))
+    const exata = lg.filter((v) => v.lang.replace('_', '-') === l)
+    return exata.find((v) => v.localService) ?? exata[0] ?? lg[0] ?? null
+  }
   let k = 0
+  let falou = false
   const proxima = () => {
     if (minha !== vez) return
-    if (k >= fila.length) return poe(false)
-    const { f, en } = fila[k++]
+    if (k >= fila.length) {
+      if (!falou) poeMudo(true)
+      return poe(false)
+    }
+    const { f, en, aoFalar } = fila[k++]
     const u = new SpeechSynthesisUtterance(f)
     u.lang = en ? 'en-US' : 'pt-BR'
-    u.voice = vozes.find((v) => v.lang.replace('_', '-') === u.lang) ?? vozes.find((v) => v.lang.startsWith(en ? 'en' : 'pt')) ?? null
-    u.rate = 0.95
-    u.onend = proxima
+    u.voice = acha(u.lang)
+    u.rate = 0.93
+    u.onstart = () => minha === vez && aoFalar?.()
+    u.onend = () => { falou = true; proxima() }
     u.onerror = (e) => {
       if (minha !== vez) return
       if (e.error === 'interrupted' || e.error === 'canceled' || e.error === 'not-allowed') poe(false)
+      else if (/^(voice|language|synthesis)-unavailable$/.test(e.error)) { poeMudo(true); poe(false) }
       else proxima()
     }
     speechSynthesis.speak(u)

@@ -1,0 +1,71 @@
+{
+ "parte": 1,
+ "passos": [
+  {
+   "titulo": { "pt": "Política é decidir juntos o que é de todos", "en": "Politics is deciding together about what belongs to everyone", "de": "titulo" },
+   "linhas": [
+    { "pt": "A escola, a praça e o ônibus são de todo mundo.", "en": "The school, the square and the bus belong to everyone.", "de": "texto" }
+   ],
+   "fontes": ["tse-politica", "cf-art30", "lei-6766"]
+  },
+  {
+   "titulo": { "pt": "Imagine a sua turma da escola", "en": "Imagine your class at school", "de": "titulo" },
+   "linhas": [
+    { "pt": "A turma vai passear. Zoológico ou museu?", "en": "The class is going on a trip. Zoo or museum?", "de": "quadros.0" },
+    { "pt": "Cada um dá sua ideia. Depois, todos votam.", "en": "Each person shares an idea. Then everyone votes.", "de": "quadros.1" },
+    { "pt": "E escolhem quem fala por todos. Isso já é política!", "en": "And they choose who speaks for everyone. That is already politics!", "de": "quadros.3 + moral" }
+   ]
+  },
+  {
+   "titulo": { "pt": "A política está perto de você", "en": "Politics is close to you", "de": "titulo" },
+   "linhas": [
+    { "pt": "A lei garante comida na escola pública.", "en": "The law guarantees food at public schools.", "de": "cards.0" },
+    { "pt": "A cidade organiza o ônibus do bairro.", "en": "The city organizes the neighborhood bus.", "de": "cards.1" },
+    { "pt": "O posto de saúde atende de graça.", "en": "The health clinic gives free care.", "de": "cards.2" },
+    { "pt": "A cidade cuida das praças.", "en": "The city takes care of the squares.", "de": "cards.3" },
+    { "pt": "Asfalto e luz no poste são pagos com dinheiro de todos.", "en": "Paving and streetlights are paid for with everyone’s money.", "de": "cards.4" }
+   ]
+  },
+  {
+   "titulo": { "pt": "No Brasil, o poder vem do povo", "en": "In Brazil, power comes from the people", "de": "titulo" },
+   "linhas": [
+    { "pt": "O voto é secreto. Cada voto vale igual.", "en": "Voting is secret. Every vote counts the same.", "de": "itens.0" },
+    { "pt": "Quem ganha vira representante: decide por todos.", "en": "The winner becomes a representative: someone who decides for everyone.", "de": "itens.1" },
+    { "pt": "Na maioria dos cargos, fica 4 anos. Depois, o povo escolhe de novo.", "en": "In most offices, they stay 4 years. Then the people choose again.", "de": "itens.2 + itens.3" },
+    { "pt": "Isso se chama democracia.", "en": "This is called democracy.", "de": "texto" }
+   ]
+  },
+  {
+   "titulo": { "pt": "A Constituição é a lei maior do Brasil", "en": "The Constitution is Brazil’s highest law", "de": "titulo" },
+   "linhas": [
+    { "pt": "É como o livro de regras do país.", "en": "It is like the country’s rule book.", "de": "texto" },
+    { "pt": "Nenhuma outra lei pode ir contra ela.", "en": "No other law can go against it.", "de": "itens.1" },
+    { "pt": "Ela vale para todos, até para quem governa.", "en": "It applies to everyone, even the people who govern.", "de": "itens.2" }
+   ]
+  },
+  {
+   "titulo": { "pt": "De onde vem o dinheiro da escola e do hospital?", "en": "Where does the money for schools and hospitals come from?", "de": "titulo" },
+   "linhas": [
+    { "pt": "Boa parte vem do imposto: dinheiro que pessoas e empresas pagam ao governo.", "en": "A big part comes from taxes: money that people and companies pay to the government.", "de": "texto" },
+    { "pt": "Ele paga escolas, hospitais e muito mais.", "en": "It pays for schools, hospitals and much more.", "de": "itens.1" },
+    { "pt": "O governo faz o plano dos gastos. Os representantes do povo votam.", "en": "The government makes the spending plan. The people’s representatives vote on it.", "de": "itens.2 + itens.3" }
+   ]
+  },
+  {
+   "titulo": { "pt": "Todo mundo tem direitos e deveres", "en": "Everyone has rights and duties", "de": "titulo" },
+   "linhas": [
+    { "pt": "Direito é o que a lei garante a você.", "en": "A right is what the law guarantees you.", "de": "texto" },
+    { "pt": "Dever é o que você precisa cumprir.", "en": "A duty is what you must do.", "de": "texto" }
+   ]
+  },
+  {
+   "titulo": { "pt": "Política não é só briga na TV", "en": "Politics is not just fighting on TV", "de": "titulo" },
+   "linhas": [
+    { "pt": "As pessoas pensam diferente. Dá para discordar com respeito.", "en": "People think differently. You can disagree with respect.", "de": "texto + itens.0" },
+    { "pt": "Ninguém pode perder direitos pela sua opinião política.", "en": "No one can lose rights because of their political opinion.", "de": "itens.2" }
+   ]
+  },
+  { "linhas": [] },
+  { "linhas": [] }
+ ]
+}

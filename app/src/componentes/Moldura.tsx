@@ -12,7 +12,7 @@ import { AvisoIdioma } from './AvisoIdioma'
 import { Externo, Ir } from './basico'
 import { Compartilhar } from './Compartilhar'
 import { Leitura } from './Leitura'
-import { Ouvir } from './Ouvir'
+import { AvisoSemVoz, Ouvir } from './Ouvir'
 import { Trilha } from './Trilha'
 
 const Busca = lazy(() => import('./Busca'))
@@ -188,6 +188,7 @@ function Tela({ children }: { children: ReactNode }) {
         </header>
         <Conteudo>{children}</Conteudo>
         <Rodape />
+        <AvisoSemVoz />
       </div>
     </div>
   )

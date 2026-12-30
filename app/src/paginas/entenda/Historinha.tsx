@@ -1,0 +1,225 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ArrowRight, ChevronDown, Map as MapaIcone, RotateCcw, X } from 'lucide-react'
+import { cn } from 'cn'
+import { Ir } from '@/componentes/basico'
+import { Button } from '@/components/ui/button'
+import { t } from '@/lib/idioma'
+import { useSite } from '@/lib/contexto'
+import { janela, momentos, semPular, sobeDe, type Andar } from './andar'
+import { Cena } from './Cena'
+import { fontesDe, paradas, temAvancado, tituloDoPasso, type Historia, type SlideQuiz } from './conteudo'
+import { Controles, Dica, Extras } from './Controles'
+import { Portas } from './Fim'
+import { Passo } from './Passos'
+import { Cuidado, type Estado } from './Parte'
+import { proximaDe } from './progresso'
+import { Quiz } from './Quiz'
+import { Rodape } from './Rodape'
+import { Texto } from './Texto'
+import { semMovimento } from '@/lib/leitura'
+
+const lingua = (x: { pt: string; en: string }, en: boolean) => (en ? x.en : x.pt)
+/** De que passo é cada momento da história. */
+export const passosDosMomentos = (h: Historia, passos: Estado['passos']) => [...passos.flatMap((s, i) => Array<number>(s.tipo === 'quiz' ? 1 : Math.max(1, h.passos[i].linhas.length)).fill(i + 1)), passos.length + 1]
+
+/** Junta, para cada passo, as frases que aparecem uma de cada vez. */
+export function falasDe(h: Historia, e: Pick<Estado, 'parte' | 'total'>, passos: Estado['passos'], en: boolean) {
+  const x = passos.map((s, i) => {
+    if (s.tipo === 'quiz') return [s.pergunta, ...s.opcoes.map((o, k) => `${'ABCDEF'[k]}: ${o}`)]
+    const p = h.passos[i]
+    return [p.titulo ? lingua(p.titulo, en) : tituloDoPasso(s, e.parte), ...p.linhas.map((l) => lingua(l, en))]
+  })
+  return [...x, [t('Parada concluída!', 'Stop completed!'), t('Você aprendeu: ', 'You learned: ') + e.parte.nome]].map((l) => l.map((f) => f.replace(/[*{}]/g, '')))
+}
+
+export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, andar, m, apertado }: {
+  h: Historia; e: Estado; feitos: Record<string, boolean>; abertos: ReadonlySet<number>; abre(k: number, rola?: boolean): void; fecha(k: number): void; aoAvancado(): void
+  andar: Andar; m: number; apertado: 'apertado' | 'baixinho' | ''
+}) {
+  const { en } = useSite()
+  const { passos, parte, total, visto } = e
+  const caixa = useRef<HTMLDivElement>(null)
+  const ouvintes = useRef(new Set<(T: number) => void>())
+  const T = useRef(0)
+  const [sinais, setSinais] = useState<Record<string, number>>({})
+  const [coberto, setCoberto] = useState(false)
+  const [tapada, setTapada] = useState(false)
+  const [andou, setAndou] = useState(m > 0)
+  if (m > 0 && !andou) setAndou(true)
+  // depois do primeiro passo a dica some, mas guarda o lugar para a página não pular
+  const [m0] = useState(m === 0)
+  const marca = useCallback((n: string, v: number) => setSinais((s) => ({ ...s, [n]: v })), [])
+
+  // T anda de 1 em 1 a cada frase que chega ao lugar de leitura. Só depende da posição da página: voltar desfaz.
+  useEffect(() => {
+    const el = caixa.current
+    if (!el) return
+    let id = 0
+    const mede = () => {
+      id = 0
+      const { de, ate } = janela()
+      let soma = 0
+      let antes = ate - de
+      momentos().forEach((x, i) => {
+        const r = Math.min(ate - de, antes)
+        antes = x.offsetHeight
+        if (i) soma += Math.min(1, Math.max(0, (de + r * 0.94 - x.getBoundingClientRect().top) / (r * 0.66)))
+      })
+      const b = document.querySelector('.doca .andar')?.getBoundingClientRect()
+      setCoberto(!!b && [...el.querySelectorAll('.detalhes:not([hidden])')].some((d) => { const r = d.getBoundingClientRect(); return r.top < b.bottom - 8 && r.bottom > b.top + 8 }))
+      const c = el.parentElement?.querySelector('.cena')?.getBoundingClientRect()
+      setTapada(!!c && [...el.querySelectorAll('.detalhes:not([hidden])')].some((d) => { const r = d.getBoundingClientRect(); return r.top < c.top + c.height * 0.4 && r.bottom > c.top + c.height * 0.6 }))
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) soma = Math.ceil(soma)
+      if (soma === T.current) return
+      T.current = soma
+      ouvintes.current.forEach((f) => f(soma))
+    }
+    const pede = () => { id ||= requestAnimationFrame(mede) }
+    mede()
+    addEventListener('scroll', pede, { passive: true })
+    addEventListener('resize', pede)
+    const o = new ResizeObserver(pede)
+    o.observe(el)
+    return () => {
+      cancelAnimationFrame(id)
+      removeEventListener('scroll', pede)
+      removeEventListener('resize', pede)
+      o.disconnect()
+    }
+  }, [])
+
+  // a altura dos botões entra na conta do lugar de leitura; só cresce, para o texto não pular
+  useEffect(() => {
+    const ceu = caixa.current?.parentElement
+    const d = ceu?.querySelector<HTMLElement>('.doca')
+    if (!ceu || !d) return
+    let maior = 0
+    let largura = ''
+    const o = new ResizeObserver(() => {
+      const l = `${innerWidth} ${innerHeight} ${apertado} ${getComputedStyle(document.documentElement).fontSize}`
+      const nova = l === largura ? Math.max(maior, d.offsetHeight) : d.offsetHeight
+      largura = l
+      if (nova === maior) return
+      const muda = () => ceu.style.setProperty('--doca', `${nova}px`)
+      if (maior) semPular(muda)
+      else muda()
+      maior = nova
+    })
+    o.observe(d)
+    o.observe(document.documentElement)
+    return () => o.disconnect()
+  }, [apertado])
+
+  useEffect(() => {
+    const poe = () => caixa.current?.parentElement?.style.setProperty('--sobe', `${sobeDe(momentos()[m])}px`)
+    poe()
+    addEventListener('resize', poe)
+    return () => removeEventListener('resize', poe)
+  }, [m, sinais, apertado])
+
+  const fontesDoPasso = (k: number) => fontesDe(h.passos[k - 1].fontes ?? passos[k - 1].fontes, parte)
+  const prox = proximaDe(parte.parte, feitos)
+  const nomeProx = paradas().find((x) => x.n === prox)?.nome
+  const noFim = visto === total ? undefined : -1
+  const largo = 'h-auto max-w-full shrink pointer-coarse:h-auto min-h-12 px-4 py-2 text-base font-bold whitespace-normal'
+  return (
+    <>
+      <div className={cn('ceu relative', apertado && 'apertado', apertado)}>
+        <Cena parte={parte.parte} T={T} ouvintes={ouvintes} sinais={sinais} en={en} coberto={tapada} />
+        <div ref={caixa} className="historinha relative">
+          {passos.map((s, i) => {
+            const k = i + 1
+            const p = h.passos[i]
+            const quiz = s.tipo === 'quiz'
+            const fontes = fontesDoPasso(k)
+            const T1 = k === 1 ? 'h1' : 'h2'
+            const extras = apertado ? <Extras k={k} aberto={abertos.has(k)} aoSaberMais={() => (abertos.has(k) ? fecha(k) : abre(k, true))} fontes={fontes} tabIndex={k === visto ? undefined : -1} /> : null
+            const linhas = p.linhas.length ? p.linhas : [undefined]
+            return (
+              <section key={k} id={`passo-${k}`} tabIndex={-1} aria-labelledby={`titulo-${k}`} className="passinho outline-none">
+                <Cuidado titulo={tituloDoPasso(s, parte)} k={k}>
+                  {quiz ? (
+                    <Momento segura><Quiz s={s as SlideQuiz} k={k} e={e} enxuto ativo={k === visto} aoResponder={(v) => marca(`q${k}`, v === undefined ? 0 : v === Number((s as SlideQuiz).certa) ? 1 : -1)} />{extras}</Momento>
+                  ) : linhas.map((l, n) => (
+                    <Momento key={n}>
+                      {n === 0 && <T1 id={`titulo-${k}`} className="frase-titulo">{p.titulo ? lingua(p.titulo, en) : <Texto de={s.titulo} />}</T1>}
+                      {l && <p data-fala={n + 1} className={n === 0 ? 'frase' : 'frase-so'}>{lingua(l, en)}</p>}
+                      {k === 1 && n === 0 && m0 && <Dica className={cn('no-texto', andou && 'invisible')} />}
+                      {n === linhas.length - 1 && extras}
+                    </Momento>
+                  ))}
+                </Cuidado>
+                <Detalhes k={k} titulo={tituloDoPasso(s, parte)} aberto={abertos.has(k)} abre={abre} fecha={fecha}>
+                  <Cuidado titulo={tituloDoPasso(s, parte)} k={-k}>
+                    {!quiz && <Passo s={s} k={k} e={e} dentro />}
+                    {k === 1 && parte.resumo !== s.texto && <p className="mt-3 max-w-prose text-lg leading-relaxed"><Texto de={parte.resumo} /></p>}
+                    <Rodape s={p.fontes ? { ...s, fontes: p.fontes } : s} p={parte} aoFim={() => e.vai(total)} />
+                  </Cuidado>
+                </Detalhes>
+              </section>
+            )
+          })}
+          <section id={`passo-${total}`} tabIndex={-1} aria-labelledby={`titulo-${total}`} className="passinho outline-none">
+            <Momento segura>
+              <h2 id={`titulo-${total}`} className="frase-titulo">{t('Parada concluída!', 'Stop completed!')}</h2>
+              <p data-fala={1} className="frase">{t('Você aprendeu: ', 'You learned: ')}<b className="font-extrabold">{parte.nome}</b></p>
+              {e.acertos > 0 && <p className="mt-2 text-lg">{e.perguntas === 1 ? t('Você acertou a pergunta de primeira.', 'You got the question right on the first try.') : t(`Você acertou ${e.acertos} de ${e.perguntas} perguntas de primeira.`, `You got ${e.acertos} of ${e.perguntas} questions right on the first try.`)}</p>}
+              <div className="mt-4 flex flex-col items-start gap-2.5">
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="outline" className={largo}><Ir para="entenda.html" tabIndex={noFim}><MapaIcone aria-hidden="true" />{t('Voltar ao mapa', 'Back to the map')}</Ir></Button>
+                  <Button variant="outline" className={largo} tabIndex={noFim} onClick={() => e.vai(1)}><RotateCcw aria-hidden="true" />{t('Ver de novo', 'See it again')}</Button>
+                </div>
+                {parte.avancado && temAvancado(parte) && <Button variant="outline" className={largo} tabIndex={noFim} onClick={aoAvancado}><span><Texto de={parte.avancado.botao || parte.avancado.nome} /></span><ArrowRight aria-hidden="true" /></Button>}
+              </div>
+            </Momento>
+          </section>
+        </div>
+        <Controles
+          andar={andar} coberto={coberto} dica={!andou}
+          lugar={visto === total ? 'fim' : passos[visto - 1].tipo === 'quiz' && !sinais[`q${visto}`] ? 'pergunta' : m === 0 ? 'comeco' : 'meio'}
+          prox={prox && nomeProx ? { n: prox, nome: nomeProx } : undefined}
+          aoFim={() => document.getElementById('portas')?.scrollIntoView({ behavior: semMovimento() ? 'instant' : 'smooth' })}
+          extras={apertado ? undefined : { k: Math.min(visto, total - 1), aberto: abertos.has(visto), aoSaberMais: () => (abertos.has(visto) ? fecha(visto) : abre(visto, true)), fontes: fontesDoPasso(Math.min(visto, total - 1)) }}
+        />
+      </div>
+      {!prox && <div id="portas" className="scroll-mt-14"><Portas /></div>}
+    </>
+  )
+}
+
+function Momento({ segura, children }: { segura?: boolean; children: ReactNode }) {
+  return <div className="momento" data-segura={segura ? '' : undefined}><div data-momento="" className="chega">{children}</div></div>
+}
+
+/** Tudo o que o passo tem, dobrado. Fechado, a busca do navegador ainda acha as palavras e abre sozinha. */
+function Detalhes({ k, titulo, aberto, abre, fecha, children }: { k: number; titulo: string; aberto: boolean; abre(k: number, rola?: boolean): void; fecha(k: number): void; children: ReactNode }) {
+  const caixa = useRef<HTMLDivElement>(null)
+  const [monta, setMonta] = useState(aberto)
+  useEffect(() => {
+    const id = setTimeout(() => setMonta(true), 1500 + k * 60)
+    return () => clearTimeout(id)
+  }, [k])
+  useEffect(() => {
+    const el = caixa.current
+    if (!el) return
+    if (aberto) el.removeAttribute('hidden')
+    else el.setAttribute('hidden', 'until-found')
+    const achou = () => abre(k)
+    el.addEventListener('beforematch', achou)
+    return () => el.removeEventListener('beforematch', achou)
+  }, [aberto, abre, k])
+  const miolo = useMemo(() => children, [children])
+  return (
+    <div ref={caixa} id={`mais-${k}`} hidden={!aberto} role="group" tabIndex={-1} aria-label={`${t('Saber mais', 'Learn more')}: ${titulo.replace(/[*{}]/g, '')}`} className="detalhes relative z-20 scroll-mt-17 outline-none">
+      {(monta || aberto) && (
+        <div className="papelao mb-10 rounded-t-3xl bg-background px-4 pt-3 pb-8 md:px-6">
+          <div className="mx-auto max-w-6xl">
+            <div className="flex justify-end"><Button variant="ghost" className="h-11 px-3 text-base font-bold" onClick={() => fecha(k)}><X aria-hidden="true" />{t('Fechar', 'Close')}</Button></div>
+            {miolo}
+            <Button variant="outline" className="mt-6 h-12 px-5 text-base font-bold" onClick={() => fecha(k)}><ChevronDown aria-hidden="true" className="rotate-180" />{t('Fechar e voltar à história', 'Close and go back to the story')}</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

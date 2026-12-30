@@ -51,13 +51,14 @@ export function Passo(p: PropsPasso) {
 }
 
 const chaveDe = ({ e, k }: PropsPasso) => `${e.parte.parte}${e.avancado ? 'a' : ''}-${k}`
-function Cabecalho({ s, k, className }: PropsPasso & { className?: string }) {
+function Cabecalho({ s, k, dentro, className }: PropsPasso & { className?: string }) {
+  const T = dentro && k > 1 ? 'h3' : 'h2'
   return (
     <div className={className}>
       {s.etiqueta && <p className="mb-1 text-sm font-bold text-muted-foreground"><Texto de={s.etiqueta} /></p>}
       <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="pedra mt-0.5 grid size-8 shrink-0 place-items-center text-base font-extrabold tabular-nums md:hidden">{k}</span>
-        <h2 id={`titulo-${k}`} className="min-w-0 text-2xl leading-tight font-extrabold tracking-tight text-balance md:text-4xl"><Texto de={s.titulo} /></h2>
+        {!dentro && <span aria-hidden="true" className="pedra mt-0.5 grid size-8 shrink-0 place-items-center text-base font-extrabold tabular-nums md:hidden">{k}</span>}
+        <T id={`${dentro ? 'mais-' : ''}titulo-${k}`} className={cn('min-w-0 text-2xl leading-tight font-extrabold tracking-tight text-balance', dentro ? 'md:text-3xl' : 'md:text-4xl')}><Texto de={s.titulo} /></T>
       </div>
       {s.texto && <p className="mt-3 max-w-prose text-lg leading-relaxed"><Texto de={s.texto} /></p>}
     </div>

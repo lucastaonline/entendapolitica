@@ -26,3 +26,100 @@
     transition: background-color 300ms;
   }
 }
+/* A história: a cena fica parada na tela enquanto as frases passam. */
+.ceu {
+  --ceu: #dfebfa;
+  --cena: 32svh;
+  background: var(--ceu);
+}
+.dark .ceu {
+  --ceu: #101e38;
+}
+.cena {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 10;
+  height: var(--cena);
+  overflow: hidden;
+  background: linear-gradient(var(--ceu) calc(100% - 14px), transparent);
+  pointer-events: none;
+}
+.cena .tela {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(to top, transparent, black 26px);
+}
+.cena .parado {
+  position: absolute;
+  inset: 4% 0 6%;
+  margin: auto;
+  width: 88%;
+  height: 90%;
+}
+.momento {
+  display: flex;
+  min-height: calc((100svh - var(--cena) - 7.5rem) * 0.92);
+  flex-direction: column;
+  padding: 1.25rem 1.25rem 2.5rem;
+}
+.passinho {
+  scroll-margin-top: calc(3.5rem + var(--cena));
+}
+.passinho:last-child .momento {
+  min-height: calc(100svh - var(--cena) - 3.5rem);
+  padding-bottom: 5rem;
+}
+.papelao {
+  box-shadow: 0 -10px 30px rgb(20 40 80 / 0.18);
+}
+@media (min-height: 700px) {
+  .ceu {
+    --cena: 42svh;
+  }
+}
+@media (min-width: 1024px) {
+  .cena {
+    height: calc(100svh - 3.5rem);
+    margin-bottom: calc(3.5rem - 100svh);
+    margin-left: 39%;
+    background: none;
+    mask-image: linear-gradient(to right, transparent, black 13%);
+  }
+  .cena .tela {
+    mask-image: none;
+  }
+  .cena .parado {
+    inset: 8% 6% 12% 12%;
+    width: 82%;
+    height: 80%;
+  }
+  .momento {
+    justify-content: center;
+    min-height: 82svh;
+    position: relative;
+    z-index: 11;
+    width: 41%;
+    padding: 2rem 1.25rem 2rem clamp(2rem, 4vw, 6rem);
+  }
+  .passinho {
+    scroll-margin-top: 3.5rem;
+  }
+  .passinho:last-child .momento {
+    min-height: calc(100svh - 7.5rem);
+  }
+}
+/* A frase sobe um pouquinho ao chegar. Nunca some: sem suporte ou com menos movimento, ela só está lá. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .chega {
+      animation: chega linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+  }
+}
+@keyframes chega {
+  from {
+    transform: translateY(3.5rem);
+  }
+}

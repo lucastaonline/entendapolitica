@@ -11,10 +11,11 @@ import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import type { MinistroStf, Stf, Vaga } from '@/lib/tipos'
 import { CadeiraVazia, papel, placar, posse, TabelaStf } from '@/paginas/brasil/Stf'
-import { Parada, Setas } from './Caminho'
 import { cadeira, casaSenado, palacioPlanalto, stf } from './modelosPoderes'
 import { constituicao, DesenhoOuLista, Iso, useModo } from './pecas'
+import { Passo, Passos } from './Passos'
 import { Pilhas } from './Pilhas'
+import { BotaoSaiba } from './Relacao'
 
 type Escolha = { m?: MinistroStf; v?: Vaga }
 const chave = (e: Escolha) => e.m?.id ?? 'vaga-' + e.v!.de
@@ -89,51 +90,34 @@ function Caminho({ e, d }: { e: Escolha; d: Stf }) {
   const min = s?.minimoSim ?? d.maioriaSenado ?? 41
   const nao = pl?.resultado === 'rejeitada'
   const partes = pl ? ([['Sim', pl.sim], ['Não', pl.nao], ['Abstenção', pl.abstencao ?? 0]] as const).filter((x) => x[1]).map(([cat, n]) => ({ cat, n })) : []
-  const indicacao = {
-    titulo: t('O presidente indica', 'The president nominates'), verbo: t('indica', 'nominates'),
-    fontes: [constituicao('art. 101', 'quem pode ser ministro do STF e quem escolhe', 'who can be a justice and who chooses')],
-    txt: t('Escolhe uma pessoa brasileira de nascimento, com mais de 35 e menos de 70 anos, que saiba muito de Direito e tenha boa reputação.', 'Chooses a person who is Brazilian by birth, older than 35 and younger than 70, with deep legal knowledge and a good reputation.'),
-  }
-  const aprovacao = {
-    titulo: t('O Senado precisa aprovar', 'The Senate must approve'), verbo: nao ? t('não aprovou', 'did not approve') : pl ? t('aprovou', 'approved') : t('vota', 'votes'),
-    fontes: [constituicao('art. 52, III', 'o Senado aprova, por voto secreto, os ministros do STF', 'the Senate approves justices by secret ballot'), ...listaFontes(s?.fontes)],
-    txt: t(`São precisos pelo menos ${num(min)} votos “Sim”: mais da metade dos 81 senadores.`, `At least ${num(min)} “Yes” votes are needed: more than half of the 81 senators.`),
-  }
+  const ind = e.m?.indicacao
+  const nome = e.m?.nome ?? i?.nome
+  const senadoDisse = !pl ? t('O Senado ainda não votou.', 'The Senate has not voted yet.') : nao ? t('O Senado não aprovou.', 'The Senate did not approve.') : t('O Senado aprovou.', 'The Senate approved.')
   return (
-    <div className="mt-3 grid items-end gap-x-2 [--suave-aqui:var(--palco-suave)] gap-y-1 border-t border-white/15 pt-3 md:mt-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.6fr)_auto_minmax(0,1fr)]">
-      <Parada desenho={palacioPlanalto} titulo={t('Quem indicou', 'Who nominated')}>
-        <p lang="pt-BR" className="text-lg leading-tight font-extrabold">{e.m?.indicacao?.presidente ?? t('Presidência da República', 'The Presidency')}</p>
-        <p className="text-sm text-palco-suave">{e.m?.indicacao ? <>{dataLonga(e.m.indicacao.data)}{e.m.indicacao.vaga?.nome && <span className="block">{t(`para a cadeira que era de ${e.m.indicacao.vaga.nome}`, `for the seat that was ${e.m.indicacao.vaga.nome}’s`)}</span>}</> : i ? t(`indicou ${i.nome}`, `nominated ${i.nome}`) : t('ainda não indicou ninguém', 'has not nominated anyone yet')}</p>
-      </Parada>
-      <Setas {...indicacao} className="mb-20" />
-      <Parada
-        desenho={casaSenado} titulo={t('Senado', 'Senate')}
-        torres={partes.length > 0 && <Pilhas partes={partes} total={81} minimo={min} largura="w-[3.9rem] md:w-[4.6rem]" className="flex-nowrap gap-x-1.5 letrona:max-sm:flex-wrap" />}
-      >
-        {pl ? (
-          <>
-            <p className="text-lg leading-tight font-extrabold">{nao ? t('Não aprovou', 'Did not approve') : t('Aprovou', 'Approved')} <span className="text-sm font-normal text-palco-suave">{t('em', 'on')} {dataLonga(pl.data)}</span></p>
-            <p className="text-sm text-palco-suave">{t(`Precisava de ${num(min)} “Sim”: é a placa amarela.`, `It needed ${num(min)} “Yes”: the yellow plate.`)}</p>
-          </>
-        ) : <p className="text-sm text-palco-suave">{t('Ainda não votou.', 'Has not voted yet.')}</p>}
-      </Parada>
-      <Setas {...aprovacao} className="mb-20" />
-      {e.m ? (
-        <Parada desenho={stf} titulo={t('Tomou posse no STF', 'Took office')}>
-          <div className="group relative flex items-center gap-2.5 md:justify-center">
-            <Foto p={e.m} className="size-12 rounded-lg bg-palco-2 text-palco-texto max-md:hidden" />
-            <div className="text-left">
-              <LinkPessoa p={e.m} className="linha-inteira text-lg leading-tight font-extrabold underline decoration-current/40 underline-offset-3 focus-visible:ring-destaque" />
-              <p className="text-sm text-palco-suave">{dataLonga(posse(e.m))}{papel(e.m, d) && <span className="block">{papel(e.m, d)}</span>}</p>
-            </div>
-          </div>
-        </Parada>
-      ) : (
-        <Parada desenho={cadeira} vazio titulo="STF">
-          <p className="text-lg leading-tight font-extrabold">{t('Cadeira vazia', 'Vacant seat')}</p>
-          <p className="text-sm text-palco-suave">{t(`era de ${e.v!.de}`, `it was ${e.v!.de}’s`)}</p>
-        </Parada>
-      )}
+    <div className="mt-3 border-t border-white/15 md:mt-4">
+      <Passos className="md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)]">
+        <Passo desenho={palacioPlanalto} titulo={!nome ? t('O presidente ainda não indicou ninguém.', 'The president has not nominated anyone yet.') : ind ? t(`${ind.presidente} indicou ${nome}.`, `${ind.presidente} nominated ${nome}.`) : t(`A Presidência da República indicou ${nome}.`, `The Presidency nominated ${nome}.`)}>
+          {ind && <p className="text-palco-suave">{dataLonga(ind.data)}{ind.vaga?.nome && <span className="block">{t(`para a cadeira que era de ${ind.vaga.nome}`, `for the seat that was ${ind.vaga.nome}’s`)}</span>}</p>}
+        </Passo>
+        <Passo desenho={casaSenado} titulo={senadoDisse} torres={partes.length > 0 && <Pilhas partes={partes} total={81} minimo={min} largura="w-[3.9rem] md:w-[4.6rem]" className="flex-nowrap gap-x-1.5 letrona:max-sm:flex-wrap" />}>
+          {pl && <p className="text-palco-suave">{dataLonga(pl.data)}. {t(`Precisava de ${num(min)} votos “Sim”: é a placa amarela.`, `It needed ${num(min)} “Yes” votes: the yellow plate.`)}</p>}
+        </Passo>
+        {e.m ? (
+          <Passo desenho={stf} titulo={<><LinkPessoa p={e.m} className="underline decoration-current/40 underline-offset-3 focus-visible:ring-destaque" /> {t('tomou posse no STF.', 'took office at the STF.')}</>}>
+            <p className="text-palco-suave">{dataLonga(posse(e.m))}{papel(e.m, d) && <span className="block">{papel(e.m, d)}</span>}</p>
+          </Passo>
+        ) : (
+          <Passo desenho={cadeira} vazio titulo={t('A cadeira continua vazia.', 'The seat is still empty.')}><p className="text-palco-suave">{t(`Era de ${e.v!.de}.`, `It was ${e.v!.de}’s.`)}</p></Passo>
+        )}
+      </Passos>
+      <BotaoSaiba className="mt-4" s={{
+        titulo: t('O presidente indica. O Senado aprova ou não.', 'The president nominates. The Senate approves or not.'),
+        fontes: [constituicao('art. 101', 'quem pode ser ministro do STF e quem escolhe', 'who can be a justice and who chooses'), constituicao('art. 52, III', 'o Senado aprova, por voto secreto, os ministros do STF', 'the Senate approves justices by secret ballot'), ...listaFontes(s?.fontes)],
+        txt: <>
+          <p>{t('O presidente escolhe uma pessoa brasileira de nascimento, com mais de 35 e menos de 70 anos, que saiba muito de Direito e tenha boa reputação.', 'The president chooses a person who is Brazilian by birth, older than 35 and younger than 70, with deep legal knowledge and a good reputation.')}</p>
+          <p>{t(`No Senado, são precisos pelo menos ${num(min)} votos “Sim”: mais da metade dos 81 senadores.`, `In the Senate, at least ${num(min)} “Yes” votes are needed: more than half of the 81 senators.`)}</p>
+        </>,
+      }} />
     </div>
   )
 }

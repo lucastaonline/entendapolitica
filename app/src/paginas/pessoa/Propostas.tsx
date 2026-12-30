@@ -10,7 +10,7 @@ import { Ele, ele, Mai, poderes } from '@/lib/cargos'
 import { data, dataLonga, norm, num, quantos } from '@/lib/formato'
 import { campo, idioma, situacaoProposta, t, tema } from '@/lib/idioma'
 import { listaFontes } from '@/lib/gente'
-import { STATUS } from '@/lib/propostas'
+import { STATUS, ESCOPO_EN } from '@/lib/propostas'
 import type { Perfil, Proposta } from '@/lib/tipos'
 import { url as para, useTrocaParams } from '@/lib/urls'
 
@@ -33,11 +33,6 @@ function ondeLer(p: Perfil, x: Proposta) {
   return t(`Ver ${ONDE[k][0]}`, `See it ${ONDE[k][1]}`)
 }
 
-const ESCOPO_EN: Record<string, string> = {
-  dep: 'Bills and other proposals filed as a federal deputy', sen: 'Bills and other proposals filed as a senator', dest: 'Bills filed as a state deputy', ver: 'Bills filed as a city councilor',
-  pres: 'Proposals sent by the President to Congress in the current term (since January 1, 2023)',
-  vp: 'The Vice President does not file bills: proposals are sent to Congress on behalf of the executive branch by the President. When the Vice President stands in for the President (during trips, for example), what they sign counts as an act of the Presidency.',
-}
 const OUTROS_EN: Record<string, string> = {
   dep: 'other documents (requests for information, motions, suggestions to the government and others)',
   sen: 'other documents (motions, suggestions, official letters and other requests; these are not bills)',

@@ -4,7 +4,7 @@ import { Aviso, Carregando, Falhou, Fonte, Foto, LinkPessoa, Selo2026 } from '@/
 import { fraseTela, Toque } from '@/componentes/Dobra'
 import { CampoTexto } from '@/componentes/Filtro'
 import { JaTomaram } from '@/componentes/Termo'
-import { Folha, h2de3, Palco } from '@/componentes/Palco'
+import { Folha, Palco } from '@/componentes/Palco'
 import { dataLonga, norm, partido, quantos } from '@/lib/formato'
 import { rotulo, type Brasil } from '@/lib/gente'
 import { campo, t } from '@/lib/idioma'
@@ -13,8 +13,9 @@ import type { Ministerio } from '@/lib/tipos'
 import { Origem } from '@/paginas/brasil/Brasil'
 import { buscaMin, depois, TabelaMinisterios, useMinisterios } from '@/paginas/brasil/Governo'
 import { laje } from './iso'
-import { eleitores, MINISTERIOS, planalto } from './modelos'
-import { constituicao, DesenhoOuLista, Explica, Iso, Seta, useModo } from './pecas'
+import { eleitores, MINISTERIOS } from './modelos'
+import { constituicao, DesenhoOuLista, Explica, Iso, useModo } from './pecas'
+import { BotaoSaiba, ministroNaoEEleito, Relacao } from './Relacao'
 
 const MinistrosAntes4 = lazy(() => import('./MinistrosAntes4'))
 const Mudancas4 = lazy(() => import('./Mudancas4'))
@@ -31,21 +32,22 @@ export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
         <h2 className={cn(fraseTela, 'mb-4 max-w-4xl')}>
           {d.quando === 'passado' && d.termo ? t(`Quem governou o Brasil de ${rotulo(d.termo)}`, `Who governed Brazil in ${rotulo(d.termo)}`)
             : d.quando === 'futuro' ? t(`Quem vai governar o Brasil a partir de ${d.termo?.id}`, `Who will govern Brazil from ${d.termo?.id}`)
-              : t('O presidente governa o Brasil. Os ministros ajudam, cada um em um assunto.', 'The president governs Brazil. The ministers help, each with one subject.')}{' '}
+              : t('O presidente governa o Brasil, com a ajuda dos ministros.', 'The president governs Brazil, with the help of the ministers.')}{' '}
           {d.quando === 'agora' && <Fonte de={[constituicao('art. 76', 'o presidente governa, com a ajuda dos ministros', 'the president governs, with the help of the ministers')]} className="text-base font-normal tracking-normal text-palco-suave" />}
         </h2>
-        <div className="grid items-center gap-x-3 gap-y-1 lg:grid-cols-[11.5rem_auto_1fr]">
-          <div className="grid grid-cols-[120px_1fr] items-center gap-x-4 lg:block lg:text-center">
-            <Iso svg={eleitores} caixa="-46 -14 92 73" className="sobe" />
-            <div className="max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-3">
-              <p className="text-lg leading-tight font-extrabold">{t('Quem vota', 'Voters')}</p>
-              <SetaVoto para="baixo" className="-ml-2 lg:hidden" />
-            </div>
-          </div>
-          <SetaVoto className="max-lg:hidden" />
-          <div className="grid items-center gap-x-6 lg:grid-cols-[17rem_1fr]">
-            <Iso svg={planalto} caixa="-47 -26 128 105" className="sobe max-lg:hidden" style={{ animationDelay: '120ms' }} />
-            {jaTomaram ? <div className="text-foreground"><JaTomaram hoje={hoje} /></div> : <ul className="grid min-h-48 grid-cols-2 gap-4">
+        <div className="grid items-center gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)]">
+          <Relacao
+            grande desenho={<Iso svg={eleitores} caixa="-46 -14 92 73" className="sobe w-28! sm:w-40!" />}
+            frases={[d.quando === 'agora' || !d.termo?.eleicao
+              ? t('Quem vota escolhe presidente e vice.', 'Voters choose the president and the vice president.')
+              : t(`Em ${d.termo.eleicao}, quem votou escolheu presidente e vice.`, `In ${d.termo.eleicao}, voters chose the president and the vice president.`)]}
+            saiba={{
+              titulo: t('Presidente e vice são eleitos juntos', 'President and vice are elected together'),
+              txt: t('Um voto só vale para os dois. A escolha é feita de 4 em 4 anos.', 'One vote counts for both. The choice is made every 4 years.'),
+              fontes: [constituicao('art. 77', 'a eleição do presidente e do vice é simultânea', 'the president and vice are elected at the same time'), constituicao('art. 82', 'o mandato do presidente é de 4 anos', 'the president’s term is 4 years')],
+            }}
+          />
+          {jaTomaram ? <div className="text-foreground"><JaTomaram hoje={hoje} /></div> : <ul className="grid min-h-48 grid-cols-2 gap-4">
               {(lista ?? []).map((p, i) => (
                 <li key={p.nome} className="sobe group relative flex flex-col gap-x-4 gap-y-2 md:flex-row md:items-center letrona:md:flex-col letrona:md:items-start" style={{ animationDelay: `${200 + i * 80}ms` }}>
                   <Foto p={p} className="aspect-[4/3] w-full max-w-44 rounded-xl bg-palco-2 text-palco-texto transition-[scale] duration-200 group-hover:scale-[1.03] md:aspect-square md:w-28" />
@@ -59,19 +61,6 @@ export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
                 </li>
               ))}
             </ul>}
-        {d.quando !== 'futuro' && (
-          <div className="mt-1 max-sm:-ml-2 lg:col-start-2 lg:pl-5">
-            <Seta
-              para="baixo"
-              verbo={t('O presidente escolhe quem comanda cada assunto', 'The president chooses who heads each subject')}
-              titulo={t('Ministro não é eleito', 'Ministers are not elected')}
-              fontes={[constituicao('art. 84, I', 'o presidente nomeia e exonera os ministros de Estado', 'the president appoints and dismisses the ministers')]}
-            >
-              <p>{t('O presidente escolhe os ministros e pode trocar quando quiser.', 'The president picks the ministers and may replace them at any time.')}</p>
-            </Seta>
-          </div>
-        )}
-          </div>
         </div>
       </Palco>
       <Folha className="pt-4 md:pt-5">
@@ -88,17 +77,6 @@ export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
     </>
   )
 }
-
-const SetaVoto = (p: { para?: 'baixo'; className?: string }) => (
-  <Seta
-    {...p}
-    verbo={t('escolhe', 'choose')}
-    titulo={t('Presidente e vice são eleitos juntos', 'President and vice are elected together')}
-    fontes={[constituicao('art. 77', 'a eleição do presidente e do vice é simultânea', 'the president and vice are elected at the same time'), constituicao('art. 82', 'o mandato do presidente é de 4 anos', 'the president’s term is 4 years')]}
-  >
-    <p>{t('Um voto só vale para os dois. A escolha é feita de 4 em 4 anos.', 'One vote counts for both. The choice is made every 4 years.')}</p>
-  </Seta>
-)
 
 const chave = (m: Ministerio) => m.id.replace(/^min-/, '')
 const curto = (m: Ministerio) => {
@@ -117,10 +95,11 @@ function Ministerios({ desde }: { desde?: string }) {
     <section id="os-ministros" aria-labelledby="ministerios">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
-          <h2 id="ministerios" className={h2de3}>{t('Cada ministro cuida de um assunto', 'Each minister takes care of one subject')}</h2>
-          <Toque className="mt-2">{t('Toque num assunto para ver quem comanda.', 'Tap a subject to see who heads it.')}</Toque>
+          <h2 id="ministerios" className={fraseTela}>{t('O presidente escolhe os ministros. Cada um cuida de um assunto.', 'The president chooses the ministers. Each one takes care of one subject.')}</h2>
+          <BotaoSaiba s={ministroNaoEEleito()} className="mt-2" />
+          <Toque className="mt-3">{t('Toque num assunto para ver quem comanda.', 'Tap a subject to see who heads it.')}</Toque>
         </div>
-        <div className="flex flex-1 items-center gap-2 sm:justify-end">
+        <div className="flex flex-1 items-center gap-2 sm:basis-96 sm:justify-end">
           <CampoTexto className="min-w-0 sm:max-w-60" valor={q} muda={setQ} rotulo={modo === 'lista' ? buscaMin() : t('Buscar', 'Search')} />
           <DesenhoOuLista modo={modo} muda={muda} className="shrink-0" />
         </div>

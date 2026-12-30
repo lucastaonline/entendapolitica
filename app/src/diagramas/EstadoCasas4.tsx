@@ -7,15 +7,16 @@ import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { TabelaPessoas } from '@/componentes/Tabela'
 import { useDados } from '@/lib/dados'
 import { eDF, estaduais, estadualUm, vagasEstaduais, vagasFederais, type Casa, type LugarEstado } from '@/lib/estado'
-import { dataLonga, doEstado, nomeUf, num, partido } from '@/lib/formato'
+import { dataLonga, doEstado, noEstado, num, partido, oEstado } from '@/lib/formato'
 import { t } from '@/lib/idioma'
 import type { Fonte as TipoFonte, Gente } from '@/lib/tipos'
 import { Contagem2027, JaTomaram, OndeVerEstado, OrigemCasa, SobreACasa } from '@/paginas/estado/partes'
 import { laje } from './iso'
 import type { Malha } from './MapaEstados'
 import { casaCamara, casaSenado } from './modelosPoderes'
-import { constituicao, Iso, Seta } from './pecas'
+import { constituicao, Iso } from './pecas'
 import { Plenario4 } from './Plenario4'
+import { Relacao, type Saiba } from './Relacao'
 
 const lc78 = (): TipoFonte => ({ veiculo: 'Lei Complementar 78', titulo: t('Lei Complementar 78, de 1993: número de deputados por estado', 'Complementary Law 78, of 1993: number of deputies per state (in Portuguese)'), url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp78.htm' })
 const senado = () => laje(40, 40, 4) + casaSenado()
@@ -110,15 +111,18 @@ function Silhueta({ uf, className }: { uf: string; className?: string }) {
 
 /** "Quem o estado manda para Brasília?": 3 senadores e os deputados federais. */
 export function Brasilia4({ d, para }: { d: LugarEstado; para(s: string, hoje?: boolean): string }) {
-  const { f, n, desenho } = Desenho({ c: d.camara, uf: d.uf, termo: d.termo?.id, rotulo: t('Deputados federais', 'Federal deputies'), um: t('deputado federal', 'federal deputy'), varios: t('deputados federais', 'federal deputies'), curto: t('deputados federais', 'federal deputies') })
+  const { f, desenho } = Desenho({ c: d.camara, uf: d.uf, termo: d.termo?.id, rotulo: t('Deputados federais', 'Federal deputies'), um: t('deputado federal', 'federal deputy'), varios: t('deputados federais', 'federal deputies'), curto: t('deputados federais', 'federal deputies') })
   const sen = d.senado.lista
   const c46 = constituicao('art. 46', '3 senadores por estado e pelo DF, com mandato de 8 anos', '3 senators per state and the Federal District, with 8-year terms')
   const c45 = [constituicao('art. 45', 'a Câmara e o número de deputados por estado', 'the Chamber and the number of deputies per state'), lc78()]
   const suplentes = d.quando === 'futuro' ? d.eleitos?.senado?.eleitos.filter((x) => x.suplentes?.length) : undefined
-  const casa = (svg: () => string, nome: string, txt: string) => (
-    <div className="flex items-center gap-2">
+  const casa = (svg: () => string, nome: string, frase: string, saiba: Saiba) => (
+    <div className="flex items-center gap-3">
       <Iso svg={svg} caixa="-37 -26 74 76" className="w-20! shrink-0 sm:w-28!" />
-      <h3 className="text-lg leading-tight font-extrabold md:text-xl">{nome}<span className="block text-[0.9375rem] font-normal text-palco-suave">{txt}</span></h3>
+      <div className="min-w-0">
+        <h3 className="font-bold text-palco-suave">{nome}</h3>
+        <Relacao frases={[frase]} saiba={saiba} />
+      </div>
     </div>
   )
   return (
@@ -127,15 +131,15 @@ export function Brasilia4({ d, para }: { d: LugarEstado; para(s: string, hoje?: 
         <div className="grid items-center gap-x-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
           <div className="max-lg:flex max-lg:items-center max-lg:gap-4">
             <Silhueta uf={d.uf} className="h-20 w-24 shrink-0 lg:h-44 lg:w-full" />
-            <h2 className="text-[1.375rem] leading-[1.2] font-extrabold text-balance lg:mt-3 lg:text-center">{t(`${nomeUf(d.uf)} escolhe quem vai a Brasília fazer as leis do país.`, `${nomeUf(d.uf)} chooses who goes to Brasília to make the country’s laws.`)}</h2>
+            <h2 className="text-[1.375rem] leading-[1.2] font-extrabold text-balance lg:mt-3 lg:text-center">{t(`${oEstado(d.uf)} escolhe quem vai a Brasília fazer as leis do país.`, `${oEstado(d.uf)} chooses who goes to Brasília to make the country’s laws.`)}</h2>
           </div>
           <div className="min-w-0 space-y-3">
             <section id="senadores" className="scroll-mt-4 border-white/15 max-lg:mt-3">
-              <div className="grid items-center gap-x-5 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)]">
-                <div className="flex items-center gap-2 max-sm:justify-between">
-                  <Seta verbo={t('elege 3', 'elects 3')} titulo={t('Todos têm 3 senadores', 'Every state has 3 senators')} fontes={[c46]} className="max-sm:hidden"><p>{t('Todo estado, grande ou pequeno, e o Distrito Federal têm 3 senadores. O mandato é de 8 anos.', 'Every state, big or small, and the Federal District have 3 senators. The term is 8 years.')}</p></Seta>
-                  {casa(senado, t('Senado', 'Senate'), t('3 senadores, por 8 anos', '3 senators, for 8 years'))}
-                </div>
+              <div className="grid items-center gap-x-5 gap-y-2 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+                {casa(senado, t('Senado', 'Senate'), t(`Quem vota ${noEstado(d.uf)} escolhe 3 senadores.`, `Voters ${noEstado(d.uf)} choose 3 senators.`), {
+                  titulo: t('Todos têm 3 senadores', 'Every state has 3 senators'), fontes: [c46],
+                  txt: t('Todo estado, grande ou pequeno, e o Distrito Federal têm 3 senadores. O mandato é de 8 anos. Numa eleição são escolhidos 2; na seguinte, 1.', 'Every state, big or small, and the Federal District have 3 senators. The term is 8 years. One election chooses 2; the next one chooses 1.'),
+                })}
                 {!sen ? <div className="h-28" /> : sen.length === 0 ? <p className="text-palco-suave">{t('O TSE não mostra senadores deste estado neste mandato.', 'The TSE shows no senators for this state in this term.')}</p> : (
                   <ul className="grid grid-cols-3 gap-3">
                     {sen.map((p) => (
@@ -151,10 +155,10 @@ export function Brasilia4({ d, para }: { d: LugarEstado; para(s: string, hoje?: 
               </div>
             </section>
             <section id="federais" className="scroll-mt-4 border-t border-white/15 pt-3">
-              <div className="flex items-center gap-2">
-                <Seta verbo={t(`elege ${vagasFederais(d.uf)}`, `elects ${vagasFederais(d.uf)}`)} titulo={t('Quantos deputados cada estado elege', 'How many deputies each state elects')} fontes={c45} className="max-sm:hidden"><p>{t('Quanto mais gente mora no estado, mais deputados ele tem: no mínimo 8, no máximo 70.', 'The more people live in a state, the more deputies it has: at least 8, at most 70.')}</p></Seta>
-                {casa(camaraFed, t('Câmara dos Deputados', 'Chamber of Deputies'), t(`${n || vagasFederais(d.uf)} deputados federais, por 4 anos`, `${n || vagasFederais(d.uf)} federal deputies, for 4 years`))}
-              </div>
+              {casa(camaraFed, t('Câmara dos Deputados', 'Chamber of Deputies'), t(`Quem vota ${noEstado(d.uf)} escolhe ${vagasFederais(d.uf)} deputados federais.`, `Voters ${noEstado(d.uf)} choose ${vagasFederais(d.uf)} federal deputies.`), {
+                titulo: t('Quantos deputados cada estado elege', 'How many deputies each state elects'), fontes: c45,
+                txt: t('Quanto mais gente mora no estado, mais deputados ele tem: no mínimo 8, no máximo 70. O mandato é de 4 anos.', 'The more people live in a state, the more deputies it has: at least 8, at most 70. The term is 4 years.'),
+              })}
               {f.todas.length > 0 && <Toque className="mt-1">{TOQUE()}</Toque>}
               {desenho}
             </section>

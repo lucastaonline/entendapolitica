@@ -47,7 +47,7 @@ const NAO_DIZ_CASA = () => t('A Casa não diz de quantos votos “Sim” esta vo
 const eng = (raiz: string) => (raiz === 'aprovad' ? 'approved' : 'rejected')
 
 /** "primeiro turno", "(2º Turno)", "Votação em 1º turno": só vale para mudança na Constituição. */
-function turno(desc: string): 1 | 2 | null {
+export function turno(desc: string): 1 | 2 | null {
   const m = /(primeir|segund|\b[12])[oº°]?\s*turno/i.exec(desc)
   return m ? (/^(primeir|1)/i.test(m[1]) ? 1 : 2) : null
 }

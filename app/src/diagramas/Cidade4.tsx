@@ -17,8 +17,11 @@ import { avisoTermo, camaraDe, Conferindo, nomeDe, OrigemCamara, quem, Rumo, Sem
 import { avisoCidade, Eleicao2024, OndeConferir, TrocarCidade, VotosDaCamara } from '@/paginas/cidade/partes'
 import { LeisAssinadas } from '@/paginas/pessoa/Propostas'
 import { agenciaPrefeitos, CenaCidade } from './CenaCidade'
-import { constituicao, Seta } from './pecas'
+import { laje } from './iso'
+import { votantes } from './modelosPoderes'
+import { constituicao, Iso } from './pecas'
 import { Plenario4 } from './Plenario4'
+import { Relacao } from './Relacao'
 
 const ProximaEleicao = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ default: m.ProximaEleicao })))
 const DepoisDele = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ default: m.DepoisDele })))
@@ -30,12 +33,13 @@ const Tarde = ({ altura, children }: { altura: string; children: ReactNode }) =>
   <Perto altura={altura}><Suspense fallback={<div style={{ height: altura }} />}>{children}</Suspense></Perto>
 )
 
-/** "Quem cuida de quê na cidade?": a cidade em blocos de um lado; do outro, quem governa e quem faz as leis, e o que um pede ao outro. */
+/** "Quem cuida de quê na cidade?": a cidade em blocos de um lado; do outro, quem governa e quem faz as leis, com o que cada um faz em frases inteiras. */
 export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
   const f = useVereadores(d, c)
   const acesos = useMemo(() => (f.ativo ? new Set(f.achadas) : null), [f.ativo, f.achadas])
   const carregando = d.passado && !d.antes
   const x2 = [quem(d, c, false), quem(d, c, true)]
+  const ela = x2[0].p?.genero === 'F'
   const n = f.todas.length
   const vagas = d.passado ? 0 : Math.max(0, (c.vereadores.total ?? 0) - n)
   const contam = x2.filter((x) => x.como || x.txt)
@@ -71,6 +75,15 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
               <p className="text-sm text-palco-suave">{t('Azul é com a cidade; cinza é com o estado. O desenho é igual para todas as cidades.', 'Blue is up to the city; gray is up to the state. The drawing is the same for every city.')}</p>
             </section>
             <div className="min-w-0">
+              <Relacao
+                className="mb-4"
+                desenho={<Iso svg={() => laje(40, 40, 4) + votantes()} caixa="-37 -30 74 80" className="sobe w-24!" />}
+                frases={[t('Quem vota escolhe prefeito, vice e vereadores.', 'Voters choose the mayor, the vice mayor and the councilors.')]}
+                saiba={{
+                  titulo: t('A eleição da cidade', 'The city’s election'), txt: t('A eleição é de 4 em 4 anos. O voto para prefeito vale também para o vice.', 'The election is every 4 years. A vote for the mayor also counts for the vice mayor.'),
+                  fontes: [constituicao('art. 29', 'eleição do prefeito, do vice e dos vereadores', 'election of the mayor, vice mayor and councilors'), constituicao('art. 77', 'o voto num candidato vale também para o vice', 'a vote for a candidate also counts for the vice')],
+                }}
+              />
               <section id="governo-cidade" aria-label={t('Quem governa a cidade', 'Who governs the city')} className="grid scroll-mt-6 grid-cols-2 gap-x-4">
                 {x2.map((x) => (
                   <div key={x.cargo + x.vice} className="group relative flex min-w-0 flex-col gap-x-3 gap-y-2 sm:flex-row sm:items-start lg:max-xl:flex-col letrona:sm:flex-col">
@@ -84,14 +97,21 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
                   </div>
                 ))}
               </section>
-              <div className="my-1.5 flex flex-wrap justify-around gap-x-2 sm:justify-center sm:gap-10">
-                <Seta para="baixo" verbo={t('propõe leis', 'proposes laws')} titulo={t('O prefeito propõe, a Câmara decide', 'The mayor proposes, the council decides')} fontes={[agenciaPrefeitos()]}>
-                  <p>{t('Para fazer uma obra, por exemplo, a prefeitura manda um projeto de lei e precisa que a Câmara aprove. Depois, o prefeito assina a lei ou diz não a ela (veta).', 'To build something, for example, the city government sends a bill and needs the council’s approval. Then the mayor signs the law or says no to it (a veto).')}</p>
-                </Seta>
-                <Seta para="cima" verbo={t('vota e fiscaliza', 'votes and oversees')} titulo={t('A Câmara vota as leis e fiscaliza a prefeitura', 'The council votes on laws and oversees the city government')} fontes={[constituicao('art. 31', 'a Câmara fiscaliza a prefeitura', 'the council oversees the city government'), agenciaPrefeitos()]}>
-                  <p>{t('Os vereadores também propõem leis. E conferem se a prefeitura cumpre a lei e cuida bem do dinheiro público.', 'Councilors propose laws too. And they check whether the city government follows the law and takes good care of public money.')}</p>
-                </Seta>
-              </div>
+              <Relacao
+                className="mt-4 mb-2 border-t border-white/15 pt-3"
+                frases={[
+                  ela ? t('A prefeita propõe leis.', 'The mayor proposes laws.') : t('O prefeito propõe leis.', 'The mayor proposes laws.'),
+                  t('Os vereadores votam as leis e fiscalizam a prefeitura.', 'The councilors vote on the laws and oversee the city government.'),
+                ]}
+                saiba={{
+                  titulo: t('Quem propõe, quem vota e quem fiscaliza', 'Who proposes, who votes and who oversees'),
+                  fontes: [constituicao('art. 31', 'a Câmara fiscaliza a prefeitura', 'the council oversees the city government'), agenciaPrefeitos()],
+                  txt: <>
+                    <p>{t('Para fazer uma obra, por exemplo, a prefeitura manda um projeto de lei e precisa que a Câmara aprove. Depois, o prefeito assina a lei ou diz não a ela (veta).', 'To build something, for example, the city government sends a bill and needs the council’s approval. Then the mayor signs the law or says no to it (a veto).')}</p>
+                    <p>{t('Os vereadores também propõem leis. E conferem se a prefeitura cumpre a lei e cuida bem do dinheiro público.', 'Councilors propose laws too. And they check whether the city government follows the law and takes good care of public money.')}</p>
+                  </>,
+                }}
+              />
               {n > 0 && (
                 <section aria-label={camaraDe(c)}>
                   <Plenario4

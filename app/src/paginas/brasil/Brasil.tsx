@@ -37,7 +37,7 @@ const secoes = () => [
 
 const DE_ANTES = { 'qa-presidente': 'executivo', 'qa-senado': 'senado', 'qa-casa-sen': 'senado', 'qa-camara': 'camara', 'qa-casa-cam': 'camara' }
 // os endereços de partes da página que o site já compartilhou
-const DE_HASH = (hash: string): Secao | undefined => (hash.startsWith('#stf-') ? 'judiciario' : secoes().find((x) => '#' + x.id === hash)?.id)
+const DE_HASH = (hash: string): Secao | undefined => (hash.startsWith('#stf') ? 'judiciario' : secoes().find((x) => '#' + x.id === hash)?.id)
 
 export default function Brasil() {
   const { hash, key } = useLocation()

@@ -94,13 +94,13 @@ export function passosDaLei(p: Perfil) {
   const c = poderes(p)
   if (c.e === 'pais')
     return [
-      { verbo: t('são estudadas', 'are studied'), titulo: t('Comissões estudam', 'Committees study'), txt: t('Grupos menores de deputados ou senadores leem e discutem cada proposta.', 'Smaller groups of deputies or senators read and discuss each proposal.'), f: c.regimento },
-      { verbo: t('são votadas', 'are voted on'), titulo: t('As duas casas votam', 'Both houses vote'), txt: t('O que a Câmara aprova o Senado revisa, e o contrário também.', 'What the Chamber approves, the Senate reviews, and the other way around.'), f: constituicao('art. 65', 'uma casa revisa o projeto aprovado na outra', 'one house reviews what the other approved') },
-      { verbo: t('são assinadas', 'are signed'), titulo: t('O presidente assina ou veta', 'The president signs or vetoes'), txt: t('Isso vale para projetos de lei. O Congresso pode derrubar o veto.', 'This applies to bills. Congress can override the veto.'), f: c.base },
+      { titulo: t('Comissões estudam', 'Committees study'), txt: t('Grupos menores de deputados ou senadores leem e discutem cada proposta.', 'Smaller groups of deputies or senators read and discuss each proposal.'), f: c.regimento },
+      { titulo: t('As duas casas votam', 'Both houses vote'), txt: t('O que a Câmara aprova o Senado revisa, e o contrário também.', 'What the Chamber approves, the Senate reviews, and the other way around.'), f: constituicao('art. 65', 'uma casa revisa o projeto aprovado na outra', 'one house reviews what the other approved') },
+      { titulo: t('O presidente assina ou veta', 'The president signs or vetoes'), txt: t('Isso vale para projetos de lei. O Congresso pode derrubar o veto.', 'This applies to bills. Congress can override the veto.'), f: c.base },
     ]
   return [
-    { verbo: t('são discutidas', 'are discussed'), titulo: t('A Casa discute', 'The house discusses'), txt: t(`Antes da votação, ${c.membros} leem e discutem a proposta, do jeito que as regras da Casa mandam.`, `Before the vote, ${c.membros} read and discuss the proposal, following the house rules.`), f: c.regimento },
-    { verbo: t('são votadas', 'are voted on'), titulo: t(`${Mai(c.casa)} vota`, `${Mai(c.casa)} votes`), txt: t('Aqui existe uma Casa só: se ela aprovar, não precisa passar por outra.', 'There is only one house here: if it approves, no other house has to.'), f: c.e === 'estado' && p.uf !== 'DF' ? constituicao('art. 27', 'a Assembleia Legislativa', 'the state legislature') : c.base },
-    { verbo: t('são assinadas', 'are signed'), titulo: t(`${Mai(c.chefe)} assina ou veta`, `${Mai(c.chefe)} signs or vetoes`), txt: t(`Isso vale para projetos de lei. ${Mai(c.casa)} pode derrubar o veto. A regra está ${c.regra}.`, `This applies to bills. ${Mai(c.casa)} can override the veto. The rule is in ${c.regra}.`), f: c.base },
+    { titulo: t('A Casa discute', 'The house discusses'), txt: t(`Antes da votação, ${c.membros} leem e discutem a proposta, do jeito que as regras da Casa mandam.`, `Before the vote, ${c.membros} read and discuss the proposal, following the house rules.`), f: c.regimento },
+    { titulo: t(`${Mai(c.casa)} vota`, `${Mai(c.casa)} votes`), txt: t('Aqui existe uma Casa só: se ela aprovar, não precisa passar por outra.', 'There is only one house here: if it approves, no other house has to.'), f: c.e === 'estado' && p.uf !== 'DF' ? constituicao('art. 27', 'a Assembleia Legislativa', 'the state legislature') : c.base },
+    { titulo: t(`${Mai(c.chefe)} assina ou veta`, `${Mai(c.chefe)} signs or vetoes`), txt: t(`Isso vale para projetos de lei. ${Mai(c.casa)} pode derrubar o veto. A regra está ${c.regra}.`, `This applies to bills. ${Mai(c.casa)} can override the veto. The rule is in ${c.regra}.`), f: c.base },
   ]
 }

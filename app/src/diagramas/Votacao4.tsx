@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { cn } from 'cn'
 import { Externo, Fonte } from '@/componentes/basico'
 import { linkPontilhado } from '@/componentes/Dobra'
 import { Hemiciclo } from '@/componentes/Hemiciclo'
@@ -7,14 +6,17 @@ import { LinkVotacao } from '@/componentes/Votacoes'
 import { useDados } from '@/lib/dados'
 import { data, norm, num, partido } from '@/lib/formato'
 import { t } from '@/lib/idioma'
+import { turno } from '@/lib/fraseVoto'
 import { glossario, tipoLocal } from '@/lib/tipoProposta'
 import type { Catalogo, Fonte as TipoFonte, Gente, Placar } from '@/lib/tipos'
 import { qualProposta } from '@/lib/votada'
-import { casaCurta, nomeVoto, partesPlacar, resultado, type Casa, type Cat } from '@/lib/votos'
-import { Parada, Setas } from './Caminho'
+import { nomeVoto, partesPlacar, resultado, type Casa, type Cat } from '@/lib/votos'
 import { casaCamara, casaSenado, constituicaoLivro, folhaLei, palacioPlanalto } from './modelosPoderes'
 import { constituicao, Explica, Iso } from './pecas'
+import { laje } from './iso'
+import { CHAO, Passo, Passos } from './Passos'
 import { alturaTorre, legendaMinimo, Pilhas, torre } from './Pilhas'
+import { BotaoSaiba } from './Relacao'
 
 // ---------- quantos votos ----------
 /** As torres de votos, com a placa do mínimo quando ele é conhecido. */
@@ -119,9 +121,11 @@ function tipoDe(sigla: string | undefined, casa: Casa): Tipo | null {
     case 'PRC':
     case 'PRS':
       return {
-        nome: t('uma regra da própria Casa', 'a rule of the house itself'), via: [casa, 'regra'],
-        oque: t('Fala do funcionamento da Casa, ou de uma homenagem que ela concede.', 'It is about how the house itself works, or an honor that it grants.'),
-        fontes: [constituicao('art. 59', 'os tipos de norma que o Legislativo vota', 'the types of rules the legislature votes on'), glossario()],
+        nome: s === 'PRS' ? t('uma regra feita só pelo Senado', 'a rule made only by the Senate') : t('uma regra da própria Casa', 'a rule of the house itself'), via: [casa, 'regra'],
+        oque: s === 'PRS'
+          ? t('É sobre assuntos que só o Senado resolve, como o funcionamento dele ou os limites de dívida dos estados.', 'It is about matters that only the Senate decides, such as how it works or the limits on state debt.')
+          : t('Fala do funcionamento da Casa, ou de uma homenagem que ela concede.', 'It is about how the house itself works, or an honor that it grants.'),
+        fontes: [...(s === 'PRS' ? [constituicao('art. 52', 'o que só o Senado decide', 'what only the Senate decides')] : []), constituicao('art. 59', 'os tipos de norma que o Legislativo vota', 'the types of rules the legislature votes on'), glossario()],
       }
     case 'PLP':
     case 'PL':
@@ -140,20 +144,23 @@ function tipoDe(sigla: string | undefined, casa: Casa): Tipo | null {
   return null
 }
 
-function setaDe(tipo: Tipo, de: Etapa, para: Etapa) {
-  const umaFonte = tipo.fontes.slice(0, 1)
-  if (de === 'camara' && para === 'senado') {
-    if (tipo.via[0] === 'presidente')
-      return { verbo: t('depois', 'then'), titulo: t('Primeiro a Câmara, depois o Senado', 'First the Chamber, then the Senate'), txt: t('As medidas provisórias começam a ser votadas na Câmara.', 'Voting on provisional measures starts in the Chamber.'), fontes: [constituicao('art. 62, § 8º', 'a votação das medidas provisórias começa na Câmara', 'voting on provisional measures starts in the Chamber')] }
-    if (para === 'senado' && tipo.via[2] === 'constituicao')
-      return { ida: true, verbo: t('as duas votam', 'both vote'), titulo: t('Duas votações em cada Casa', 'Two votes in each house'), txt: t('São dois turnos na Câmara e dois no Senado, sempre com três quintos dos votos.', 'Two rounds in the Chamber and two in the Senate, always with three fifths of the votes.'), fontes: umaFonte }
-    return { ida: true, verbo: t('uma revisa a outra', 'they review each other'), titulo: t('As duas casas votam', 'Both houses vote'), txt: t('O que a Câmara aprova o Senado revisa, e o contrário também.', 'What the Chamber approves, the Senate reviews, and the other way around.'), fontes: [constituicao('art. 65', 'uma casa revisa o projeto aprovado na outra', 'one house reviews what the other approved')] }
+/** As regras do caminho, juntas num botão só: o que cada passo quer dizer e onde está escrito. */
+function regras(tipo: Tipo, sigla: string) {
+  const pec = tipo.via.includes('constituicao')
+  const mp = tipo.via[0] === 'presidente'
+  const txt: string[] = [], fontes: TipoFonte[] = []
+  const poe = (x: string, f: TipoFonte) => { txt.push(x); fontes.push(f) }
+  if (mp) {
+    poe(tipo.oque, tipo.fontes[0])
+    poe(t('As medidas provisórias começam a ser votadas na Câmara.', 'Voting on provisional measures starts in the Chamber.'), constituicao('art. 62, § 8º', 'a votação das medidas provisórias começa na Câmara', 'voting on provisional measures starts in the Chamber'))
+  } else if (pec) poe(t('São dois turnos na Câmara e dois no Senado, sempre com três quintos dos votos.', 'Two rounds in the Chamber and two in the Senate, always with three fifths of the votes.'), tipo.fontes[0])
+  else if (tipo.via.length > 2) poe(t('O que a Câmara aprova o Senado revisa, e o contrário também.', 'What the Chamber approves, the Senate reviews, and the other way around.'), constituicao('art. 65', 'uma casa revisa o projeto aprovado na outra', 'one house reviews what the other approved'))
+  if (tipo.via.includes('assina')) {
+    poe(t('O presidente assina (sanciona) ou recusa (veta), no todo ou em parte. O Congresso pode derrubar o veto.', 'The President signs or vetoes, in whole or in part. Congress can override the veto.'), constituicao('art. 66', 'sanção e veto dos projetos de lei', 'signing and vetoing bills'))
+    poe(t('Depois de assinar, o presidente manda publicar a lei.', 'After signing, the President has the law published.'), constituicao('art. 84, IV', 'o presidente sanciona e manda publicar as leis', 'the President signs and orders the publication of laws'))
   }
-  if (de === 'presidente') return { verbo: t('manda', 'sends'), titulo: t('O Congresso decide se fica', 'Congress decides whether it stays'), txt: tipo.oque, fontes: umaFonte }
-  if (para === 'assina')
-    return { verbo: t('se passar', 'if it passes'), titulo: t('O presidente assina ou veta', 'The President signs or vetoes'), txt: t('O presidente assina (sanciona) ou recusa (veta), no todo ou em parte. O Congresso pode derrubar o veto.', 'The President signs or vetoes, in whole or in part. Congress can override the veto.'), fontes: [constituicao('art. 66', 'sanção e veto dos projetos de lei', 'signing and vetoing bills')] }
-  if (de === 'assina') return { verbo: t('se assinar', 'if signed'), titulo: t('Assinou, vira lei', 'Once signed, it becomes law'), txt: t('O presidente assina e manda publicar.', 'The President signs it and has it published.'), fontes: [constituicao('art. 84, IV', 'o presidente sanciona e manda publicar as leis', 'the President signs and orders the publication of laws')] }
-  return { verbo: t('se passar', 'if it passes'), titulo: t('Se for aprovada, passa a valer', 'If approved, it applies'), txt: tipo.oque, fontes: umaFonte }
+  if (!txt.length || tipo.via.includes('decreto')) poe(tipo.oque, tipo.fontes[0])
+  return { titulo: t(`O caminho de ${sigla}`, `The path of ${sigla}`), txt: <>{txt.map((x) => <p key={x}>{x}</p>)}</>, fontes }
 }
 
 /** As listas das duas Casas são grandes: só são baixadas quando o caminho está para aparecer na tela. */
@@ -168,8 +175,11 @@ function usePerto(alvo: RefObject<HTMLElement | null>) {
   return perto
 }
 
-/** O caminho da proposta. Só tem chão amarelo a parada em que há votação registrada; o resto não é adivinhado. */
-export function CaminhoLei({ sigla, url, casa, id, noPalco }: { sigla?: string; url?: string; casa: Casa; id: string; noPalco?: boolean }) {
+/**
+ * O caminho da proposta, em passos com número. O que já aconteceu vem dito com o resultado; o que ainda pode acontecer vem com "se".
+ * Só tem chão amarelo a Casa em que há votação registrada: o resto não é adivinhado.
+ */
+export function CaminhoLei({ sigla, url, casa, id }: { sigla?: string; url?: string; casa: Casa; id: string }) {
   const raiz = useRef<HTMLDivElement>(null)
   const perto = usePerto(raiz)
   const cam = useDados<Catalogo>(perto ? 'votacoes/camara.json' : null)
@@ -186,57 +196,69 @@ export function CaminhoLei({ sigla, url, casa, id, noPalco }: { sigla?: string; 
   if (pedido) return <p className="max-w-prose">{sigla} {t('é', 'is')} {pedido.nome}. {pedido.oque} <Fonte de={pedido.fontes} /></p>
   if (!tipo || !sigla) return <p className="text-sm text-muted-foreground">{t('Não sabemos o caminho deste tipo de proposta.', 'We do not know the path of this kind of proposal.')}</p>
   const pronto = cam.dado && sen.dado
-  const suave = noPalco ? 'text-palco-suave' : 'text-muted-foreground'
-  const peq = noPalco ? 'w-28 md:mx-auto md:w-36' : 'w-24 md:mx-auto md:w-28'
+  const nome = (c: Casa) => (c === 'camara' ? t('A Câmara', 'The Chamber') : t('O Senado', 'The Senate'))
+  const desenhoDe = (c: Casa) => (c === 'camara' ? casaCamara : casaSenado)
+  const passou = (c: Casa) => votou[c].length > 0 || c === casa
 
-  const paradaCasa = (c: Casa) => {
+  /** O que os dados dizem que aconteceu numa Casa: uma frase e as votações. */
+  const naCasa = (c: Casa) => {
     const l = votou[c]
     const atual = c === casa
+    if (!pronto) return <p>…</p>
+    if (!l.length) return <p className="text-muted-foreground">{atual ? (c === 'camara' ? t('Esta votação foi na Câmara.', 'This vote was in the Chamber.') : t('Esta votação foi no Senado.', 'This vote was in the Senate.')) : t(`Não há votação nome por nome ${c === 'camara' ? 'da Câmara' : 'do Senado'} nos nossos dados.`, `There is no name-by-name vote ${c === 'camara' ? 'from the Chamber' : 'from the Senate'} in our data.`)}</p>
+    const v0 = l[0][1]
+    // recusar uma nova versão ou uma emenda não é recusar a proposta: aí a frase só diz que houve votação, e o resultado vem embaixo
+    const parte = /subemenda|substitutiv|emenda(?! à constitui)/i.test(v0.descricao ?? '')
+    const tipoR = resultado(v0.resultado, v0.descricao).tipo
+    const r = tipoR === 'nao' && parte ? 'outro' : tipoR
+    const primeiro = sigla.startsWith('PEC') && turno(v0.descricao ?? '') === 1
     return (
-      <Parada desenho={c === 'camara' ? casaCamara : casaSenado} titulo={casaCurta(c)} passou={l.length > 0 || atual} desenhoClasse={peq}>
-        {!pronto ? <p className="text-sm">…</p> : l.length ? (
-          <ul className="text-sm">
-            {l.slice(0, 2).map(([k, v]) => {
-              const este = atual && k.split(':').pop() === id
-              const txt = `${resultado(v.resultado, v.descricao).txt}, ${num(v.placar.Sim ?? 0)} ${t('a', 'to')} ${num(v.placar.Não ?? 0)}`
-              return (
-                <li key={k}>
-                  {este ? <b className="inline-block py-1">{txt}</b> : <LinkVotacao casa={c} chave={k} className="inline-block py-1 font-bold underline decoration-current/40 underline-offset-3 hover:decoration-current">{txt}</LinkVotacao>}
-                  <span className={cn('block', suave)}>{data(v.data)}{este && !noPalco && ' · ' + t('esta', 'this one')}</span>
-                </li>
-              )
-            })}
-          </ul>
-        ) : <p className={cn('text-sm', suave)}>{atual ? t('esta votação', 'this vote') : t('sem votação nome por nome nos nossos dados', 'no name-by-name vote in our data')}</p>}
-      </Parada>
+      <>
+        <p className="font-bold">{nome(c)} {r === 'sim' ? t('votou e aprovou', 'voted and approved it') : r === 'nao' ? t('votou e rejeitou', 'voted and rejected it') : t('votou', 'voted')}{primeiro && t(', na 1ª das duas votações', ', in the first of two votes')}.</p>
+        <ul className="text-sm">
+          {l.slice(0, 2).map(([k, v]) => {
+            const este = atual && k.split(':').pop() === id
+            const txt = `${resultado(v.resultado, v.descricao).txt}, ${num(v.placar.Sim ?? 0)} ${t('a', 'to')} ${num(v.placar.Não ?? 0)}`
+            return (
+              <li key={k}>
+                {este ? <span className="inline-block py-1">{txt}</span> : <LinkVotacao casa={c} chave={k} className="inline-block py-1 underline decoration-current/40 underline-offset-3 hover:decoration-current">{txt}</LinkVotacao>}
+                <span className="block text-muted-foreground">{data(v.data)}{este && ' · ' + t('esta votação', 'this vote')}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </>
     )
   }
-  const outras: Record<Exclude<Etapa, Casa>, [() => string, string, string?]> = {
-    presidente: [palacioPlanalto, t('Presidente', 'President'), t('cria', 'creates it')],
-    assina: [palacioPlanalto, t('Presidente', 'President'), t('assina ou veta', 'signs or vetoes')],
-    lei: [folhaLei, t('Vira lei', 'Becomes law')],
-    constituicao: [constituicaoLivro, t('A Constituição muda', 'The Constitution changes')],
-    decreto: [folhaLei, t('Vira decreto', 'Becomes a decree')],
-    regra: [folhaLei, t('Vira regra', 'Becomes a rule')],
+  const juntas = tipo.via[0] === 'camara' && tipo.via[1] === 'senado'
+  const depois: Record<Exclude<Etapa, Casa>, [() => string, string]> = {
+    presidente: [palacioPlanalto, t('O presidente cria a medida, que já começa a valer.', 'The President creates the measure, and it applies right away.')],
+    assina: [palacioPlanalto, t('Se as duas aprovarem, o presidente assina ou veta.', 'If both approve, the President signs or vetoes it.')],
+    lei: [folhaLei, tipo.via.includes('assina') ? t('Se ele assinar, vira lei.', 'If the President signs, it becomes law.') : t('Se as duas aprovarem, vira lei.', 'If both approve, it becomes law.')],
+    constituicao: [constituicaoLivro, t('Se as duas aprovarem, a Constituição muda.', 'If both approve, the Constitution changes.')],
+    decreto: [folhaLei, t('Se as duas aprovarem, vira decreto.', 'If both approve, it becomes a decree.')],
+    regra: [folhaLei, t('Se aprovar, vira regra.', 'If approved, it becomes a rule.')],
   }
+  const ordem = (c: Casa) => (tipo.via[0] === 'presidente' ? (c === 'camara' ? t('A Câmara vota primeiro.', 'The Chamber votes first.') : t('O Senado vota depois.', 'The Senate votes next.')) : t(`${nome(c)} vota.`, `${nome(c)} votes.`))
   return (
     <div ref={raiz}>
-      <p className={cn('max-w-prose text-sm', suave)}>
-        <b className={noPalco ? 'text-palco-texto' : 'text-foreground'}><span lang="pt-BR">{sigla}</span> {t('é', 'is')} {tipo.nome}.</b> {tipo.oque} <Fonte de={tipo.fontes} />
+      <p className="max-w-prose">
+        <b><span lang="pt-BR">{sigla}</span> {t('é', 'is')} {tipo.nome}.</b> {tipo.oque} <Fonte de={tipo.fontes} />
       </p>
-      <div className={cn('mt-2 grid gap-y-1 md:flex md:items-start md:justify-center', !noPalco && '-mx-4 bg-secondary px-4 py-4 sm:-mx-8 sm:px-6')}>
-        {tipo.via.flatMap((v, i) => [
-          i > 0 && <Setas key={'s' + v} {...setaDe(tipo, tipo.via[i - 1], v)} className={cn('min-w-0 px-0.5 text-sm', noPalco ? 'mt-14 flex-[0_1_9rem]' : 'mt-10 flex-[0_1_7rem]')} />,
-          v === 'camara' || v === 'senado' ? (
-            <div key={v} className={cn('md:shrink-0', noPalco ? 'md:w-44' : 'md:w-36')}>{paradaCasa(v)}</div>
-          ) : (
-            <div key={v} className={cn('md:shrink-0', noPalco ? 'md:w-40' : 'md:w-28')}>
-              <Parada desenho={outras[v][0]} titulo={outras[v][1]} desenhoClasse={peq}>{outras[v][2] && <p className={cn('text-sm', suave)}>{outras[v][2]}</p>}</Parada>
-            </div>
-          ),
-        ])}
-      </div>
-      <p className={cn('mt-3 max-w-prose text-sm', suave)}>
+      <Passos>
+        {juntas && (
+          <Passo deitado titulo={tipo.via[2] === 'constituicao' ? t('A Câmara e o Senado votam, duas vezes cada um.', 'The Chamber and the Senate vote, twice each.') : tipo.via[2] === 'assina' ? t('A Câmara e o Senado votam. Um revisa o outro.', 'The Chamber and the Senate vote. Each reviews the other.') : t('A Câmara e o Senado votam.', 'The Chamber and the Senate vote.')}>
+            <ul className="mt-2 grid max-w-xl grid-cols-2 gap-4">
+              {(['camara', 'senado'] as const).map((c) => <li key={c}><Iso svg={() => laje(40, 40, 4) + desenhoDe(c)()} caixa="-37 -20 74 70" className="sobe w-24! md:w-28!" style={passou(c) ? CHAO : undefined} />{naCasa(c)}</li>)}
+            </ul>
+          </Passo>
+        )}
+        {(juntas ? tipo.via.slice(2) : tipo.via).map((v) => (v === 'camara' || v === 'senado')
+          ? <Passo key={v} deitado desenho={desenhoDe(v)} passou={passou(v)} titulo={ordem(v)}>{naCasa(v)}</Passo>
+          : <Passo key={v} deitado desenho={depois[v][0]} titulo={depois[v][1]} />)}
+      </Passos>
+      <BotaoSaiba s={regras(tipo, sigla)} className="mt-4" />
+      <p className="mt-3 max-w-prose text-sm text-muted-foreground">
         {t('O chão amarelo marca onde há votação registrada. Os nossos dados não dizem em que ponto a proposta está hoje.', 'The yellow ground marks where a vote is on record. Our data does not say where the proposal stands today.')}{' '}
         {url && <Externo href={url}>{t('Ver onde ela está hoje', 'See where it stands today')}</Externo>}
       </p>

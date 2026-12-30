@@ -13,12 +13,14 @@ import { LeisAssinadas } from '@/paginas/pessoa/Propostas'
 import { CenaEstado } from './CenaEstado'
 import { laje } from './iso'
 import { camara } from './modelosCidade'
-import { constituicao, Iso, Seta } from './pecas'
+import { votantes } from './modelosPoderes'
+import { constituicao, Iso } from './pecas'
+import { Relacao } from './Relacao'
 
 const salao = () => laje(40, 40, 4) + camara()
 const nome = (x: Chefe) => x.p?.nome ?? (x.vago ? t('Cargo vago', 'Vacant office') : t('Sem dado', 'No data'))
 
-/** "Quem cuida de quê no estado?": os blocos de um lado; do outro, quem governa e a Casa que faz as leis, e o que um pede ao outro. */
+/** "Quem cuida de quê no estado?": os blocos de um lado; do outro, quem governa e a Casa que faz as leis, e o que cada um faz, em frases inteiras. */
 export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: string, hoje?: boolean): string }) {
   const df = eDF(d.uf)
   const x2 = d.chefes
@@ -31,6 +33,8 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
   const quemE = (x: Chefe) => x.p && <div key={String(x.vice)} className="flex items-center gap-2.5"><Foto p={x.p} className="size-11 rounded-md" /><p className="min-w-0 leading-tight"><span className="block text-sm text-muted-foreground">{x.cargo}</span><LinkPessoa p={x.p} className="font-extrabold underline decoration-current/30 underline-offset-3 hover:decoration-current" /></p></div>
   const lei = df ? constituicao('art. 32', 'o Distrito Federal, o governador e os deputados distritais', 'the Federal District, the governor and the district deputies') : constituicao('arts. 25 e 27', 'a Constituição de cada estado e os deputados estaduais', 'each state’s constitution and the state deputies')
   const fontes = x2.flatMap((x) => x.fontes)
+  const ela = x2[0]?.p?.genero === 'F'
+  const eleicao = [df ? constituicao('arts. 28 e 32', 'o governador e o vice do Distrito Federal', 'the governor and vice governor of the Federal District') : constituicao('art. 28', 'o governador e o vice, por 4 anos', 'the governor and the vice governor, for 4 years'), constituicao('art. 77', 'o voto num candidato vale também para o vice', 'a vote for a candidate also counts for the vice')]
   return (
     <>
       <Palco className="pt-3 pb-4 md:pt-4">
@@ -50,6 +54,14 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
             <p className="text-sm text-palco-suave">{t('Azul é com o estado; cinza é com outros. O desenho é igual para todos os estados.', 'Blue is up to the state; gray is up to others. The drawing is the same for every state.')}</p>
           </section>
           <div className="min-w-0">
+            <Relacao
+              className="mb-4"
+              desenho={<Iso svg={() => laje(40, 40, 4) + votantes()} caixa="-37 -30 74 80" className="sobe w-24!" />}
+              frases={[d.quando === 'agora' || !d.termo?.eleicao
+                ? t('Quem vota escolhe governador e vice.', 'Voters choose the governor and the vice governor.')
+                : t(`Em ${d.termo.eleicao}, quem votou escolheu governador e vice.`, `In ${d.termo.eleicao}, voters chose the governor and the vice governor.`)]}
+              saiba={{ titulo: t('Governador e vice são eleitos juntos', 'Governor and vice are elected together'), txt: t('Um voto só vale para os dois. A escolha é feita de 4 em 4 anos.', 'One vote counts for both. The choice is made every 4 years.'), fontes: eleicao }}
+            />
             {x2.length === 0 ? <div className="text-foreground"><JaTomaram hoje={para('governo', true)} /></div> : (
               <section aria-label={df ? t('Quem governa o Distrito Federal', 'Who governs the Federal District') : t('Quem governa o estado', 'Who governs the state')} className="grid grid-cols-2 gap-x-4">
                 {x2.map((x) => (
@@ -65,20 +77,27 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
                 ))}
               </section>
             )}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 max-sm:justify-around sm:gap-6">
-              <Seta para="baixo" verbo={t('propõe leis', 'proposes laws')} titulo={t('O governador propõe, a Casa decide', 'The governor proposes, the house decides')} fontes={[lei]}>
-                <p>{df
-                  ? t('O governador manda projetos de lei para a Câmara Legislativa. Se ela aprovar, ele assina a lei ou diz não a ela (veta).', 'The governor sends bills to the Legislative Chamber. If it approves them, the governor signs the law or says no to it (a veto).')
-                  : t('O governador manda projetos de lei para a Assembleia. Se ela aprovar, ele assina a lei ou diz não a ela (veta). Os passos estão na Constituição de cada estado.', 'The governor sends bills to the assembly. If it approves them, the governor signs the law or says no to it (a veto). The steps are in each state’s constitution.')}</p>
-              </Seta>
-              <Seta para="cima" verbo={t('vota e fiscaliza', 'votes and oversees')} titulo={t('A Casa vota as leis e fiscaliza o governador', 'The house votes on laws and oversees the governor')} fontes={[lei]}>
-                <p>{t(`Cada ${estadualUm(d.uf)} também pode propor leis. Juntos, eles votam o orçamento e conferem o que o governador faz.`, `Each ${estadualUm(d.uf)} may propose laws too. Together they vote on the budget and check what the governor does.`)}</p>
-              </Seta>
+            <div className="mt-4 flex items-center gap-x-4 border-t border-white/15 pt-3">
+              <Link to={para('estaduais')} className="group w-28 shrink-0 rounded-xl pb-1.5 text-center leading-tight outline-none hover:bg-palco-2 focus-visible:ring-3 focus-visible:ring-destaque sm:w-36">
+                <span className="mx-auto block w-28 transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none"><Iso svg={salao} caixa="-37 -30 74 80" /></span>
+                <span className="block font-extrabold underline decoration-current/30 underline-offset-3 group-hover:decoration-current">{df ? t('Câmara Legislativa', 'Legislative Chamber') : t('Assembleia', 'State Assembly')}</span>{n ? <span className="block text-sm text-palco-suave">{num(n)} {estaduais(d.uf)}</span> : null}
+              </Link>
+              <Relacao
+                frases={[
+                  ela ? t('A governadora propõe leis.', 'The governor proposes laws.') : t('O governador propõe leis.', 'The governor proposes laws.'),
+                  t(`Os ${estaduais(d.uf)} votam as leis e fiscalizam ${ela ? 'a governadora' : 'o governador'}.`, `The ${estaduais(d.uf)} vote on the laws and oversee the governor.`),
+                ]}
+                saiba={{
+                  titulo: t('Quem propõe, quem vota e quem fiscaliza', 'Who proposes, who votes and who oversees'), fontes: [lei],
+                  txt: <>
+                    <p>{df
+                      ? t('O governador manda projetos de lei para a Câmara Legislativa. Se ela aprovar, ele assina a lei ou diz não a ela (veta).', 'The governor sends bills to the Legislative Chamber. If it approves them, the governor signs the law or says no to it (a veto).')
+                      : t('O governador manda projetos de lei para a Assembleia. Se ela aprovar, ele assina a lei ou diz não a ela (veta). Os passos estão na Constituição de cada estado.', 'The governor sends bills to the assembly. If it approves them, the governor signs the law or says no to it (a veto). The steps are in each state’s constitution.')}</p>
+                    <p>{t(`Cada ${estadualUm(d.uf)} também pode propor leis. Juntos, eles votam o orçamento e conferem o que o governador faz.`, `Each ${estadualUm(d.uf)} may propose laws too. Together they vote on the budget and check what the governor does.`)}</p>
+                  </>,
+                }}
+              />
             </div>
-            <Link to={para('estaduais')} className="group mx-auto mt-1 flex w-fit items-center gap-3 rounded-xl pr-4 outline-none hover:bg-palco-2 focus-visible:ring-3 focus-visible:ring-destaque">
-              <span className="block w-32 transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none"><Iso svg={salao} caixa="-37 -30 74 80" /></span>
-              <span className="leading-tight"><span className="block text-lg font-extrabold">{df ? t('Câmara Legislativa', 'Legislative Chamber') : t('Assembleia', 'State Assembly')}</span>{n ? <span className="text-[0.9375rem] text-palco-suave">{num(n)} {estaduais(d.uf)}</span> : null}</span>
-            </Link>
           </div>
         </div>
       </Palco>

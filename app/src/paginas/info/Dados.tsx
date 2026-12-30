@@ -30,7 +30,7 @@ export default function Dados() {
   return (
     <>
       <Topo p={pagina} resumo={false}>
-        <Passos className="[&_.bg-border]:bg-white/30 md:max-w-4xl md:grid-cols-3">
+        <Passos className="md:max-w-4xl md:grid-cols-3">
           <Passo H="h2" desenho={tresPoderes} titulo={t('Os órgãos oficiais publicam', 'Official bodies publish')}><Rico de={['Quase tudo aqui vem de **órgãos oficiais**, em **dados abertos**: arquivos que o governo publica para qualquer pessoa usar.', 'Almost everything here comes from **official bodies**, as **open data**: files that the government publishes for anyone to use.']} /></Passo>
           <Passo H="h2" desenho={programa} titulo={t('Um programa busca', 'A program fetches')}>{t('Ele lê esses arquivos sozinho, todo dia de manhã, e guarda o que mudou.', 'It reads these files by itself, every morning, and keeps what changed.')}</Passo>
           <Passo H="h2" desenho={siteEPessoa} titulo={t('Você vê aqui, com a fonte', 'You see it here, with the source')}>{t('O que não vem pronto foi pesquisado à mão, sempre com fonte.', 'What does not come ready-made was researched by hand, always with a source.')}</Passo>

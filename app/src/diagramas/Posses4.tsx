@@ -16,11 +16,11 @@ export default function Posses4({ d, hoje }: { d: Brasil; hoje: string }) {
   if (!e || !p) return null
   const as = p.assembleias
   const dias: [string | undefined, () => string, ReactNode][] = [
-    [p.presidente, palacioPlanalto, t('o presidente e o vice', 'the president and the vice president')],
-    [p.governador, palacioEstado, t('os governadores e os vices', 'the governors and vice governors')],
+    [p.presidente, palacioPlanalto, t('O presidente e o vice tomam posse.', 'The president and the vice president take office.')],
+    [p.governador, palacioEstado, t('Os governadores e os vices tomam posse.', 'The governors and vice governors take office.')],
     [p.congresso, congresso, as?.padrao === p.congresso
-      ? t('os senadores, os deputados federais e os deputados estaduais', 'the senators, the federal deputies and the state deputies')
-      : t('os senadores e os deputados federais', 'the senators and the federal deputies')],
+      ? t('Os senadores, os deputados federais e os deputados estaduais tomam posse.', 'The senators, the federal deputies and the state deputies take office.')
+      : t('Os senadores e os deputados federais tomam posse.', 'The senators and the federal deputies take office.')],
   ]
   const fora = Object.entries(as?.excecoes ?? {}).sort((a, b) => a[1].localeCompare(b[1])).map(([uf, dia]) => t(
     `${uf === 'DF' ? 'os deputados distritais do Distrito Federal' : 'os deputados estaduais ' + doEstado(uf)}, em ${dataLonga(dia)}`,

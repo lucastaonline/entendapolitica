@@ -10,3 +10,10 @@ export const STATUS: Record<string, { nome: [string, string]; varias: [string, s
   retirada: { nome: ['Autor desistiu', 'Withdrawn'], varias: ['Autor desistiu', 'Withdrawn by the author'] },
   outra: { nome: ['Outra situação', 'Other status'], varias: ['Outra situação', 'Other status'] },
 }
+
+/** O que entra na conta das propostas, quando o arquivo só traz o texto em português. */
+export const ESCOPO_EN: Record<string, string> = {
+  dep: 'Bills and other proposals filed as a federal deputy', sen: 'Bills and other proposals filed as a senator', dest: 'Bills filed as a state deputy', ver: 'Bills filed as a city councilor',
+  pres: 'Proposals sent by the President to Congress in the current term (since January 1, 2023)',
+  vp: 'The Vice President does not file bills: proposals are sent to Congress on behalf of the executive branch by the President. When the Vice President stands in for the President (during trips, for example), what they sign counts as an act of the Presidency.',
+}

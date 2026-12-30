@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { ArrowDown, Bookmark, PenLine } from 'lucide-react'
+import { Bookmark, PenLine } from 'lucide-react'
 import { cn } from 'cn'
 import { t } from '@/lib/idioma'
 import type { De } from '../conteudo'
@@ -57,8 +57,7 @@ export default function LacreDigital({ s }: { s: De<'lacre-digital'> }) {
           <button type="button" className={amarelo} onClick={() => setTexto(trocaLetra(texto))}><PenLine aria-hidden="true" />{t('Trocar uma letra', 'Change one letter')}</button>
           <button type="button" className={claro} disabled={!agora} onClick={() => setGuardado(agora)}><Bookmark aria-hidden="true" />{t('Guardar este lacre', 'Save this seal')}</button>
         </div>
-        <ArrowDown aria-hidden="true" strokeWidth={3} className="mx-auto my-3 size-9 text-destaque" />
-        <div role="group" aria-label={t('Tipo de lacre (hash)', 'Type of seal (hash)')} className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t('Tipo de lacre (hash)', 'Type of seal (hash)')} className="mt-6 flex flex-wrap gap-2 border-t border-white/20 pt-5">
           {(['SHA-256', 'SHA-512'] as const).map((x) => <button key={x} type="button" aria-pressed={x === tipo} onClick={() => setTipo(x)} className={cn('min-h-11 rounded-lg px-3.5 py-1.5 text-left leading-tight font-bold outline-none focus-visible:ring-3 focus-visible:ring-destaque focus-visible:ring-offset-2 focus-visible:ring-offset-palco', x === tipo ? 'bg-white text-[#1b2b47]' : 'bg-palco-2 hover:brightness-125')}>{x}{x === 'SHA-512' && t(' (o das listas do TSE)', ' (used in the TSE lists)')}</button>)}
         </div>
         <p className="mt-4 font-bold">{t('Lacre digital (hash) do texto:', 'Digital seal (hash) of the text:')}</p>

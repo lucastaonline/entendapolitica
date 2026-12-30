@@ -736,13 +736,11 @@ function folhaDeFrente() {
 function planoDosGastos() {
   const p = quadroPlano(44, 37, (c) => {
     c.fillStyle = '#fff'; c.fillRect(0, 0, 512, 440); c.strokeStyle = '#33538a'; c.lineWidth = 12; c.strokeRect(6, 6, 500, 419)
-    // uma moeda e uma seta para cada um: mostra para onde vai, nunca quanto
+    // uma moeda igual para cada um: mostra para que serve, nunca quanto
     for (const y of [86, 208, 334]) {
       c.fillStyle = '#f6c43b'; c.strokeStyle = '#c9931f'; c.lineWidth = 7; c.beginPath(); c.arc(100, y, 36, 0, 7); c.fill(); c.stroke()
-      c.strokeStyle = '#33538a'; c.lineWidth = 13; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(172, y); c.lineTo(272, y); c.moveTo(244, y - 26); c.lineTo(272, y); c.lineTo(244, y + 26); c.stroke()
     }
-    c.lineCap = 'butt'
-    c.translate(272, 0)
+    c.translate(210, 0)
     // escola
     c.fillStyle = '#df7f5b'; c.beginPath(); c.moveTo(48, 84); c.lineTo(108, 42); c.lineTo(168, 84); c.fill(); c.fillStyle = '#f0d08d'; c.fillRect(60, 84, 96, 48); c.fillStyle = '#33538a'; c.fillRect(96, 98, 24, 34)
     // hospital

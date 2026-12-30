@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
 import { cn } from 'cn'
 import { Peca } from '@/diagramas/entenda/Bloquinho'
 import { C, gente, PELE } from '@/diagramas/iso'
@@ -24,7 +23,7 @@ export function Casas({ casas, comeco = 0, aqui, escolhe, colunas, curto }: { ca
               </span>
               <span className={cn('mx-auto mt-1 block w-fit max-w-full rounded-md px-1.5 py-0.5 text-[0.8125rem] leading-tight font-bold text-balance', i === aqui && 'bg-destaque text-destaque-texto')}><span className="tabular-nums">{i + 1}<span className={cn(curto && 'max-sm:sr-only')}>. </span></span><span className={cn(curto && 'max-sm:sr-only')}><Texto de={c.titulo} /></span></span>
             </button>
-            {k < casas.length - 1 && <ChevronRight aria-hidden="true" strokeWidth={3} className={cn('absolute top-[22%] -right-3 z-10 size-5', i < aqui ? 'text-destaque' : 'text-white/50')} />}
+            {k < casas.length - 1 && <span aria-hidden="true" className={cn('absolute top-[28%] -right-2 z-10 h-1 w-3 rounded-full', i < aqui ? 'bg-destaque' : 'bg-white/40')} />}
           </li>
         )
       })}

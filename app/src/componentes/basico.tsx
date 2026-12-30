@@ -5,11 +5,10 @@ import { cn } from 'cn'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useSite } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
 import { data, quantos } from '@/lib/formato'
 import { listaFontes, texto2026 } from '@/lib/gente'
-import { noSiteAtual, url, useMonta, useVer } from '@/lib/urls'
+import { url, useMonta, useVer } from '@/lib/urls'
 import type { Fontes, Gente } from '@/lib/tipos'
 
 const inicial = (nome: string) => nome.replace(/^(Dr|Dra|Pr|Pra|Prof|Profa|Cel|Cap|Sgt|Pe)\.?\s+/i, '').charAt(0).toUpperCase() || '?'
@@ -158,24 +157,6 @@ export function Carregando({ linhas = 6, className }: { linhas?: number; classNa
     </div>
   )
 }
-
-/** Tela que ainda não foi migrada: leva para a mesma página do site atual, e avisa antes. */
-export function NoSiteAtual({ caminho, children, className, selo = true }: { caminho: string; children: ReactNode; className?: string; selo?: boolean }) {
-  const { en } = useSite()
-  return (
-    <a href={noSiteAtual(caminho, en)} target="_blank" rel="noopener noreferrer" className={className}>
-      {children}
-      {selo && <SeloSiteAtual />}
-      <OutraAba />
-    </a>
-  )
-}
-export const SeloSiteAtual = () => (
-  <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[0.6875rem] font-normal">
-    {t('site atual', 'current site')}
-    <ArrowUpRight aria-hidden="true" className="size-3" />
-  </span>
-)
 
 export function Mais({ resta, passo, mais, todos }: { resta: number; passo: number; mais(): void; todos?(): void }) {
   if (resta <= 0) return null

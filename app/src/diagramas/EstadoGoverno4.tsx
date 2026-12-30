@@ -62,7 +62,7 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
                 ))}
               </section>
             )}
-            <div className="mt-3 flex items-center justify-center gap-2 max-sm:justify-around sm:gap-6">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 max-sm:justify-around sm:gap-6">
               <Seta para="baixo" verbo={t('propõe leis', 'proposes laws')} titulo={t('O governador propõe, a Casa decide', 'The governor proposes, the house decides')} fontes={[lei]}>
                 <p>{df
                   ? t('O governador manda projetos de lei para a Câmara Legislativa. Se ela aprovar, ele assina a lei ou diz não a ela (veta).', 'The governor sends bills to the Legislative Chamber. If it approves them, the governor signs the law or says no to it (a veto).')

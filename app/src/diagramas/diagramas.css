@@ -104,7 +104,9 @@
 
 .seta {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -128,7 +130,7 @@
   text-underline-offset: 4px;
 }
 .seta-ponta {
-  width: 4rem;
+  width: 64px;
   fill: var(--assento);
   transition: transform var(--dur-media) var(--curva), fill var(--dur-media);
   animation: seta 600ms 250ms var(--curva) backwards;
@@ -144,7 +146,8 @@
 }
 .seta-baixo .seta-ponta {
   order: -1;
-  width: 2.75rem;
+  flex: none;
+  width: 44px;
   rotate: 90deg;
 }
 .seta-cima .seta-ponta {

@@ -1,17 +1,20 @@
+import { Vizinhas } from '@/componentes/Vizinhas'
 import { useEffect } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Ir } from '@/componentes/basico'
 import { Palco } from '@/componentes/Palco'
 import { Button } from '@/components/ui/button'
 import { Bola, Mapa } from '@/diagramas/entenda/Mapa'
+import { useCabecaFixa } from '@/lib/cabeca'
 import { t } from '@/lib/idioma'
-import { useMonta, useTitulo } from '@/lib/urls'
+import { cabeca } from './cabeca'
+import { useMonta, url } from '@/lib/urls'
 import { paradas } from './conteudo'
 import { Portas } from './Fim'
 import { useFeitos } from './progresso'
 
 export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
-  useTitulo(t('Mapa da Política: como funciona a política no Brasil, de um jeito fácil', 'Politics Map: how politics works in Brazil, made easy'))
+  useCabecaFixa(cabeca, url.entenda)
   const feitos = useFeitos()
   const monta = useMonta()
   const lista = paradas()
@@ -59,6 +62,7 @@ export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
           ))}
         </ol>
       </div>
+      <Vizinhas rotulo={t('Antes e depois', 'Before and after')} depois={{ n: 2, nome: t('Brasil', 'Brazil'), para: url.brasil() }} />
     </>
   )
 }

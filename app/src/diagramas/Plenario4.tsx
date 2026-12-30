@@ -1,3 +1,4 @@
+import { semMovimento as parado } from '@/lib/leitura'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from 'cn'
 import { Foto, LinkPessoa } from '@/componentes/basico'
@@ -13,7 +14,6 @@ type Cadeira = { p?: Gente; grupo: number }
 const DURA = 620
 const ATRASA = 420
 const suave = (x: number) => 1 - (1 - x) ** 3
-const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const az = (a?: string | null, b?: string | null) => norm(a).localeCompare(norm(b))
 
 /**
@@ -329,7 +329,7 @@ export function Plenario4({ pessoas, vagas, acesos, arranjo, malha, rostos, dent
             onPointerLeave={() => setSobRotulo('')}
             onFocus={() => setSobRotulo(x.nome)}
             onBlur={() => setSobRotulo('')}
-            className={cn('absolute min-h-6 -translate-y-1/2 text-center rounded-md text-xs font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-destaque', on ? 'bg-destaque text-destaque-texto' : 'text-palco-suave hover:bg-palco-2 hover:text-palco-texto')}
+            className={cn('absolute min-h-6 -translate-y-1/2 text-center rounded-md text-xs letrona:text-[0.625rem] font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-destaque', on ? 'bg-destaque text-destaque-texto' : 'text-palco-suave hover:bg-palco-2 hover:text-palco-texto')}
             style={{ left: x.left, top: x.top, width: x.w }}
           >
             {partido(x.nome)} <span className="tabular-nums">{x.n}</span>

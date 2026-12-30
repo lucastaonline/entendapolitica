@@ -54,7 +54,7 @@ export default function Tempo4({ p }: { p: Perfil }) {
             titulo={nome}
             fontes={s.atual || !p.executivo ? listaFontes(m.fonte) : listaFontes((p as Gente).fontes).filter((f) => /^Biografia/.test(f.titulo ?? ''))}
             gatilho={
-              <button type="button" aria-label={`${nome}, ${periodo}`} className="group absolute top-[1.875rem] h-11 outline-none" style={{ left: a + '%', width: `max(5px, calc(${b - a}% - 3px))` }}>
+              <button type="button" aria-label={`${nome}, ${periodo}`} className="group absolute top-[30px] h-11 outline-none" style={{ left: a + '%', width: `max(5px, calc(${b - a}% - 3px))` }}>
                 <span className={cn('trecho absolute inset-x-0 top-2 block h-4 overflow-hidden group-focus-visible:ring-3 group-focus-visible:ring-palco-texto', !s.atual && 'bg-assento-2 group-hover:bg-assento', s.atual && 'bg-palco-2 inset-ring-2 inset-ring-assento-2 group-hover:bg-assento-2')}>
                   {s.atual && <span className="block h-full bg-destaque" style={{ width: andou + '%' }} />}
                 </span>
@@ -73,5 +73,5 @@ export default function Tempo4({ p }: { p: Perfil }) {
   )
 }
 function Marca({ children, style, esconde }: { children: ReactNode; style: React.CSSProperties; esconde: boolean }) {
-  return <span aria-hidden="true" className={cn('absolute top-[3.75rem] text-sm font-bold text-palco-suave tabular-nums', esconde && 'max-md:hidden')} style={style}>{children}</span>
+  return <span aria-hidden="true" className={cn('absolute top-[60px] text-sm font-bold text-palco-suave tabular-nums', esconde && 'max-md:hidden')} style={style}>{children}</span>
 }

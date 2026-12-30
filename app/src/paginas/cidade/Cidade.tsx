@@ -3,12 +3,15 @@ import { useLocation, useSearchParams } from 'react-router'
 import { Aviso, Carregando, Externo, Falhou, Elo, Fonte } from '@/componentes/basico'
 import { useFiltro } from '@/componentes/Filtro'
 import { Palco } from '@/componentes/Palco'
+import { useCabeca, useCabecaFixa } from '@/lib/cabeca'
 import { guarda } from '@/lib/contexto'
 import { data, dataLonga, hoje, nomeUf, quantos } from '@/lib/formato'
 import { cargoPrefeito, cargoVereador, listaFontes, rotulo, useCidade, type LugarCidade } from '@/lib/gente'
-import { campo, frase, t } from '@/lib/idioma'
+import { campo, frase, idioma, t } from '@/lib/idioma'
 import type { Cidade as TCidade, Fonte as TFonte, Gente, Prefeitura } from '@/lib/tipos'
-import { url, useTitulo } from '@/lib/urls'
+import { useTrilha } from '@/lib/trilha'
+import { url } from '@/lib/urls'
+import { cabeca } from './cabeca'
 import { BRASILIA,  NORONHA } from './partes'
 
 const Cidade4 = lazy(() => import('@/diagramas/Cidade4'))
@@ -27,7 +30,14 @@ function Uma({ ibge, mandato }: { ibge: string; mandato: string }) {
   const { hash } = useLocation()
   const d = useCidade(ibge, mandato)
   const c = d.cidade
-  useTitulo(c ? `${c.nome} (${c.uf})` : t('Cidade', 'City'))
+  const onde = c && `${c.nome} (${c.uf})`
+  const r = d.termo && rotulo(d.termo)
+  useCabeca(
+    !onde ? cabeca.titulo[+idioma.en] : d.passado ? t(`A política de ${onde} de ${r}: prefeito, vice e vereadores eleitos`, `Politics in ${onde}, ${r}: the elected mayor, vice mayor and city councilors`) : t(`A política de ${onde}: prefeito, vice e vereadores`, `Politics in ${onde}: mayor, vice mayor and city councilors`),
+    !onde ? cabeca.descricao[+idioma.en] : d.passado ? t(`Quem foi eleito em ${onde} para o mandato de ${r}: prefeito, vice e vereadores. Segundo o TSE, com fonte.`, `Who was elected in ${onde}, Brazil, for the ${r} term: mayor, vice mayor and city councilors. According to the TSE, with sources.`) : t(`Quem governa ${onde} e quem faz as leis da cidade: prefeito, vice e vereadores. Tudo com fonte.`, `Who governs ${onde}, Brazil, and who makes the city’s laws: the mayor, the vice mayor and the city councilors. Everything with sources.`),
+    d.erro ? null : `/cidade.html?ibge=${ibge}` + (d.passado && d.termo ? '&mandato=' + d.termo.id : ''),
+  )
+  useTrilha(c ? [{ nome: nomeUf(c.uf), para: url.estado(c.uf), porta: 'estado' }] : [], c?.nome ?? '')
   useEffect(() => {
     if (c) guarda('ep-cidade', c.ibge)
   }, [c])
@@ -127,7 +137,7 @@ export const camaraDe = (c: TCidade) => campo(c.vereadores.infoCasa?.casa ?? `C�
 
 /** Sem cidade escolhida: a única coisa na tela é a busca. */
 function SemCidade({ naoAchou }: { naoAchou?: boolean }) {
-  useTitulo(t('Cidade', 'City'))
+  useCabecaFixa(cabeca, naoAchou ? null : '/cidade.html')
   const titulo = t('Qual é a sua cidade?', 'Which city is yours?')
   const txt = naoAchou ? t('Não encontramos essa cidade. Procure pelo nome.', 'We could not find that city. Search for it by name.') : t('Veja quem é o prefeito e quem são os vereadores.', 'See who the mayor and the city councilors are.')
   return <Suspense fallback={<Palco className="min-h-[70dvh]">{null}</Palco>}><SemCidade4 titulo={titulo} txt={txt} alerta={naoAchou} /></Suspense>
@@ -137,7 +147,8 @@ function SemCidade({ naoAchou }: { naoAchou?: boolean }) {
 function SemPrefeito({ df }: { df: boolean }) {
   const nome = df ? 'Brasília' : 'Fernando de Noronha'
   const uf = df ? 'DF' : 'PE'
-  useTitulo(nome)
+  useTrilha([{ nome: nomeUf(uf), para: url.estado(uf), porta: 'estado' }], nome)
+  useCabeca(t(`${nome}: por que não tem prefeito`, `${nome}: why there is no mayor`), cabeca.descricao[+idioma.en], '/cidade.html?ibge=' + (df ? BRASILIA : NORONHA))
   const fonte: TFonte = {
     veiculo: 'Planalto', data: '1988-10-05', url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
     titulo: df ? t('Constituição Federal, art. 32', 'Federal Constitution, art. 32') : t('Constituição Federal, ADCT, art. 15', 'Federal Constitution, ADCT, art. 15'),

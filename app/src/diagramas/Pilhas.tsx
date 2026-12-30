@@ -49,7 +49,7 @@ export function Pilhas({ partes, total, minimo, toca, ligado, className, largura
   const alto = Math.max(alturaTorre(Math.max(...partes.map((p) => p.n)), a), minimo ? (minimo / (a * a)) * (LADO / a) + 6 : 0)
   return (
     <ul className={cn('flex flex-wrap items-end justify-center gap-x-2 gap-y-3', className)}>
-      {partes.map((p, i) => <li key={p.cat} className={largura}><Torre p={p} a={a} alto={alto} minimo={p.cat === 'Sim' ? minimo : undefined} toca={toca} ligado={ligado} atraso={i * 90} /></li>)}
+      {partes.map((p, i) => <li key={p.cat} className={cn('min-w-0', largura)}><Torre p={p} a={a} alto={alto} minimo={p.cat === 'Sim' ? minimo : undefined} toca={toca} ligado={ligado} atraso={i * 90} /></li>)}
     </ul>
   )
 }

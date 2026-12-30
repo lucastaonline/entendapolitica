@@ -99,7 +99,7 @@ function Caminho({ e, d }: { e: Escolha; d: Stf }) {
       <Setas {...indicacao} className="mb-20" />
       <Parada
         desenho={casaSenado} titulo={t('Senado', 'Senate')}
-        torres={partes.length > 0 && <Pilhas partes={partes} total={81} minimo={min} largura="w-[3.9rem] md:w-[4.6rem]" className="flex-nowrap gap-x-1.5" />}
+        torres={partes.length > 0 && <Pilhas partes={partes} total={81} minimo={min} largura="w-[3.9rem] md:w-[4.6rem]" className="flex-nowrap gap-x-1.5 letrona:max-sm:flex-wrap" />}
       >
         {s?.ccj?.sim != null && (
           <p className="mb-1.5 text-sm text-palco-suave">{t(`Antes, em ${dataLonga(s.ccj.data)}, uma comissão (a CCJ) ouviu a pessoa em público e votou em segredo: `, `Before that, on ${dataLonga(s.ccj.data)}, a committee (the CCJ) heard the nominee in public and voted by secret ballot: `)}<b className="text-palco-texto">{placar({ ...s.ccj, nao: s.ccj.unanimidade && !s.ccj.nao ? undefined : s.ccj.nao })}</b>{s.ccj.unanimidade && t(', sem nenhum voto contra', ', with no votes against')}.</p>

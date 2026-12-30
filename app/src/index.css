@@ -4,6 +4,12 @@
 @import "@fontsource-variable/nunito";
 
 @custom-variant dark (&:is(.dark *));
+/* letra Bem maior ou Enorme (a escala fica no style do html) */
+@custom-variant letrona (&:is(:root:is([style*="escala:1.3"], [style*="escala: 1.3"], [style*="escala:1.5"], [style*="escala: 1.5"]) *));
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) { @slot; }
+  &:is(.sem-movimento *) { @slot; }
+}
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -126,10 +132,21 @@
     }
   html {
     @apply font-sans;
+    font-size: calc(100% * var(--escala, 1));
+    /* a letra cresce; margens, fotos e botões ficam do mesmo tamanho, senão nada cabe no celular */
+    --spacing: calc(0.25rem / var(--escala, 1));
     }
   body {
     @apply antialiased;
     text-size-adjust: 100%;
+    overflow-wrap: break-word;
+  }
+  /* um nome comprido quebra em vez de empurrar a tela para o lado */
+  .grid > * {
+    min-width: 0;
+  }
+  [data-slot='badge'] {
+    @apply letrona:h-auto letrona:whitespace-normal;
   }
   h1, h2, h3 {
     text-wrap: balance;
@@ -190,3 +207,39 @@
 .uf-selo circle { fill: var(--palco-texto); }
 .mapa-ufs:has(a:focus-visible) .uf-alto .uf-sobe { stroke: #fff; stroke-width: 6; }
 @media (prefers-reduced-motion: reduce) { .uf-sobe { animation: none; } }
+
+/* ---- Letra e leitura (botão "Aa"): as classes ficam no <html>, ver lib/leitura.ts ---- */
+.sem-movimento :is(*, ::before, ::after) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+.sem-movimento .uf-sobe { animation: none; }
+
+.espacado body { letter-spacing: 0.06em; word-spacing: 0.16em; }
+.espacado :is(p, li, dd, dt, td, blockquote) { line-height: 1.9 !important; }
+
+.alto-contraste {
+  --background: #fff; --foreground: #000; --card: #fff; --popover: #fff;
+  --primary: #002a6b; --primary-foreground: #fff;
+  --secondary: #fff; --secondary-foreground: #000;
+  --muted: #fff; --muted-foreground: #000;
+  --accent: #ffdd00; --accent-foreground: #000;
+  --destructive: #8f0000; --border: #000; --input: #000; --ring: #000;
+  --voto-nao: #7a3e00; --voto-abs: #3d4550; --voto-obs: #4f2a94; --voto-outro: #4d4022;
+  --palco: #000; --palco-2: #1c1c1c; --palco-suave: #fff; --destaque: #ffdd00; --destaque-texto: #000;
+}
+.alto-contraste.dark {
+  --background: #000; --foreground: #fff; --card: #000; --popover: #000;
+  --primary: #ffdd00; --primary-foreground: #000;
+  --secondary: #000; --secondary-foreground: #fff;
+  --muted: #000; --muted-foreground: #fff;
+  --destructive: #ff9d9d; --border: #fff; --input: #fff; --ring: #ffdd00;
+}
+.alto-contraste :is(.palco .papel) { --muted: var(--background); --muted-foreground: var(--foreground); }
+.alto-contraste.dark [data-slot='button'][data-variant='outline'] { background: var(--background); }
+.alto-contraste :is(main, [role='dialog'], footer) a { text-decoration-line: underline; }
+.alto-contraste :focus-visible { outline: 3px solid #000 !important; outline-offset: 2px; box-shadow: 0 0 0 6px #ffdd00 !important; }

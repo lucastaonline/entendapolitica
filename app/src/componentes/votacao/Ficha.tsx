@@ -1,3 +1,4 @@
+import { semMovimento } from '@/lib/leitura'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Abas } from '@/componentes/Abas'
@@ -47,7 +48,7 @@ export function useAbas(pagina?: boolean) {
   const alvo = useRef<HTMLDivElement>(null)
   const mostra = (a: Aba, rola?: boolean) => {
     setAba(a)
-    if (rola) alvo.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    if (rola) alvo.current?.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' })
   }
   return { aba, mostra, alvo, pede }
 }
@@ -110,7 +111,7 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
 
   if (!d)
     return (
-      <div className="p-5 pt-6 sm:p-8">
+      <div className="p-4 pt-6 sm:p-8">
         <Titulo className="mb-4 pr-12 text-2xl font-extrabold">{erro ? t('Não encontramos essa votação', 'We did not find this vote') : t('Carregando a votação', 'Loading the vote')}</Titulo>
         {!erro ? <Carregando /> : erro.message !== '404' ? <Falhou erro={erro} /> : <SemVotacao />}
       </div>
@@ -133,8 +134,8 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
     mostra('pessoas', !!nova)
   }
   return (
-    <div className="px-5 pb-10 sm:px-8">
-      <header id={ancora('o-que')} className={'scroll-mt-4 pt-6 sm:pt-8' + (pagina ? '' : ' pr-11')}>
+    <div className="px-4 pb-10 sm:px-8">
+      <header id={ancora('o-que')} className={'scroll-mt-4 pt-6 sm:pt-8' + (pagina ? '' : ' min-h-26 pr-11 sm:min-h-0 sm:pr-22')}>
         <p className="text-sm text-muted-foreground">
           {casaNome(casa)}.{' '}
           {d.hora

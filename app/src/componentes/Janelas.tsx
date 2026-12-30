@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { cn } from 'cn'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
@@ -7,6 +8,7 @@ import { t } from '@/lib/idioma'
 import { devolveFoco, useVer } from '@/lib/urls'
 import type { Casa } from '@/lib/votos'
 import { Carregando } from './basico'
+import { Ouvir } from './Ouvir'
 
 // cada janela baixa só o que mostra: quem abre uma votação não precisa da gaveta das pessoas
 const carregaGaveta = () => import('./Gaveta')
@@ -23,6 +25,8 @@ const Fechar = () => (
   <Button variant="secondary" size="icon" className="absolute top-3 right-3 z-20 rounded-full shadow-sm" aria-label={t('Fechar', 'Close')}><X aria-hidden="true" /></Button>
 )
 
+const OuvirAqui = ({ lado }: { lado?: boolean }) => <Ouvir className={cn('absolute top-15 right-3 z-20 rounded-full bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80', lado && 'sm:top-3 sm:right-15')} />
+
 /** Tudo o que ?ver= abre: pessoa na gaveta do lado, votação na janela do meio. Só uma de cada vez. */
 export default function Janelas() {
   const { ver, fecha } = useVer()
@@ -38,6 +42,7 @@ export default function Janelas() {
       <Sheet open={!!ver && !eVoto} onOpenChange={(v) => !v && fecha()}>
         <SheetContent showCloseButton={false} aria-describedby={undefined} onCloseAutoFocus={devolveFoco} className="gap-0 overflow-y-auto text-[0.9375rem] data-[side=right]:w-full data-[side=right]:sm:max-w-md">
           <SheetClose asChild><Fechar /></SheetClose>
+          <OuvirAqui />
           <Suspense fallback={<div className="p-6"><SheetTitle className="mb-6 pr-12 text-lg">{t('Carregando', 'Loading')}</SheetTitle><Carregando /></div>}>
             {/^vaga-\d+$/.test(pessoa) ? <GavetaVaga n={+pessoa.slice(5)} /> : /^minh:/.test(pessoa) ? <GavetaMinisterio ver={pessoa} /> : pessoa && <Gaveta key={pessoa} id={pessoa} />}
           </Suspense>
@@ -46,6 +51,7 @@ export default function Janelas() {
       <Dialog open={eVoto} onOpenChange={(v) => !v && fecha()}>
         <DialogContent showCloseButton={false} aria-describedby={undefined} onCloseAutoFocus={devolveFoco} className="block h-dvh max-w-none overflow-y-auto rounded-none p-0 text-[0.9375rem] sm:h-auto sm:max-h-[90dvh] sm:max-w-3xl sm:rounded-2xl">
           <DialogClose asChild><Fechar /></DialogClose>
+          <OuvirAqui lado />
           <Suspense fallback={<div className="p-6"><DialogTitle className="mb-6 pr-12 text-lg">{t('Carregando a votação', 'Loading the vote')}</DialogTitle><Carregando /></div>}>
             {voto && (voto.startsWith('vl:') ? <Local key={voto} id={voto.slice(3)} /> : <ModalVotacao key={voto} casa={casa as Casa} id={id} />)}
           </Suspense>

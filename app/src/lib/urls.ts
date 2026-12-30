@@ -6,7 +6,6 @@ import { useSite } from './contexto'
  * Todos os endereços do site saem daqui. São os mesmos do site atual (indexados e compartilhados):
  * brasil.html, cidade.html?ibge=, pessoa.html?id=, ?ver=, ?mandato=, ?lang=.
  */
-export const SITE_ATUAL = 'https://entendapolitica.vercel.app'
 export const url = {
   inicio: '/',
   brasil: (secao?: string) => '/brasil.html' + (secao ? '#' + secao : ''),
@@ -15,13 +14,8 @@ export const url = {
   entenda: '/entenda.html',
   estado: (uf?: string) => '/estado.html' + (uf ? '?uf=' + uf : ''),
   votacoes: '/votacoes.html',
-  // ainda no site atual
   imparcialidade: '/imparcialidade.html',
-}
-export const noSiteAtual = (caminho: string, en: boolean) => {
-  const u = new URL(caminho, SITE_ATUAL)
-  if (en) u.searchParams.set('lang', 'en')
-  return u.href
+  dados: '/dados.html',
 }
 
 /** Mantém o idioma ao navegar (e o ?teste= das paradas de teste da Entenda). */
@@ -112,10 +106,4 @@ export function useDesce(pronto: boolean) {
   useEffect(() => {
     if (pronto && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
   }, [pronto, hash, key])
-}
-
-export function useTitulo(titulo: string) {
-  useEffect(() => {
-    document.title = titulo ? `${titulo} · Entenda Política` : 'Entenda Política'
-  }, [titulo])
 }

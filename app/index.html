@@ -2,14 +2,27 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/img/icone.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Quem governa, quem faz as leis e o que cada político fez, com a fonte oficial de cada informação." />
-    <meta name="robots" content="noindex" />
-    <title>Entenda Política</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--cabeca--><!--/cabeca-->
+    <meta name="theme-color" content="#15294a" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/img/icone.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <script>
-      // antes da primeira pintura: o tema, para a tela não piscar
-      try { if (localStorage.getItem('ep-tema') === 'escuro') document.documentElement.classList.add('dark') } catch (e) {}
+      // antes da primeira pintura: o tema, o jeito de ler e o idioma, para a tela não piscar
+      (function (d) {
+        try {
+          if (localStorage.getItem('ep-tema') === 'escuro') d.classList.add('dark')
+          var a = JSON.parse(localStorage.getItem('ep-a11y') || '{}')
+          if (a.contraste) d.classList.add('alto-contraste')
+          if (a.movimento) d.classList.add('sem-movimento')
+          if (a.espaco) d.classList.add('espacado')
+          if (a.escala) d.style.setProperty('--escala', a.escala)
+          var q = /[?&]lang=(en|pt)\b/.exec(location.search)
+          if ((q ? q[1] : localStorage.getItem('ep-lang')) === 'en') d.lang = 'en'
+        } catch (e) {}
+      })(document.documentElement)
     </script>
   </head>
   <body>

@@ -47,7 +47,7 @@ export default function Local({ id }: { id: string }) {
   const naoAchou = !lugar || (d && !v) || erro?.message === '404'
   if (!d || !v)
     return (
-      <div ref={raiz} className="p-5 pt-6 sm:p-8">
+      <div ref={raiz} className="p-4 pt-6 sm:p-8">
         <DialogTitle className="mb-4 pr-12 text-2xl font-extrabold">{naoAchou || erro ? t('Não encontramos essa votação', 'We did not find this vote') : t('Carregando a votação', 'Loading the vote')}</DialogTitle>
         {naoAchou ? <SemVotacao /> : erro ? <Falhou erro={erro} /> : <Carregando />}
       </div>
@@ -66,8 +66,8 @@ export default function Local({ id }: { id: string }) {
     mostra('pessoas', !!nova)
   }
   return (
-    <div ref={raiz} className="px-5 pb-10 sm:px-8">
-      <header className="pt-6 pr-11 sm:pt-8">
+    <div ref={raiz} className="px-4 pb-10 sm:px-8">
+      <header className="min-h-26 pt-6 pr-11 sm:min-h-0 sm:pt-8 sm:pr-22">
         <p className="text-sm text-muted-foreground">{casa}. {t(`Votação no Plenário em ${dataLonga(v.data)}.`, `Vote in the full house on ${dataLonga(v.data)}.`)}</p>
         <DialogTitle className="mt-1 text-2xl leading-tight font-extrabold">
           {v.proposta ? <span lang="pt-BR">{v.proposta}</span> : t('Votação no Plenário', 'Vote in the full house')}: <span className="font-extrabold">{v.resultado ? oficial('resultado', v.resultado).toLowerCase() : t('resultado não informado', 'result not reported')}</span>

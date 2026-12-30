@@ -10,8 +10,12 @@ import { cenaDoPasso } from '@/diagramas/entenda/desenhos'
 import { Iso } from '@/diagramas/pecas'
 import { laje } from '@/diagramas/iso'
 import { useSite } from '@/lib/contexto'
-import { t } from '@/lib/idioma'
-import { useMonta, useTitulo } from '@/lib/urls'
+import { useCabeca } from '@/lib/cabeca'
+import { idioma, t } from '@/lib/idioma'
+import { semMovimento as semAnimar } from '@/lib/leitura'
+import { conta } from '@/lib/conta'
+import { url, useMonta } from '@/lib/urls'
+import { cabeca } from './cabeca'
 import { acertaEndereco, carregaParte, endereco, glossarioDe, leEndereco, temAvancado, tituloDoPasso, trilhaDe, type Endereco, type Parte as TipoParte, type Slide } from './conteudo'
 import { Fim } from './Fim'
 import { Passo } from './Passos'
@@ -47,7 +51,6 @@ export default function Parte({ lugar, teste }: { lugar: Endereco; teste: boolea
   return <Trilha carga={carga} lugar={lugar} />
 }
 
-const semAnimar = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const secao = (k: number) => document.getElementById(`passo-${k}`)
 
 function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
@@ -66,7 +69,7 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
   const indo = useRef(0)
   const nomes = useMemo(() => passos.map((s) => tituloDoPasso(s, parte)), [passos, parte])
 
-  useTitulo(visto === 1 ? parte.nome : `${visto === total ? t('Fim', 'End') : nomes[visto - 1]} · ${parte.nome}`)
+  useCabeca(visto === 1 ? parte.nome : `${visto === total ? t('Fim', 'End') : nomes[visto - 1]} · ${parte.nome}`, cabeca.descricao[+idioma.en], url.entenda)
 
   const hashDe = useCallback((passo: number, av = avancado) => endereco({ n: parte.parte, avancado: av, passo }), [avancado, parte.parte])
   const troca = useCallback((hash: string, o: { replace?: boolean; state?: unknown }) => navega({ pathname: location.pathname, search: location.search, hash }, { preventScrollReset: true, ...o }), [navega])
@@ -169,6 +172,10 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
   useEffect(() => {
     if (visto === total) marcaFeita(parte.parte)
   }, [visto, total, parte.parte])
+  const evento = `entenda_parada_${parte.parte}${avancado ? '_avancado' : ''}`
+  useEffect(() => conta(evento), [evento])
+  const acabou = visto === total
+  useEffect(() => { if (acabou) conta(evento + '_fim') }, [acabou, evento])
 
   const vai = useCallback((k: number) => {
     const alvo = Math.max(1, Math.min(total, k))

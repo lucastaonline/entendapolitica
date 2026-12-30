@@ -1,3 +1,5 @@
+import { url } from '@/lib/urls'
+import { Vizinhas } from '@/componentes/Vizinhas'
 import { lazy, Suspense, useMemo } from 'react'
 import { cn } from 'cn'
 import { Aviso, Carregando, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
@@ -62,7 +64,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
             <div className="min-w-0">
               <section id="governo-cidade" aria-label={t('Quem governa a cidade', 'Who governs the city')} className="grid scroll-mt-6 grid-cols-2 gap-x-4">
                 {x2.map((x) => (
-                  <div key={x.cargo + x.vice} className="group relative flex min-w-0 flex-col gap-x-3 gap-y-2 sm:flex-row">
+                  <div key={x.cargo + x.vice} className="group relative flex min-w-0 flex-col gap-x-3 gap-y-2 sm:flex-row sm:items-start lg:max-xl:flex-col letrona:sm:flex-col">
                     <Foto p={x.p ?? { nome: '' }} vago={x.vago} className={cn('aspect-[6/5] w-full rounded-xl bg-palco-2 text-palco-texto sm:aspect-square sm:w-24', x.p && 'transition-[scale] duration-200 group-hover:scale-[1.03]')} />
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-palco-suave">{x.cargo}</p>
@@ -73,7 +75,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
                   </div>
                 ))}
               </section>
-              <div className="my-1.5 flex justify-around gap-2 sm:justify-center sm:gap-10">
+              <div className="my-1.5 flex flex-wrap justify-around gap-x-2 sm:justify-center sm:gap-10">
                 <Seta para="baixo" verbo={t('propõe leis', 'proposes laws')} titulo={t('O prefeito propõe, a Câmara decide', 'The mayor proposes, the council decides')} fontes={[agenciaPrefeitos()]}>
                   <p>{t('Para fazer uma obra, por exemplo, a prefeitura manda um projeto de lei e precisa que a Câmara aprove. Depois, o prefeito assina a lei ou diz não a ela (veta).', 'To build something, for example, the city government sends a bill and needs the council’s approval. Then the mayor signs the law or says no to it (a veto).')}</p>
                 </Seta>
@@ -141,6 +143,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
         </Perto>
         <Rumo c={c} />
       </Folha>
+      <Vizinhas rotulo={t('Antes e depois', 'Before and after')} antes={{ n: 3, nome: nomeUf(c.uf), para: url.estado(c.uf) }} />
     </>
   )
 }

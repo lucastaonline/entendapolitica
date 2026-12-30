@@ -29,7 +29,7 @@ export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
       <Palco className="pt-3 pb-2 md:pt-4">
         <h2 className="sr-only">{t('Quem escolhe quem', 'Who chooses whom')}</h2>
         <div className="grid items-center gap-x-3 gap-y-1 lg:grid-cols-[11.5rem_auto_1fr]">
-          <div className="grid grid-cols-[7.5rem_1fr] items-center gap-x-4 lg:block lg:text-center">
+          <div className="grid grid-cols-[120px_1fr] items-center gap-x-4 lg:block lg:text-center">
             <Iso svg={eleitores} caixa="-46 -14 92 73" className="sobe" />
             <div className="max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-3">
               <p className="text-lg leading-tight font-extrabold">{t('Quem vota', 'Voters')}</p>
@@ -41,7 +41,7 @@ export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
             <Iso svg={planalto} caixa="-47 -26 128 105" className="sobe max-lg:hidden" style={{ animationDelay: '120ms' }} />
             {jaTomaram ? <div className="text-foreground"><JaTomaram hoje={hoje} /></div> : <ul className="grid min-h-48 grid-cols-2 gap-4">
               {(lista ?? []).map((p, i) => (
-                <li key={p.nome} className="sobe group relative flex flex-col gap-x-4 gap-y-2 md:flex-row md:items-center" style={{ animationDelay: `${200 + i * 80}ms` }}>
+                <li key={p.nome} className="sobe group relative flex flex-col gap-x-4 gap-y-2 md:flex-row md:items-center letrona:md:flex-col letrona:md:items-start" style={{ animationDelay: `${200 + i * 80}ms` }}>
                   <Foto p={p} className="aspect-[4/3] w-full max-w-44 rounded-xl bg-palco-2 text-palco-texto transition-[scale] duration-200 group-hover:scale-[1.03] md:aspect-square md:w-28" />
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-palco-suave">{p.cargo}</p>
@@ -128,7 +128,7 @@ function Ministerios({ desde }: { desde?: string }) {
         <>
           <p role="status" className="sr-only">{q && quantos(achados.size, 'encontrado', 'encontrados', 'found', 'found')}</p>
           {achados.size === 0 && <p className="mt-6 text-muted-foreground">{t('Nada com esse nome.', 'Nothing with that name.')}</p>}
-          <ul className="-mt-1 grid grid-cols-3 md:mt-3 gap-x-1 gap-y-2 min-[30rem]:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10">
+          <ul className="-mt-1 grid grid-cols-3 letrona:max-sm:grid-cols-2 md:mt-3 gap-x-1 gap-y-2 min-[30rem]:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10">
             {todos.map((m, i) => (
               <li key={m.id} className={cn('sobe transition-opacity', !achados.has(m.id) && 'opacity-20 max-md:hidden')} style={{ animationDelay: `${Math.min(i, 30) * 14}ms` }}>
                 <Bloco m={m} />
@@ -156,7 +156,7 @@ function Bloco({ m }: { m: Ministerio }) {
           <svg aria-hidden="true" viewBox={VISTA} className="absolute inset-0 size-full"><ellipse cx="0" cy="29" rx="33" ry="15" className="bloco-sombra fill-foreground/15" /></svg>
           <span className="bloco-peca block"><Iso svg={svg} caixa={VISTA} /></span>
         </span>
-        <span className="-mt-0.5 px-0.5 text-[0.8125rem] leading-tight font-bold text-balance">{curto(m)}</span>
+        <span className="-mt-0.5 px-0.5 text-[0.8125rem] leading-tight font-bold text-balance hyphens-auto">{curto(m)}</span>
       </button>
     }>
         <p>{campo(m.oQueFaz, m.oQueFaz_en)}</p>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCompartilha } from '@/componentes/Compartilhar'
 import { ArrowRight, Map as MapaIcone, RotateCcw } from 'lucide-react'
 import { Ir } from '@/componentes/basico'
 import { Palco } from '@/componentes/Palco'
@@ -53,19 +53,7 @@ export function Fim({ e, feitos, aoSimples, aoAvancado }: { e: Estado; feitos: R
 
 /** Quem terminou as dez paradas ganha para onde ir. */
 export function Portas() {
-  const [copiou, setCopiou] = useState(false)
-  const manda = async () => {
-    const url = `${location.origin}/entenda.html`
-    try {
-      if (typeof navigator.share === 'function') await navigator.share({ title: 'Entenda Política', url })
-      else {
-        await navigator.clipboard.writeText(url)
-        setCopiou(true)
-      }
-    } catch {
-      /* a pessoa desistiu de compartilhar */
-    }
-  }
+  const [manda, janela] = useCompartilha('entenda', '/')
   const porta = 'group flex h-full w-full items-center gap-4 rounded-2xl border bg-card p-4 text-left outline-none hover:border-[#e0a800] focus-visible:ring-3 focus-visible:ring-ring/60'
   const dentro = (d: () => string, titulo: string, txt: string) => (
     <>
@@ -81,9 +69,9 @@ export function Portas() {
       <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
         <li><Ir para="brasil.html" className={porta}>{dentro(congresso, t('Ver quem está no poder no Brasil', 'See who is in power in Brazil'), t('Presidente, ministros, senadores e deputados federais, com o que cada um propôs.', 'The President, ministers, senators and federal deputies, with what each one proposed.'))}</Ir></li>
         <li><Ir para="/estado.html" className={porta}>{dentro(palacioEstado, t('Ver a política do meu estado', 'See the politics of my state'), t('Governador, deputados estaduais e, na sua cidade, prefeito e vereadores.', 'The governor, state deputies and, in your city, the mayor and city councilors.'))}</Ir></li>
-        <li><button type="button" onClick={() => void manda()} className={porta}>{dentro(roda, copiou ? t('Endereço copiado!', 'Address copied!') : t('Compartilhar o site', 'Share the site'), t('Ajude mais gente a entender a política também.', 'Help more people understand politics too.'))}</button></li>
+        <li><button type="button" onClick={manda} className={porta}>{dentro(roda, t('Compartilhar o site', 'Share the site'), t('Ajude mais gente a entender a política também.', 'Help more people understand politics too.'))}</button></li>
       </ul>
-      <p role="status" className="sr-only">{copiou && t('Endereço copiado', 'Address copied')}</p>
+      {janela}
     </div>
   )
 }

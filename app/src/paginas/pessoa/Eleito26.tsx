@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { Carregando, Externo, Fonte, Ir } from '@/componentes/basico'
+import { Externo, Fonte, Ir } from '@/componentes/basico'
 import { Fatos } from '@/componentes/Gaveta'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { constituicao } from '@/diagramas/pecas'
@@ -9,12 +9,13 @@ import { useDados } from '@/lib/dados'
 import { fatos } from '@/lib/fatos'
 import { data, dataLonga, dinheiro, doEstado, noEstado, nomeUf, num, partido } from '@/lib/formato'
 import { t } from '@/lib/idioma'
-import { url, useMonta, useTitulo } from '@/lib/urls'
+import { url, useMonta } from '@/lib/urls'
 import type { Fonte as TFonte, Perfil } from '@/lib/tipos'
 import type { Achado } from '@/lib/gente'
 import { useHistoria } from '@/lib/trajetoria'
-import { Completo, Mandatos, useRolaAte, Vendo } from './Pessoa'
+import { Completo, Esperando, Mandatos, SemNome, useRolaAte, Vendo } from './Pessoa'
 import { TodasAsFontes, Topo } from './Topo'
+import { useDaPessoa } from './cabecalho'
 import { Trajetoria } from './Trajetoria'
 
 type Ficha = {
@@ -49,11 +50,12 @@ export default function Eleito26({ id, de }: { id: string; de?: Perfil }) {
   const l = d ? fichas(d) : []
   const x = l.find((y) => (de ? y.link === id && !/^supl/.test(y.tipo) : y.id === id))
   useRolaAte(x && /^(fontes|trajetoria|historico)$/.test(alvo) ? alvo.replace('historico', 'trajetoria') : undefined)
-  useTitulo(x?.nome ?? t('Pessoa', 'Person'))
-  if (!x && !erro && !d && uf) return <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6"><h1 className="mb-5 text-2xl font-semibold">{t('Carregando o perfil', 'Loading the profile')}</h1><Carregando /></div>
+  useDaPessoa(x ? { id: de?.id ?? id, tipo: x.tipo, nome: x.nome, cargo: x.cargo, uf: x.uf, genero: x.genero } : null)
+  if (!x && !erro && !d && uf) return <Esperando />
   if (!x || !d)
     return (
       <>
+        <SemNome erro={new Error('404')} />
         <Palco className="pt-2 pb-6"><h1 className="mx-auto max-w-3xl text-3xl font-extrabold">{t('Esta página não está mais aqui', 'This page is no longer here')}</h1></Palco>
         <div className="mx-auto max-w-3xl px-4 pt-6 md:px-6">
           <p className="max-w-prose">{t('Ela mostrava alguém eleito em 2026, antes da posse. Depois da posse, cada pessoa eleita aparece na lista de quem está no cargo. Procure pelo nome:', 'It showed someone elected in 2026, before they took office. After taking office, each person appears on the list of people in office. Search by name:')}</p>

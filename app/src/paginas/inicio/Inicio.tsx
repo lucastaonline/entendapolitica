@@ -3,8 +3,10 @@ import { ArrowRight } from 'lucide-react'
 import { Carregando, Falhou, Fonte, Ir } from '@/componentes/basico'
 import { h2de3, Palco } from '@/componentes/Palco'
 import { LinhaVotacao, useRecentes } from '@/componentes/Votacoes'
+import { useCabecaFixa } from '@/lib/cabeca'
 import { t } from '@/lib/idioma'
-import { url, useTitulo } from '@/lib/urls'
+import { cabeca } from './cabeca'
+import { url } from '@/lib/urls'
 
 const Inicio4 = lazy(() => import('@/diagramas/Inicio4'))
 
@@ -18,7 +20,7 @@ export const paraQue = () => [
 ]
 
 export default function Inicio() {
-  useTitulo('')
+  useCabecaFixa(cabeca, url.inicio)
   return <Suspense fallback={<Palco className="min-h-[40rem]"><h1 className="text-[1.75rem] leading-[1.08] font-extrabold md:text-[2.75rem]">{titulo()}</h1></Palco>}><Inicio4 /></Suspense>
 }
 

@@ -1,10 +1,11 @@
+import { useTrilha } from '@/lib/trilha'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { X } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { Carregando, Falhou, Fonte, Mais, NoSiteAtual } from '@/componentes/basico'
+import { Carregando, Elo, Falhou, Fonte, Mais } from '@/componentes/basico'
 import { CampoTexto } from '@/componentes/Filtro'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { Barra, LinkVotacao, placarTxt } from '@/componentes/Votacoes'
@@ -13,9 +14,11 @@ import { C } from '@/diagramas/iso'
 import { Iso } from '@/diagramas/pecas'
 import { useDados } from '@/lib/dados'
 import { data, norm, num, quantos } from '@/lib/formato'
+import { useCabecaFixa } from '@/lib/cabeca'
 import { t } from '@/lib/idioma'
+import { cabeca } from './cabeca'
 import type { Catalogo, VotacaoResumo } from '@/lib/tipos'
-import { url, useTitulo, useTrocaParams } from '@/lib/urls'
+import { url, useTrocaParams } from '@/lib/urls'
 import { casaCurta, categoria, fontesNominal, resultado, type Casa } from '@/lib/votos'
 
 type Linha = VotacaoResumo & { casa: Casa; chave: string; palavras: string[] }
@@ -54,7 +57,8 @@ function filtra(l: Linha[], f: Filtros, menos?: keyof Filtros) {
 }
 
 export default function Votacoes() {
-  useTitulo(t('Como o Congresso votou', 'How Congress voted'))
+  useTrilha([{ nome: t('Brasil', 'Brazil'), para: url.brasil(), porta: 'brasil' }], t('Votações', 'Votes'))
+  useCabecaFixa(cabeca, url.votacoes)
   const { lista, erro, fontes, atualizado } = useTodas()
   const [p] = useSearchParams()
   const { hash } = useLocation()
@@ -149,7 +153,7 @@ export default function Votacoes() {
             {t('As votações vêm dos dados abertos da Câmara dos Deputados e do Senado Federal.', 'The votes come from the open data of the Chamber of Deputies and the Federal Senate.')}{' '}
             <Fonte de={fontes} atualizado={atualizado} />
           </p>
-          <p><NoSiteAtual caminho={url.imparcialidade}>{t('Como cuidamos da imparcialidade', 'How we stay impartial')}</NoSiteAtual></p>
+          <p className="flex flex-wrap gap-x-5"><Elo para={url.dados}>{t('Veja de onde vem cada informação', 'See where each piece of information comes from')}</Elo><Elo para={url.imparcialidade}>{t('Como cuidamos da imparcialidade', 'How we stay impartial')}</Elo></p>
         </section>
       </Folha>
     </>

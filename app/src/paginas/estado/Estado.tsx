@@ -1,3 +1,7 @@
+import { Vizinhas } from '@/componentes/Vizinhas'
+import { destinos } from '@/componentes/Moldura'
+import { useCabeca, useCabecaFixa } from '@/lib/cabeca'
+import { cabeca } from './cabeca'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { cn } from 'cn'
@@ -10,9 +14,9 @@ import { eDF, nomeCasa, REGIOES, ufValida, useEstado, type LugarEstado } from '@
 import { doEstado, nomeUf, num } from '@/lib/formato'
 import { faltaPosse } from '@/lib/gente'
 import { campo, t } from '@/lib/idioma'
-import { doHashAntigo, url, useMonta, useTitulo } from '@/lib/urls'
+import { doHashAntigo, url, useMonta } from '@/lib/urls'
 import { EscolheCidade } from '@/paginas/cidade/partes'
-import { EscolheEstado, FaixaTermo, OndeVerEstado, tituloEstado, TrocarEstado, VotosDaAssembleia } from './partes'
+import { EscolheEstado, FaixaTermo, OndeVerEstado, cabecaEstado, TrocarEstado, VotosDaAssembleia } from './partes'
 
 const Governo = lazy(() => import('@/diagramas/EstadoGoverno4'))
 const Assembleia = lazy(() => import('@/diagramas/EstadoCasas4').then((m) => ({ default: m.Assembleia4 })))
@@ -34,9 +38,12 @@ export default function Estado() {
   return uf ? <ComUf key={uf} uf={uf} /> : <SemUf />
 }
 
+const vizinhos = () => destinos().map((x, i) => ({ nome: x.nome, para: x.para, n: i + 1 }))
+
 function SemUf() {
   const monta = useMonta()
-  useTitulo(t('Escolha o estado: mapa do Brasil', 'Choose a state: map of Brazil'))
+  useCabecaFixa(cabeca, '/estado.html')
+  const [, brasil, , cidade] = vizinhos()
   const { dado: m } = useDados<{ fonte: import('@/lib/tipos').Fonte }>('mapa-brasil.json')
   return (
     <>
@@ -65,6 +72,7 @@ function SemUf() {
         </div>
         {m && <Fonte de={[m.fonte]} className="mt-6 block text-sm" />}
       </Folha>
+      <Vizinhas rotulo={t('Antes e depois', 'Before and after')} antes={brasil} depois={cidade} />
     </>
   )
 }
@@ -81,7 +89,7 @@ function ComUf({ uf }: { uf: string }) {
     if (hoje) n.delete('mandato')
     return `/estado.html?${n}#${s}`
   }
-  useTitulo(tituloEstado(d))
+  useCabeca(...cabecaEstado(d), `/estado.html?uf=${uf}` + (d.termo && d.quando !== 'agora' ? '&mandato=' + d.termo.id : ''))
   // #federais é a segunda metade de "Em Brasília"
   const pronto = !!d.camara.lista
   useEffect(() => {
@@ -97,6 +105,9 @@ function ComUf({ uf }: { uf: string }) {
     { id: 'votacoes' as Aba, nome: t('Votações', 'Votes'), Icone: IconeVoto },
     ...(df ? [] : [{ id: 'cidade' as Aba, nome: t('Cidades', 'Cities'), Icone: IconeCidades }]),
   ]
+  const [, brasil, , cidade] = vizinhos()
+  const ordem = [brasil, ...abas.map((x) => ({ nome: x.nome, para: para(x.id) })), cidade]
+  const aqui = 1 + abas.findIndex((x) => x.id === aba)
   return (
     <>
       <Palco className="pb-0">
@@ -123,6 +134,7 @@ function ComUf({ uf }: { uf: string }) {
       <Folha className="pt-0 empty:hidden">
         {d.quando === 'agora' && d.termos.some((x) => faltaPosse(x) && x.id === '2027') && <p className="border-t pt-4"><Ir para={`/estado.html?uf=${uf}&mandato=2027${hash}`}>{t('Quem assume em 2027', 'Who takes office in 2027')}</Ir></p>}
       </Folha>
+      <Vizinhas rotulo={t('Antes e depois', 'Before and after')} antes={ordem[aqui - 1]} depois={ordem[aqui + 1]} />
     </>
   )
 }

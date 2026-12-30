@@ -9,7 +9,7 @@ import { h2de3 } from '@/componentes/Palco'
 import { Contagem2027, Faixa, JaTomaram, SobreCasa } from '@/componentes/Termo'
 import { acha } from '@/lib/acha'
 import { estaduais, eDF, nomeCasa, type Casa, type LugarEstado } from '@/lib/estado'
-import { dataLonga, doEstado, hoje as diaDeHoje, nomeUf, norm, UFS } from '@/lib/formato'
+import { dataLonga, doEstado, noEstado, hoje as diaDeHoje, nomeUf, norm, UFS } from '@/lib/formato'
 import { campo, idioma, t } from '@/lib/idioma'
 import { url, useMonta } from '@/lib/urls'
 export { Contagem2027, JaTomaram }
@@ -146,10 +146,22 @@ export function OrigemCasa({ c, lida, children }: { c: Casa; /** dia em que o si
   )
 }
 
-export const tituloEstado = (d: LugarEstado) => {
+export const cabecaEstado = (d: LugarEstado): [string, string] => {
   const de = doEstado(d.uf)
-  const termo = d.termo && campo(d.termo.rotulo, d.termo.rotulo_en)
-  return d.quando === 'agora' || !termo
-    ? t(`A política ${de}: governador, deputados, prefeitos e vereadores`, `Politics ${de}: governor, deputies, mayors and city councilors`)
-    : t(`A política ${de} de ${termo}: governador, senadores e deputados eleitos`, `Politics ${de}, ${termo}: elected governor, senators and deputies`)
+  const r = d.termo && campo(d.termo.rotulo, d.termo.rotulo_en)
+  if (d.quando === 'passado' && r)
+    return [
+      t(`A política ${de} de ${r}: governador, senadores e deputados eleitos`, `Politics ${de}, ${r}: the elected governor, senators and deputies`),
+      t(`Quem foi eleito ${noEstado(d.uf)} para o mandato de ${r}: governador, vice, senadores, deputados federais e ${d.uf === 'DF' ? 'distritais' : 'estaduais'}. Segundo o TSE, com fonte.`, `Who was elected ${noEstado(d.uf)} for the ${r} term: governor, vice governor, senators, federal and ${d.uf === 'DF' ? 'district' : 'state'} deputies. According to the TSE, with sources.`),
+    ]
+  const antes = d.quando === 'futuro' ? t('Quem assume em 2027 · ', 'Who takes office in 2027 · ') : ''
+  if (d.uf === 'DF')
+    return [
+      antes + t(`A política ${de}: governador, senadores e deputados`, `Politics ${de}: governor, senators and deputies`),
+      t(`Quem governa, quem representa e quem faz as leis ${de}: governador, senadores, deputados federais e distritais. Tudo com fonte.`, `Who governs, who represents and who makes the laws ${de}: governor, senators, federal and district deputies. Everything with sources.`),
+    ]
+  return [
+    antes + t(`A política ${de}: governador, deputados, prefeitos e vereadores`, `Politics ${de}: governor, deputies, mayors and city councilors`),
+    t(`Quem governa, quem representa e quem faz as leis ${de}: governador, senadores, deputados federais e estaduais, prefeitos e vereadores. Tudo com fonte.`, `Who governs, who represents and who makes the laws ${de}: governor, senators, federal and state deputies, mayors and city councilors. Everything with sources.`),
+  ]
 }

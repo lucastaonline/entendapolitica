@@ -1,3 +1,5 @@
+import { Vizinhas } from '@/componentes/Vizinhas'
+import { destinos } from '@/componentes/Moldura'
 import { lazy, Suspense, useEffect } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { cn } from 'cn'
@@ -9,11 +11,13 @@ import { IconeCamara, IconePlanalto, IconeSenado, IconeStf, IconeVoto } from '@/
 import { Faixa } from '@/componentes/Termo'
 import { constituicao } from '@/diagramas/pecas'
 import { useBrasilEleito } from '@/lib/eleitos'
-import { faltaPosse, useBrasil, type Brasil as Dados } from '@/lib/gente'
+import { useCabeca } from '@/lib/cabeca'
+import { faltaPosse, rotulo, useBrasil, type Brasil as Dados } from '@/lib/gente'
 import { data } from '@/lib/formato'
-import { t } from '@/lib/idioma'
+import { idioma, t } from '@/lib/idioma'
 import type { Fonte as TipoFonte } from '@/lib/tipos'
-import { doHashAntigo, useTitulo } from '@/lib/urls'
+import { doHashAntigo } from '@/lib/urls'
+import { cabeca } from './cabeca'
 
 // o código de cada diagrama só é baixado na tela dele
 const Governo4 = lazy(() => import('@/diagramas/Governo4'))
@@ -40,8 +44,13 @@ export default function Brasil() {
   const [q] = useSearchParams()
   const secao = DE_HASH(hash) ?? 'executivo'
   const d = useBrasilEleito(useBrasil(q.get('mandato') ?? '', { senado: secao === 'senado', camara: secao === 'camara' }))
-  const nome = secoes().find((x) => x.id === secao)!.nome
-  useTitulo((d.quando === 'futuro' ? t('Quem assume em 2027', 'Who takes office in 2027') + ' · ' : '') + `${t('Brasil', 'Brazil')}: ${nome}`)
+  const r = d.termo && rotulo(d.termo)
+  const passado = d.quando === 'passado'
+  useCabeca(
+    passado ? t(`A política do Brasil de ${r}: presidente, ministros, senadores e deputados federais`, `Brazil’s politics, ${r}: the President, ministers, senators and federal deputies`) : (d.quando === 'futuro' ? t('Quem assume em 2027 · ', 'Who takes office in 2027 · ') : '') + cabeca.titulo[+idioma.en],
+    passado ? t(`Quem governou o Brasil no mandato de ${r}: o presidente e o vice eleitos, os ministros de cada pasta, os senadores e os deputados federais eleitos. Com fonte.`, `Who governed Brazil in the ${r} term: the elected President and Vice President, the ministers of each office, and the elected senators and federal deputies. With sources.`) : cabeca.descricao[+idioma.en],
+    '/brasil.html' + (d.termo && d.quando !== 'agora' ? '?mandato=' + d.termo.id : ''),
+  )
   // "Procurar um político": abre a busca do site, que hoje fica no alto de todas as páginas
   useEffect(() => {
     if (hash === '#procurar') abreBusca()
@@ -109,6 +118,10 @@ function Partes({ d, secao }: { d: Dados; secao: Secao }) {
     return `/brasil.html?${n}#${secao}`
   }
   const e = d.eleitos
+  // a ordem do menu: Entenda, as partes do Brasil e depois o Estado
+  const [entenda, , estado] = destinos().map((x, i) => ({ nome: x.nome, para: x.para, n: i + 1 }))
+  const ordem = [entenda, ...secoes().map((x) => ({ nome: x.nome, para: '/brasil.html' + para(x.id).search.replace(/^\?$/, '') + '#' + x.id })), estado]
+  const aqui = 1 + secoes().findIndex((x) => x.id === secao)
   const vem = d.quando === 'agora' && secao !== 'judiciario' && secao !== 'votacoes' && d.termos.find((x) => faltaPosse(x) && (secao !== 'executivo' || x !== d.termo))
   return (
     <>
@@ -139,6 +152,7 @@ function Partes({ d, secao }: { d: Dados; secao: Secao }) {
       <Folha className="pt-0 empty:hidden">
         {vem && <p className="border-t pt-4"><Elo para={nesta(vem.id)}>{t(`Veja quem assume em ${vem.id}`, `See who takes office in ${vem.id}`)}</Elo></p>}
       </Folha>
+      <Vizinhas rotulo={t('Antes e depois', 'Before and after')} antes={ordem[aqui - 1]} depois={ordem[aqui + 1]} />
     </>
   )
 }

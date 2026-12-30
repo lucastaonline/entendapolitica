@@ -68,7 +68,7 @@ export default function Casa4({ casa, d, hoje }: { casa: Casa; d: Brasil; hoje: 
             <ToggleGroup type="single" spacing={1} value={arranjo} onValueChange={(v) => v && troca({ por: v === 'partido' ? '' : v })} aria-label={t('O que o desenho mostra', 'What the diagram shows')} className="w-full sm:mt-3 lg:flex-col lg:items-stretch">
               {botoes.map(({ id, curto, longo, Icone }) => (
                 <ToggleGroupItem key={id} value={id} aria-label={longo} className="h-11 flex-1 justify-center gap-2 rounded-lg bg-palco-2 px-2 text-[0.9375rem] font-bold text-palco-texto hover:bg-assento-2/70 hover:text-palco-texto focus-visible:ring-destaque data-[state=on]:bg-destaque data-[state=on]:text-destaque-texto lg:flex-none lg:justify-start lg:px-3">
-                  <Icone aria-hidden="true" className="size-5" /><span className="lg:hidden">{curto}</span><span className="max-lg:hidden">{longo}</span>
+                  <Icone aria-hidden="true" className="size-5 letrona:max-sm:hidden" /><span className="lg:hidden">{curto}</span><span className="max-lg:hidden">{longo}</span>
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>

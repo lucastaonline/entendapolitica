@@ -9,6 +9,7 @@ import { Aviso, Carregando, Externo, Falhou, Fonte, Ir } from '@/componentes/bas
 import { Fatos } from '@/componentes/Gaveta'
 import { Folha, h2de3, Palco, seletorNoPalco } from '@/componentes/Palco'
 import { constituicao } from '@/diagramas/pecas'
+import { useCabeca } from '@/lib/cabeca'
 import { listaFontes } from '@/lib/gente'
 import type { Achado } from '@/lib/gente'
 import { campo, frase, t } from '@/lib/idioma'
@@ -17,12 +18,14 @@ import { oQueFazCargo } from '@/lib/cargos'
 import { fatos, type Fato, type Secao } from '@/lib/fatos'
 import { dentro, perfilDeHoje, resumoDe, todasAsFontes, usePessoa, useVista, type Vazio } from '@/lib/pessoa'
 import { cargoLugar, fontesItem, periodoT, resultadoT, rotuloT, useHistoria, type Historia, type MandatoT } from '@/lib/trajetoria'
-import { url, useMonta, useTitulo, useTrocaParams } from '@/lib/urls'
+import { useTrilha } from '@/lib/trilha'
+import { url, useMonta, useTrocaParams } from '@/lib/urls'
 import type { Perfil } from '@/lib/tipos'
 import { OndeVer, SemDados } from './OndeVer'
 import { Comissoes, Gastos } from './Outros'
 import { LeisAssinadas, Propostas } from './Propostas'
 import { Topo, TodasAsFontes } from './Topo'
+import { useDaPessoa, useSemNome } from './cabecalho'
 import { Trajetoria } from './Trajetoria'
 import { VotosDaPessoa } from './Votos'
 const Resumo4 = lazy(() => import('@/diagramas/Resumo4'))
@@ -35,17 +38,22 @@ export default function Pessoa() {
   if (id.startsWith('e26-')) return <Suspense fallback={<Esperando />}><Eleito26 key={id} id={id} /></Suspense>
   return <Achada key={id} id={id} />
 }
-const Esperando = ({ erro }: { erro?: Error }) => (
+export const Esperando = ({ erro }: { erro?: Error }) => (
   <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6">
+    <SemNome erro={erro} />
     <h1 className="mb-5 text-2xl font-semibold">{erro ? t('Não encontramos esta pessoa', 'We could not find this person') : t('Carregando o perfil', 'Loading the profile')}</h1>
     {erro ? <Falhou erro={erro} /> : <Carregando />}
   </div>
 )
 
+export function SemNome({ erro }: { erro?: Error }) {
+  useSemNome(!!erro)
+  return null
+}
+
 function Achada({ id }: { id: string }) {
   const [q] = useSearchParams()
   const { p, a, vazio, erro } = usePessoa(id)
-  useTitulo(p?.nome ?? vazio?.titulo ?? t('Pessoa', 'Person'))
   if (vazio) return <CargoVago v={vazio} />
   if (!p) return <Esperando erro={erro} />
   if (p.tipo === 'stf' && a.stf && !q.get('mandato')) return <Suspense fallback={<Esperando />}><Stf p={p} d={a.stf} /></Suspense>
@@ -54,6 +62,9 @@ function Achada({ id }: { id: string }) {
 
 /** Ninguém no cargo, ou quem governa hoje não foi conferido: a página diz por quê. */
 function CargoVago({ v }: { v: Vazio }) {
+  const [q] = useSearchParams()
+  useCabeca(v.titulo, v.txt, url.pessoa(q.get('id') ?? ''))
+  useTrilha([...(v.uf ? [{ nome: nomeUf(v.uf), para: url.estado(v.uf), porta: 'estado' as const }] : []), ...(v.cidade ? [{ nome: v.cidade.nome, para: url.cidade(v.cidade.ibge), porta: 'cidade' as const }] : [])], v.titulo)
   return (
     <>
       <Palco className="pt-2 pb-6"><h1 className="mx-auto max-w-3xl text-3xl font-extrabold">{v.titulo}</h1></Palco>
@@ -241,6 +252,7 @@ export function Completo({ base, a }: { base: Perfil; a: Achado }) {
   const faz = oQueFazCargo(p)
   const m = a.ministerio
   const hojeNaoPassado = !md
+  useDaPessoa({ ...base, pasta: min && m ? campo(m.ministerio, m.ministerio_en) : undefined }, md && h ? { cargo: cargoLugar(md, base.genero, h.arq), periodo: periodoT(md) } : undefined, !proximo)
   if (proximo) return <Suspense fallback={<Esperando />}><Eleito26 id={base.id} de={base} /></Suspense>
   return (
     <Tabs value={aba} onValueChange={trocaAba} className="block">

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import { Compass, Landmark, Languages, Map, MapPin, Moon, Search, Sun, type LucideIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,13 @@ import { lembra, useSite } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
 import { useTema } from '@/lib/tema'
 import { url } from '@/lib/urls'
-import { Ir, NoSiteAtual } from './basico'
+import { formularios } from '@/lib/avisos'
+import { AvisoIdioma } from './AvisoIdioma'
+import { Externo, Ir } from './basico'
+import { Compartilhar } from './Compartilhar'
+import { Leitura } from './Leitura'
+import { Ouvir } from './Ouvir'
+import { Trilha } from './Trilha'
 
 const Busca = lazy(() => import('./Busca'))
 // uma página aberta direto em #procurar pede a busca antes de a moldura começar a ouvir
@@ -27,6 +33,13 @@ export const destinos = (): Destino[] => [
 
 export function Moldura({ children }: { children: ReactNode }) {
   const [busca, setBusca] = useState<boolean | null>(null)
+  // /?q=nome: o endereço de busca do site já abre procurando
+  const [q] = useSearchParams()
+  const { pathname } = useLocation()
+  const pedido = pathname === url.inicio ? q.get('q') : null
+  useEffect(() => {
+    if (pedido) abreBusca()
+  }, [pedido])
   useEffect(() => {
     const abre = () => {
       pedida = false
@@ -36,6 +49,11 @@ export function Moldura({ children }: { children: ReactNode }) {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setBusca((v) => !v)
+      } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const onde = e.target as HTMLElement
+        if (onde.closest('input, textarea, select, [contenteditable]') || document.querySelector('[role="dialog"]')) return
+        e.preventDefault()
+        setBusca(true)
       }
     }
     addEventListener('ep-busca', abre)
@@ -55,7 +73,7 @@ export function Moldura({ children }: { children: ReactNode }) {
       <BarraDeBaixo />
       {busca !== null && (
         <Suspense>
-          <Busca aberta={busca} troca={setBusca} />
+          <Busca aberta={busca} troca={setBusca} inicial={pedido ?? ''} />
         </Suspense>
       )}
     </>
@@ -72,7 +90,7 @@ function Marca({ className }: { className?: string }) {
   return (
     <Ir para={url.inicio} className={cn('flex items-center gap-2 rounded-md font-semibold tracking-tight whitespace-nowrap', className)}>
       <img src="/img/icone.svg" alt="" width={26} height={26} />
-      Entenda Política
+      <span className="letrona:max-sm:sr-only">Entenda Política</span>
     </Ir>
   )
 }
@@ -82,10 +100,11 @@ function Ajustes({ className }: { className?: string }) {
   return (
     <>
       <Button variant="ghost" className={cn('px-2.5', className)} onClick={() => trocaIdioma(!en)} aria-label={en ? 'Mudar para português' : 'Switch to English'} lang={en ? 'pt-BR' : 'en'}>
-        <Languages aria-hidden="true" />
+        <Languages aria-hidden="true" className="max-sm:hidden" />
         {en ? 'PT' : 'EN'}
       </Button>
-      <Button variant="ghost" size="icon" className={className} onClick={trocaTema} aria-label={escuro ? t('Usar tema claro', 'Use light theme') : t('Usar tema escuro', 'Use dark theme')}>
+      <Leitura className={className} />
+      <Button variant="ghost" size="icon" className={cn(className, 'max-lg:hidden')} onClick={trocaTema} aria-label={escuro ? t('Usar tema claro', 'Use light theme') : t('Usar tema escuro', 'Use dark theme')}>
         {escuro ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
       </Button>
     </>
@@ -116,18 +135,25 @@ function LinkDestino({ d, className, ativo, children }: { d: Destino; className:
 }
 
 function Rodape({ className }: { className?: string }) {
+  const { pathname } = useLocation()
   const link = 'inline-flex items-center gap-1.5 underline decoration-current/30 underline-offset-3 hover:decoration-current'
   return (
     <footer className={cn('mt-16 border-t text-sm text-muted-foreground', className)}>
       <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-3 px-4 pt-6 pb-36 md:px-6 md:pb-20">
         <p className="w-full md:w-auto md:flex-1">{t('Tudo tem fonte, e ninguém aqui diz em quem você deve votar.', 'Everything has a source, and nobody here tells you who to vote for.')}</p>
-        <NoSiteAtual caminho={url.imparcialidade} className={link}>{t('Nossas regras', 'Our rules')}</NoSiteAtual>
         <Ir para={url.votacoes} className={link}>{t('Todas as votações', 'All votes')}</Ir>
+        <Ir para={url.dados} className={link}>{t('De onde vêm os dados', 'Where the data comes from')}</Ir>
+        <Ir para={url.imparcialidade} className={link}>{t('Nossas regras', 'Our rules')}</Ir>
+        {formularios.erros ? <Externo href={formularios.erros} className={link}>{t('Avisar um erro', 'Report a mistake')}</Externo> : <Ir para={url.imparcialidade + '#avisar'} className={link}>{t('Avisar um erro', 'Report a mistake')}</Ir>}
+        {/* o começo já termina com esse mesmo convite, em botão */}
+        {pathname !== url.inicio && <Compartilhar origem="rodape" caminho="/" variant="link" className="h-auto min-h-0! p-0 font-normal text-current underline decoration-current/30 underline-offset-3 hover:decoration-current pointer-coarse:h-auto">{t('Compartilhar o site', 'Share the site')}</Compartilhar>}
+        <p className="w-full max-w-3xl">{t('Feito por um cidadão, como pessoa física, sem patrocínio, sem ligação com partidos e sem impulsionamento pago. Quase todos os dados vêm de órgãos oficiais e são atualizados automaticamente.', 'Made by a citizen, as a private individual, with no sponsorship, no ties to any party and no paid promotion. Almost all the data comes from official bodies and is updated automatically.')}</p>
       </div>
     </footer>
   )
 }
 
+const noPalco = 'text-palco-texto hover:bg-palco-2 hover:text-palco-texto dark:hover:bg-palco-2 aria-expanded:bg-palco-2 aria-expanded:text-palco-texto'
 function Tela({ children }: { children: ReactNode }) {
   // o começo já tem o campo grande de busca: não precisa de dois na mesma tela
   const { pathname } = useLocation()
@@ -149,12 +175,16 @@ function Tela({ children }: { children: ReactNode }) {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="bg-palco text-palco-texto">
-          <div className="mx-auto flex h-14 max-w-6xl items-center px-4 max-[22.4rem]:pr-1 max-[22.4rem]:pl-3 sm:gap-1 md:h-16 md:px-6">
+          <AvisoIdioma />
+          <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center px-4 max-[22.4rem]:pr-1 max-[22.4rem]:pl-3 sm:gap-1 md:min-h-16 md:px-6">
             <Marca className="text-lg font-extrabold max-[22.4rem]:gap-1.5 max-[22.4rem]:text-base [&_img]:rounded-lg [&_img]:bg-white [&_img]:p-0.5 md:[&_img]:hidden" />
-            <CampoBusca className={cn('ml-auto hidden w-72 rounded-full border-white/25 text-palco-suave hover:bg-palco-2 md:flex [&_kbd]:border-white/25 [&_kbd]:bg-transparent', semBusca && 'md:invisible')} />
+            <Trilha className="flex-1 max-lg:hidden" />
+            <CampoBusca className={cn('ml-auto hidden w-56 xl:w-72 rounded-full border-white/25 text-palco-suave hover:bg-palco-2 md:flex [&_kbd]:border-white/25 [&_kbd]:bg-transparent', semBusca && 'md:invisible')} />
             <Button variant="ghost" size="icon" className={cn('ml-auto text-palco-texto hover:bg-palco-2 hover:text-palco-texto md:hidden', semBusca && 'invisible')} onClick={abreBusca} aria-label={t('Procurar', 'Search')}><Search aria-hidden="true" /></Button>
-            <Ajustes className="text-palco-texto hover:bg-palco-2 hover:text-palco-texto dark:hover:bg-palco-2" />
+            <Ouvir className={cn(noPalco, 'max-[23rem]:hidden')} />
+            <Ajustes className={noPalco} />
           </div>
+          <Trilha className="mx-auto -mt-2 max-w-6xl px-4 md:px-6 lg:hidden" />
         </header>
         <Conteudo>{children}</Conteudo>
         <Rodape />

@@ -1,13 +1,24 @@
 import { norm } from './formato'
 
-/** Todas as palavras têm de aparecer; quem começa com o que foi digitado vem antes. */
-export function acha<T>(l: { n: string; x: T }[], q: string, max: number): T[] {
+/** n: o nome. r: o resto por onde também se procura (cargo, partido, estado, cidade). */
+export type Achavel<T> = { n: string; r?: string; x: T }
+const comeca = (onde: string, p: string) => onde.startsWith(p) || onde.includes(' ' + p)
+
+/** Todas as palavras têm de aparecer. O nome vale mais que o resto, e o começo da palavra mais que o meio; no empate, ordem alfabética. */
+export function achaTodos<T>(l: Achavel<T>[], q: string): T[] {
   const ps = norm(q).split(/\s+/).filter(Boolean)
   if (!ps.length) return []
+  const inteiro = ps.join(' ')
   const r: { x: T; p: number; n: string }[] = []
-  for (const { n, x } of l) {
-    if (!ps.every((p) => n.includes(p))) continue
-    r.push({ x, n, p: n.startsWith(ps.join(' ')) ? 0 : ps.every((p) => n.startsWith(p) || n.includes(' ' + p)) ? 1 : 2 })
+  linhas: for (const { n, r: resto, x } of l) {
+    let p = n.startsWith(inteiro) ? 1 : 0
+    for (const palavra of ps) {
+      const v = comeca(n, palavra) ? 3 : n.includes(palavra) ? 2 : resto && comeca(resto, palavra) ? 1 : 0
+      if (!v) continue linhas
+      p += v
+    }
+    r.push({ x, n, p })
   }
-  return r.sort((a, b) => a.p - b.p || a.n.length - b.n.length || a.n.localeCompare(b.n)).slice(0, max).map((y) => y.x)
+  return r.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n)).map((y) => y.x)
 }
+export const acha = <T,>(l: Achavel<T>[], q: string, max: number) => achaTodos(l, q).slice(0, max)

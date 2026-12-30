@@ -1,3 +1,4 @@
+import { semMovimento } from '@/lib/leitura'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from 'lucide-react'
 import { t } from '@/lib/idioma'
@@ -16,7 +17,7 @@ export default function CaminhoVoto({ s }: { s: De<'caminho-voto'> }) {
   useEffect(() => {
     if (!anda) return
     if (fim) return setAnda(false)
-    const id = setTimeout(() => setAqui((x) => x + 1), matchMedia('(prefers-reduced-motion: reduce)').matches ? 4500 : 3200)
+    const id = setTimeout(() => setAqui((x) => x + 1), semMovimento() ? 4500 : 3200)
     return () => clearTimeout(id)
   }, [anda, aqui, fim])
   const vai = (i: number) => {

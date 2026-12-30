@@ -324,7 +324,7 @@ function Dinheiro({ p, abre }: { p: Perfil; abre: Abre }) {
               <Explica
                 titulo={x.nome}
                 gatilho={
-                  <button type="button" aria-label={`${x.nome}: ${dinheiro(x.valor)}`} className="grid min-h-12 w-full grid-cols-[1.25rem_6.25rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md py-1 text-left leading-tight outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/60 sm:grid-cols-[1.5rem_9rem_minmax(0,1fr)_auto] sm:gap-3">
+                  <button type="button" aria-label={`${x.nome}: ${dinheiro(x.valor)}`} className="grid min-h-12 w-full grid-cols-[1.25rem_minmax(0,6.25rem)_minmax(0,1fr)_auto] items-center gap-2 rounded-md py-1 text-left leading-tight outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/60 sm:grid-cols-[1.5rem_9rem_minmax(0,1fr)_auto] sm:gap-3">
                     <x.Icone aria-hidden="true" className="size-5 text-assento-2" />
                     <span className="hyphens-auto">{x.nome}</span>
                     <span className="sobe block" style={{ animationDelay: i * 60 + 'ms' }}><Iso caixa={`0 ${d.y} ${d.w} ${d.h}`} svg={d.s} style={{ width: d.w * 1.62, maxWidth: '100%' }} /></span>

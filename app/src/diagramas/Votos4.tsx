@@ -44,7 +44,7 @@ export default function Votos4() {
                 <p className="mt-0.5 text-2xl leading-tight font-extrabold"><span lang="pt-BR">{v.proposta}</span>: {resultado(v.resultado, v.descricao).txt.toLowerCase()}</p>
                 <p lang="pt-BR" className="mt-1 max-w-2xl leading-snug">{corta(dado?.proposta?.ementa || v.descricao, 170)}</p>
                 <p className="mt-2 text-sm text-palco-suave">{t('Cada cubo é um voto.', 'Each cube is one vote.')} {min && legendaMinimo(min)}</p>
-                <Button asChild size="lg" className="mt-3 h-11 bg-destaque text-destaque-texto hover:bg-destaque/85">
+                <Button asChild size="lg" className="mt-3 h-11 bg-destaque text-destaque-texto hover:bg-destaque/85 letrona:h-auto letrona:min-h-11 letrona:shrink letrona:py-2 letrona:whitespace-normal">
                   <LinkVotacao casa={v.casa} chave={v.chave}>{t('Ver como cada um votou', 'See how each one voted')} <ArrowRight aria-hidden="true" /></LinkVotacao>
                 </Button>
               </div>

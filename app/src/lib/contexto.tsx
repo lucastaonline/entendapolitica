@@ -38,10 +38,12 @@ export function ProvedorContexto({ children }: { children: ReactNode }) {
     [loc, navega],
   )
 
+  const escolhida = q.has('lang')
   useEffect(() => {
-    guarda('ep-lang', en ? 'en' : 'pt')
+    // só guarda o que a pessoa escolheu: sem escolha, o aviso de idioma ainda pode aparecer
+    if (escolhida) guarda('ep-lang', en ? 'en' : 'pt')
     document.documentElement.lang = en ? 'en' : 'pt-BR'
-  }, [en])
+  }, [en, escolhida])
 
   const valor = useMemo<Ctx>(() => ({ en, trocaIdioma: (v) => troca((n) => n.set('lang', v ? 'en' : 'pt')) }), [en, troca])
   return <Contexto value={valor}>{children}</Contexto>

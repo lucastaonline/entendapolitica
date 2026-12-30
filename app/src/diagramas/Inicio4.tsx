@@ -1,3 +1,4 @@
+import { Compartilhar } from '@/componentes/Compartilhar'
 import { ArrowRight } from 'lucide-react'
 import { Foto, Ir, LinkPessoa } from '@/componentes/basico'
 import { CampoBusca, destinos } from '@/componentes/Moldura'
@@ -140,7 +141,13 @@ export default function Inicio4() {
         </ol>
         <p className="mt-2 text-sm text-palco-suave">{t('Toque num prédio para saber o que ele faz.', 'Tap a building to see what it does.')} {promessa()}</p>
       </Palco>
-      <Folha><UltimasVotacoes n={4} /></Folha>
+      <Folha>
+        <UltimasVotacoes n={4} />
+        <p className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-6">
+          <span className="min-w-60 flex-1 text-lg font-bold">{t('Conhece alguém que ia gostar de entender a política?', 'Know someone who would like to understand politics?')}</span>
+          <Compartilhar origem="inicio" caminho="/" className="h-11 px-4 text-base font-bold">{t('Compartilhar o site', 'Share the site')}</Compartilhar>
+        </p>
+      </Folha>
     </>
   )
 }

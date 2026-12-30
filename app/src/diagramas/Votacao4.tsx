@@ -25,7 +25,7 @@ export function Contagem({ placar, total, minimo, pessoas, cor, cat, escolhe, H 
   const partes = useMemo(() => partesPlacar(placar), [placar])
   const toque = t('Toque num ponto para ver quem é.', 'Tap a dot to see who it is.')
   return (
-    <section id={id} className="-mx-5 mt-5 scroll-mt-4 bg-secondary px-4 pt-4 pb-5 sm:-mx-8 sm:px-8">
+    <section id={id} className="-mx-4 mt-5 scroll-mt-4 bg-secondary px-4 pt-4 pb-5 sm:-mx-8 sm:px-8">
       <H className="text-lg font-extrabold">{t('Quantos votos teve?', 'How many votes were there?')}</H>
       <p className="text-sm text-muted-foreground">{t('Cada cubo é um voto. Cada ponto é uma pessoa.', 'Each cube is one vote. Each dot is a person.')} <span className="max-sm:hidden">{toque}</span></p>
       <div className="mt-2 grid items-end gap-x-6 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)] [--palco-2:var(--muted)] [--palco-suave:var(--muted-foreground)] [--palco-texto:var(--foreground)]">
@@ -214,7 +214,7 @@ export function CaminhoLei({ sigla, url, casa, id, noPalco }: { sigla?: string; 
       <p className={cn('max-w-prose text-sm', suave)}>
         <b className={noPalco ? 'text-palco-texto' : 'text-foreground'}><span lang="pt-BR">{sigla}</span> {t('é', 'is')} {tipo.nome}.</b> {tipo.oque} <Fonte de={tipo.fontes} />
       </p>
-      <div className={cn('mt-2 grid gap-y-1 md:flex md:items-start md:justify-center', !noPalco && '-mx-5 bg-secondary px-4 py-4 sm:-mx-8 sm:px-6')}>
+      <div className={cn('mt-2 grid gap-y-1 md:flex md:items-start md:justify-center', !noPalco && '-mx-4 bg-secondary px-4 py-4 sm:-mx-8 sm:px-6')}>
         {tipo.via.flatMap((v, i) => [
           i > 0 && <Setas key={'s' + v} {...setaDe(tipo, tipo.via[i - 1], v)} className={cn('min-w-0 px-0.5 text-sm', noPalco ? 'mt-14 flex-[0_1_9rem]' : 'mt-10 flex-[0_1_7rem]')} />,
           v === 'camara' || v === 'senado' ? (

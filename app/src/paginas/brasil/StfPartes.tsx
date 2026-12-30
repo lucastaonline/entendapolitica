@@ -33,7 +33,7 @@ export function Turmas({ d }: { d: Stf }) {
   const chefe = de(d.presidencia.presidente)
   const anos = d.presidencia.anos ?? 2
   const membro = (m: MinistroStf, chip?: string) => (
-    <li key={m.id} className="group relative w-[calc((100%-2rem)/5)] min-w-14 text-center">
+    <li key={m.id} className="group relative w-[calc((100%-2rem)/5)] min-w-[50px] letrona:max-sm:w-[30%] text-center">
       <Foto p={m} className="aspect-square w-full rounded-xl transition-[translate] group-hover:-translate-y-0.5" />
       <LinkPessoa p={m} className="linha-inteira mt-1 block text-[0.8125rem] leading-tight font-bold after:rounded-xl" />
       {chip && <span className="mt-0.5 block text-[0.8125rem] leading-tight text-muted-foreground">{chip}</span>}
@@ -56,9 +56,9 @@ export function Turmas({ d }: { d: Stf }) {
           return (
             <div key={x.numero}>
               <h3 className="mb-2 font-extrabold">{x.numero}{t('ª Turma', x.numero === 1 ? 'st Chamber' : 'nd Chamber')} <span className="font-normal text-muted-foreground">{l.length} {t('de', 'of')} {x.cadeiras}{vazias > 0 && t(` (${vazias} vaga aberta)`, ` (${vazias} empty seat)`)}</span></h3>
-              <ul className="flex gap-2">
+              <ul className="flex gap-2 letrona:max-sm:flex-wrap">
                 {l.map((m) => membro(m, m.id === x.presidente ? t('preside a Turma', 'presides') : undefined))}
-                {Array.from({ length: vazias }, (_, i) => <li key={i} className="w-[calc((100%-2rem)/5)] min-w-14 text-center"><span aria-hidden="true" className="block aspect-square w-full rounded-xl border-2 border-dashed border-input" /><span className="mt-1 block text-[0.8125rem] leading-tight text-muted-foreground">{t('cadeira vazia', 'empty seat')}</span></li>)}
+                {Array.from({ length: vazias }, (_, i) => <li key={i} className="w-[calc((100%-2rem)/5)] min-w-[50px] letrona:max-sm:w-[30%] text-center"><span aria-hidden="true" className="block aspect-square w-full rounded-xl border-2 border-dashed border-input" /><span className="mt-1 block text-[0.8125rem] leading-tight text-muted-foreground">{t('cadeira vazia', 'empty seat')}</span></li>)}
               </ul>
             </div>
           )

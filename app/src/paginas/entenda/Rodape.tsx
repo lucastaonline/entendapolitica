@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, ChevronDown, FastForward } from 'lucide-react'
 import { cn } from 'cn'
-import { Ir, NoSiteAtual, OutraAba } from '@/componentes/basico'
+import { Ir, OutraAba } from '@/componentes/basico'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Explica } from '@/diagramas/pecas'
@@ -10,14 +10,13 @@ import { fontesDo, palavrasDo, type Parte, type Slide } from './conteudo'
 import { Texto } from './Texto'
 
 const INTERNO = /^(index|entenda|brasil|estado|cidade|votacoes|votacao|dados|imparcialidade)\.html(\?[\w=&%.-]*)?(#[\w-]*)?$/
-const PRONTAS = /^(index|entenda|brasil|estado|cidade|votacoes|votacao)\.html/
 function Atalho({ l }: { l: NonNullable<Slide['link']> }) {
   const dentro = INTERNO.test(l.url)
   if (!dentro && !l.url.startsWith('https://')) return null
   const miolo = <><Texto de={l.txt.replace(/\s*[▶►→]\s*$/u, '')} /><ArrowRight aria-hidden="true" /></>
   return (
     <Button asChild className="mt-5 h-auto max-w-full shrink pointer-coarse:h-auto min-h-11 px-4 py-2 text-base font-bold whitespace-normal">
-      {PRONTAS.test(l.url) ? <Ir para={l.url}>{miolo}</Ir> : dentro ? <NoSiteAtual caminho={'/' + l.url}>{miolo}</NoSiteAtual> : <a href={l.url} target="_blank" rel="noopener noreferrer">{miolo}<OutraAba /></a>}
+      {dentro ? <Ir para={'/' + l.url}>{miolo}</Ir> : <a href={l.url} target="_blank" rel="noopener noreferrer">{miolo}<OutraAba /></a>}
     </Button>
   )
 }

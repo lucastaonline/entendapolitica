@@ -204,6 +204,18 @@
       "titulo": "Pedro DaLua é reeleito presidente da Câmara de Macapá para o biênio 2027-2028",
       "url": "https://g1.globo.com/ap/amapa/noticia/2026/10/13/pedro-dalua-e-reeleito-presidente-da-camara-de-macapa-para-o-bienio-2027-2028.ghtml",
       "data": "2026-10-13"
+     },
+     {
+      "veiculo": "g1",
+      "titulo": "DaLua completa oito meses como prefeito interino de Macapá e encara momento como 'desafio'",
+      "url": "https://g1.globo.com/ap/amapa/noticia/2026/11/18/dalua-completa-oito-meses-como-prefeito-interino-de-macapa-e-encara-momento-como-desafio.ghtml",
+      "data": "2026-11-18"
+     },
+     {
+      "veiculo": "Portal Norte",
+      "titulo": "Pedro DaLua chega ao fim de 2026 sob forte desaprovação popular e sucessivas crises em Macapá",
+      "url": "https://portal1norte.com.br/pedro-dalua-chega-ao-fim-de-2026-sob-forte-desaprovacao-popular-e-sucessivas-crises-em-macapa/",
+      "data": "2026-12-21"
      }
     ]
    },
@@ -245,7 +257,7 @@
      }
     ]
    },
-   "conferido": "2026-10-15"
+   "conferido": "2026-12-29"
   },
   "3205309": {
    "nome": "Vitória",
@@ -2931,57 +2943,6 @@
     ]
    }
   },
-  "3529203": {
-   "nome": "Martinópolis",
-   "uf": "SP",
-   "conferido": "2026-10-29",
-   "ate": "2026-11-26",
-   "prefeito": {
-    "nome": "Gabriel Valões",
-    "nomeCivil": "Gabriel Valões Santos",
-    "partido": "MDB",
-    "genero": "M",
-    "nascimento": "1984-07-07",
-    "foto": "https://divulgacandcontas.tse.jus.br/divulga/rest/arquivo/img/2045202024/250002063186/66850",
-    "interino": true,
-    "desde": "2026-06-17",
-    "comoAssumiu": "Presidente da Câmara Municipal, assumiu a prefeitura de forma interina em 17/06/2026, em sessão solene da Câmara que declarou vagos os cargos de prefeito e vice, depois que a Justiça Eleitoral cassou a chapa eleita em 2024. Na eleição suplementar de 25/10/2026, foram eleitos Beto Leite (UNIÃO), prefeito, e Fernanda Crepaldi (UNIÃO), vice, com posse marcada para 26/11/2026.",
-    "comoAssumiu_en": "As president of the City Council, he became acting mayor on June 17, 2026, in a formal session of the City Council that declared the offices of mayor and vice mayor vacant, after the Electoral Courts revoked the ticket elected in 2024. In the special election held on October 25, 2026, Beto Leite (UNIÃO) was elected mayor and Fernanda Crepaldi (UNIÃO) vice mayor; their swearing-in is scheduled for November 26, 2026.",
-    "fonte": [
-     {
-      "veiculo": "Clara Destaque",
-      "titulo": "Martinópolis: presidente da Câmara Municipal assume interinamente cargo de prefeito",
-      "url": "https://claradestaque.com.br/2026/06/17/martinopolis-presidente-da-camara-municipal-assume-interinamente-cargo-de-prefeito/",
-      "data": "2026-06-17"
-     },
-     {
-      "veiculo": "O Imparcial",
-      "titulo": "Posse do novo prefeito e da vice de Martinópolis é marcada para 26 de novembro",
-      "url": "https://www.imparcial.com.br/noticias/posse-do-novo-prefeito-e-da-vice-de-martinopolis-e-marcada-para-26-de-novembro,84254",
-      "data": "2026-10-27"
-     }
-    ]
-   },
-   "vice": {
-    "vago": true,
-    "nota": "O cargo de vice-prefeito está vago desde 17/06/2026, quando a Câmara Municipal declarou vagos os cargos de prefeito e vice. Fernanda Crepaldi (UNIÃO), eleita vice-prefeita na eleição suplementar de 25/10/2026, toma posse em 26/11/2026.",
-    "nota_en": "The office of vice mayor has been vacant since June 17, 2026, when the City Council declared the offices of mayor and vice mayor vacant. Fernanda Crepaldi (UNIÃO), elected vice mayor in the special election held on October 25, 2026, takes office on November 26, 2026.",
-    "fonte": [
-     {
-      "veiculo": "Clara Destaque",
-      "titulo": "Martinópolis: presidente da Câmara Municipal assume interinamente cargo de prefeito",
-      "url": "https://claradestaque.com.br/2026/06/17/martinopolis-presidente-da-camara-municipal-assume-interinamente-cargo-de-prefeito/",
-      "data": "2026-06-17"
-     },
-     {
-      "veiculo": "O Imparcial",
-      "titulo": "Posse do novo prefeito e da vice de Martinópolis é marcada para 26 de novembro",
-      "url": "https://www.imparcial.com.br/noticias/posse-do-novo-prefeito-e-da-vice-de-martinopolis-e-marcada-para-26-de-novembro,84254",
-      "data": "2026-10-27"
-     }
-    ]
-   }
-  },
   "3532207": {
    "nome": "Narandiba",
    "uf": "SP",
@@ -3459,7 +3420,7 @@
   "2403400": {
    "nome": "Equador",
    "uf": "RN",
-   "conferido": "2026-11-05",
+   "conferido": "2026-12-29",
    "prefeito": {
     "nome": "Pedro Neto",
     "nomeCivil": "Pedro Miguel de Medeiros Neto",
@@ -3471,6 +3432,10 @@
     "desde": "2026-10-27",
     "comoAssumiu": "Presidente da Câmara Municipal, passou a governar a cidade de forma interina (temporária) depois que a Justiça Eleitoral cassou o prefeito eleito em 2024, Professor Cletson. O primeiro ato que ele assinou como prefeito no Diário Oficial é de 27/10/2026.",
     "comoAssumiu_en": "As president of the City Council, he began running the city on an acting (temporary) basis after the Electoral Courts revoked the election of the mayor elected in 2024, Professor Cletson. The first act he signed as mayor in the Official Gazette is dated October 27, 2026.",
+    "nota": "A eleição suplementar para escolher novo prefeito e vice está marcada para 07/03/2027.",
+    "nota_en": "The special election to choose a new mayor and vice mayor is scheduled for March 7, 2027.",
+    "conferir": true,
+    "conferirEm": "2027-01-01",
     "fonte": [
      {
       "veiculo": "Diário Oficial dos Municípios do Rio Grande do Norte (FEMURN)",
@@ -3489,6 +3454,12 @@
       "titulo": "SAPL: Portaria-GPRES nº 45/2026 (02/06/2026), diária ao vereador presidente Pedro Miguel de Medeiros Neto",
       "url": "https://sapl.equador.rn.leg.br/norma/480",
       "data": "2026-06-02"
+     },
+     {
+      "veiculo": "Costa Branca News",
+      "titulo": "Eleição suplementar em Equador será realizada em 7 de março de 2027",
+      "url": "https://costabrancanews.com/eleicao-suplementar-em-equador-sera-realizada-em-7-de-marco-de-2027/",
+      "data": "2026-12-18"
      }
     ]
    },
@@ -3671,6 +3642,155 @@
       "titulo": "Presidente da Câmara assume prefeitura de Ribeirão Branco",
       "url": "https://g1.globo.com/sp/itapetininga-regiao/noticia/2026/12/19/apos-cassacao-de-chapa-presidente-da-camara-assume-prefeitura-de-ribeirao-branco-e-suspende-movimentacoes-financeiras.ghtml",
       "data": "2026-12-19"
+     }
+    ]
+   }
+  },
+  "2706802": {
+   "nome": "Piaçabuçu",
+   "uf": "AL",
+   "conferido": "2026-12-29",
+   "prefeito": {
+    "nome": "Wisney André",
+    "nomeCivil": "Wisney Luiz Ramos Andre",
+    "partido": "PSD",
+    "genero": "M",
+    "nascimento": "1988-05-21",
+    "foto": "https://divulgacandcontas.tse.jus.br/divulga/rest/arquivo/img/2045202024/20001944476/28355",
+    "interino": true,
+    "desde": "2026-08-28",
+    "comoAssumiu": "Presidente da Câmara Municipal, assumiu a prefeitura de forma interina em 28/08/2026, depois que a Justiça Eleitoral cassou, por abuso de poder político e econômico na eleição de 2024, os mandatos do prefeito Rymes Lessa (MDB) e do vice Carlos Ronalsa (PSD). Ainda cabe recurso ao TSE.",
+    "comoAssumiu_en": "As president of the City Council, he became acting mayor on August 28, 2026, after the Electoral Courts removed Mayor Rymes Lessa (MDB) and Vice Mayor Carlos Ronalsa (PSD) from office for abuse of political and economic power in the 2024 election. They can still appeal to the TSE (Brazil's Superior Electoral Court).",
+    "nota": "A eleição suplementar para escolher novo prefeito e vice está marcada para 10/01/2027.",
+    "nota_en": "The special election to choose a new mayor and vice mayor is scheduled for January 10, 2027.",
+    "conferir": true,
+    "conferirEm": "2027-01-11",
+    "fonte": [
+     {
+      "veiculo": "CadaMinuto",
+      "titulo": "Presidente da Câmara assume Prefeitura de Piaçabuçu após cassação de prefeito e vice",
+      "url": "https://www.cadaminuto.com.br/noticia/2026/08/28/presidente-da-camara-e-notificado-para-assumir-prefeitura-de-piacabucu-apos-cassacao-de-prefeito-e-vice",
+      "data": "2026-08-28"
+     },
+     {
+      "veiculo": "Diário Penedense",
+      "titulo": "Oposição em Piaçabuçu ganha força para a eleição suplementar",
+      "url": "https://diariopenedense.com.br/2026/12/oposicao-em-piacabucu-ganha-forca-para-a-eleicao-suplementar/",
+      "data": "2026-12-14"
+     }
+    ]
+   },
+   "vice": {
+    "vago": true,
+    "nota": "O cargo de vice-prefeito está vago desde 28/08/2026, depois que a Justiça Eleitoral cassou os mandatos do prefeito Rymes Lessa e do vice Carlos Ronalsa.",
+    "nota_en": "The office of vice mayor has been vacant since August 28, 2026, after the Electoral Courts removed Mayor Rymes Lessa and Vice Mayor Carlos Ronalsa from office.",
+    "fonte": [
+     {
+      "veiculo": "CadaMinuto",
+      "titulo": "Presidente da Câmara assume Prefeitura de Piaçabuçu após cassação de prefeito e vice",
+      "url": "https://www.cadaminuto.com.br/noticia/2026/08/28/presidente-da-camara-e-notificado-para-assumir-prefeitura-de-piacabucu-apos-cassacao-de-prefeito-e-vice",
+      "data": "2026-08-28"
+     }
+    ]
+   }
+  },
+  "3509601": {
+   "nome": "Campo Limpo Paulista",
+   "uf": "SP",
+   "conferido": "2026-12-29",
+   "prefeito": {
+    "nome": "Marcelo de Araújo",
+    "nomeCivil": "Marcelo de Araujo",
+    "partido": "PP",
+    "genero": "M",
+    "nascimento": "1975-09-08",
+    "foto": "https://divulgacandcontas.tse.jus.br/divulga/rest/arquivo/img/2045202024/250002329383/62936",
+    "desde": "2026-12-23",
+    "comoAssumiu": "Era vice-prefeito e assumiu a prefeitura em 23/12/2026, depois que a Câmara Municipal cassou o mandato do prefeito Adeildo Nogueira (PL), por 10 votos a 3. Adeildo Nogueira nega as acusações e diz que vai recorrer.",
+    "comoAssumiu_en": "He was vice mayor and became mayor on December 23, 2026, after the City Council (the city's legislature) voted 10 to 3 to remove Mayor Adeildo Nogueira (PL) from office. Adeildo Nogueira denies the accusations and says he will appeal.",
+    "fonte": [
+     {
+      "veiculo": "g1",
+      "titulo": "Prefeito de Campo Limpo Paulista tem mandato cassado; vice assume",
+      "url": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/23/prefeito-de-campo-limpo-paulista-tem-mandato-cassado-vice-assume.ghtml",
+      "data": "2026-12-23"
+     },
+     {
+      "veiculo": "Jundiaí JR",
+      "titulo": "Conheça Marcelo, novo prefeito de Campo Limpo Paulista",
+      "url": "https://jr.jor.br/2026/12/23/conheca-marcelo-novo-prefeito-de-campo-limpo-paulista/",
+      "data": "2026-12-23"
+     }
+    ]
+   },
+   "vice": {
+    "vago": true,
+    "nota": "O cargo de vice-prefeito está vago desde 23/12/2026, quando o vice Marcelo de Araújo assumiu a prefeitura.",
+    "nota_en": "The office of vice mayor has been vacant since December 23, 2026, when Vice Mayor Marcelo de Araújo became mayor.",
+    "fonte": [
+     {
+      "veiculo": "g1",
+      "titulo": "Prefeito de Campo Limpo Paulista tem mandato cassado; vice assume",
+      "url": "https://g1.globo.com/sp/sorocaba-jundiai/noticia/2026/12/23/prefeito-de-campo-limpo-paulista-tem-mandato-cassado-vice-assume.ghtml",
+      "data": "2026-12-23"
+     }
+    ]
+   }
+  },
+  "4314175": {
+   "nome": "Pedras Altas",
+   "uf": "RS",
+   "conferido": "2026-12-29",
+   "prefeito": {
+    "nome": "Elenice Mendes",
+    "nomeCivil": "Elenice Mendes da Silva",
+    "partido": "PT",
+    "genero": "F",
+    "nascimento": "1990-09-06",
+    "foto": "https://divulgacandcontas.tse.jus.br/divulga/rest/arquivo/img/2045202024/210002056785/89567",
+    "interino": true,
+    "desde": "2026-12-28",
+    "comoAssumiu": "Presidente da Câmara Municipal, passou a governar a cidade de forma interina depois que a Câmara cassou, em 28/12/2026, por 7 votos a 2, os mandatos da prefeita Veca (PP) e do vice Zé Pedro (PL). A defesa da prefeita nega irregularidades e diz que vai recorrer à Justiça.",
+    "comoAssumiu_en": "As president of the City Council, she began running the city as acting mayor after the Council voted 7 to 2 on December 28, 2026, to remove Mayor Veca (PP) and Vice Mayor Zé Pedro (PL) from office. The mayor's lawyers deny any wrongdoing and say they will go to court.",
+    "conferir": true,
+    "conferirEm": "2027-01-02",
+    "fonte": [
+     {
+      "veiculo": "Jornal Minuano",
+      "titulo": "Câmara de Pedras Altas cassa mandatos da prefeita e do vice",
+      "url": "https://www.jornalminuano.com.br/noticia/2026/12/29/camara-de-pedras-altas-cassa-mandatos-da-prefeita-e-do-vice",
+      "data": "2026-12-29"
+     },
+     {
+      "veiculo": "g1",
+      "titulo": "Prefeita e vice de cidade do RS são cassados em julgamento realizado dentro de CTG",
+      "url": "https://g1.globo.com/rs/rio-grande-do-sul/noticia/2026/12/29/cassados-pedras-altas-sessao-cidade-rs.ghtml",
+      "data": "2026-12-29"
+     },
+     {
+      "veiculo": "GZH",
+      "titulo": "Prefeita e vice de Pedras Altas têm mandatos cassados",
+      "url": "https://gauchazh.clicrbs.com.br/zona-sul/politica/noticia/2026/12/prefeita-e-vice-de-pedras-altas-tem-mandatos-cassados-cmy7sbmwh00bj017uesxxsqxl.html",
+      "data": "2026-12-28"
+     }
+    ]
+   },
+   "vice": {
+    "vago": true,
+    "nota": "O cargo de vice-prefeito está vago desde 28/12/2026, quando a Câmara Municipal cassou os mandatos da prefeita Veca e do vice Zé Pedro.",
+    "nota_en": "The office of vice mayor has been vacant since December 28, 2026, when the City Council removed Mayor Veca and Vice Mayor Zé Pedro from office.",
+    "fonte": [
+     {
+      "veiculo": "Jornal Minuano",
+      "titulo": "Câmara de Pedras Altas cassa mandatos da prefeita e do vice",
+      "url": "https://www.jornalminuano.com.br/noticia/2026/12/29/camara-de-pedras-altas-cassa-mandatos-da-prefeita-e-do-vice",
+      "data": "2026-12-29"
+     },
+     {
+      "veiculo": "g1",
+      "titulo": "Prefeita e vice de cidade do RS são cassados em julgamento realizado dentro de CTG",
+      "url": "https://g1.globo.com/rs/rio-grande-do-sul/noticia/2026/12/29/cassados-pedras-altas-sessao-cidade-rs.ghtml",
+      "data": "2026-12-29"
      }
     ]
    }

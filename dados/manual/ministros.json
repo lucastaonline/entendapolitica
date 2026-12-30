@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-10-15",
+ "atualizado": "2026-12-29",
  "mandatoInicio": "2023-01-01",
  "ministerios": [
   {
@@ -1001,22 +1001,28 @@
    "ic": "📣",
    "oQueFaz": "Cuida da comunicação do governo federal com a população.",
    "oQueFaz_en": "Takes care of the federal government's communication with the public.",
-   "nome": "Samara Castro",
-   "genero": "F",
+   "nome": "Sidônio Palmeira",
+   "genero": "M",
    "partido": null,
-   "interino": true,
-   "desde": "2026-10-13",
+   "interino": false,
+   "desde": "2025-01-14",
    "fonte": [
+    {
+     "veiculo": "Bahia Econômica",
+     "titulo": "Sidônio nega saída do governo para assumir cargo em banco",
+     "url": "https://bahiaeconomica.com.br/politica/sidonio-nega-saida-do-governo-para-assumir-cargo-em-banco-214564",
+     "data": "2026-12-18"
+    },
+    {
+     "veiculo": "Agência Brasil",
+     "titulo": "Government has new social communication secretary (posse em 14/01/2025; em inglês)",
+     "url": "https://agenciabrasil.ebc.com.br/en/politica/noticia/2025-01/government-has-new-social-communication-secretary",
+     "data": "2025-01-14"
+    },
     {
      "veiculo": "Controladoria-Geral da União (e-Agendas)",
      "titulo": "e-Agendas: agenda de Sidônio Palmeira, ministro da Secom – afastamento registrado de 13/10/2026 a 24/10/2026, em substituição por Samara Mariana de Castro, secretária-executiva",
      "url": "https://eagendas.cgu.gov.br/?filtro_orgaos_ativos=on&filtro_orgao=1381&filtro_cargos_ativos=on&filtro_cargo=MINISTRO+DE+ESTADO+DA+SECOM%2FPR&filtro_apos_ativos=on&filtro_servidor=39729&cargo_confianca_id=&is_cargo_vago=false",
-     "data": "2026-10-15"
-    },
-    {
-     "veiculo": "Secretaria de Comunicação Social da Presidência",
-     "titulo": "Samara Mariana de Castro – Secretária-Executiva",
-     "url": "https://www.gov.br/secom/pt-br/composicao/orgaos-de-assistencia-direta-e-imediata/secretaria-executiva/samara-mariana-de-castro",
      "data": "2026-10-15"
     },
     {
@@ -1025,10 +1031,7 @@
      "url": "https://www.gov.br/planalto/pt-br/conheca-a-presidencia/ministros-e-ministras",
      "data": "2026-05-05"
     }
-   ],
-   "conferir": true,
-   "nota": "Ministra interina. O ministro titular, Sidônio Palmeira (no cargo desde 14/01/2025), está afastado: o e-Agendas registra o afastamento de 13/10/2026 a 24/10/2026.",
-   "nota_en": "Acting minister. The minister who holds the post, Sidônio Palmeira (in office since January 14, 2025), is away from the job: e-Agendas (the federal government's official system for officials' schedules) records his absence from October 13 to October 24, 2026."
+   ]
   },
   {
    "id": "min-secretaria-de-relacoes-institucionais",
@@ -1103,22 +1106,28 @@
    "ic": "👷",
    "oQueFaz": "Cuida das regras do trabalho, da carteira de trabalho e de programas de emprego.",
    "oQueFaz_en": "Takes care of work rules, the work record booklet (carteira de trabalho) and job programs.",
-   "nome": "Francisco Macena da Silva",
+   "nome": "Luiz Marinho",
    "genero": "M",
-   "partido": null,
-   "interino": true,
-   "desde": "2026-10-13",
+   "partido": "PT",
+   "interino": false,
+   "desde": "2023-01-01",
    "fonte": [
+    {
+     "veiculo": "Ministério do Trabalho e Emprego",
+     "titulo": "Luiz Marinho defende atuação conjunta para garantir trabalho decente nos grandes eventos",
+     "url": "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/dezembro/luiz-marinho-defende-atuacao-conjunta-para-garantir-trabalho-decente-nos-grandes-eventos",
+     "data": "2026-12-03"
+    },
+    {
+     "veiculo": "g1",
+     "titulo": "Lula confirma Esther Dweck na Gestão, Luiz Marinho no Trabalho, Margareth Menezes na Cultura e Audo Faleiro no Itamaraty",
+     "url": "https://g1.globo.com/politica/noticia/2026/12/20/lula-confirma-esther-dweck-na-gestao-e-luiz-marinho-no-trabalho.ghtml",
+     "data": "2026-12-20"
+    },
     {
      "veiculo": "Controladoria-Geral da União (e-Agendas)",
      "titulo": "e-Agendas: agenda de Luiz Marinho, ministro do Trabalho e Emprego – afastamento registrado de 13/10/2026 a 24/10/2026, em substituição por Francisco Macena da Silva, secretário-executivo",
      "url": "https://eagendas.cgu.gov.br/?filtro_orgaos_ativos=on&filtro_orgao=1421&filtro_cargos_ativos=on&filtro_cargo=MINISTRO+DE+ESTADO+DO+TRABALHO+E+EMPREGO&filtro_apos_ativos=on&filtro_servidor=17900&cargo_confianca_id=&is_cargo_vago=false",
-     "data": "2026-10-15"
-    },
-    {
-     "veiculo": "Controladoria-Geral da União (e-Agendas)",
-     "titulo": "e-Agendas: autoridades em exercício no órgão MTE, com cargo e data de início",
-     "url": "https://eagendas.cgu.gov.br/pesquisa/agentes-publicos-obrigados-por-orgao/orgao/1421/ativo/true",
      "data": "2026-10-15"
     },
     {
@@ -1127,10 +1136,7 @@
      "url": "https://www.gov.br/planalto/pt-br/conheca-a-presidencia/ministros-e-ministras",
      "data": "2026-05-05"
     }
-   ],
-   "conferir": true,
-   "nota": "Ministro interino (é o secretário-executivo do ministério). O ministro titular, Luiz Marinho (no cargo desde 01/01/2023), está afastado: o e-Agendas registra o afastamento de 13/10/2026 a 24/10/2026.",
-   "nota_en": "Acting minister (he is the ministry's executive secretary, its second-highest official). The minister who holds the post, Luiz Marinho (in office since January 1, 2023), is away from the job: e-Agendas (the federal government's official system for officials' schedules) records his absence from October 13 to October 24, 2026."
+   ]
   },
   {
    "id": "min-transportes",

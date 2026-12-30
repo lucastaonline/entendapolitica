@@ -118,6 +118,12 @@ jobs:
         run: python scripts/tse.py
         continue-on-error: true
 
+      # governadores, ministros e alguns prefeitos são pesquisados à mão (dados/manual/): avisa no resumo quando a pesquisa
+      # ficou velha. Só avisa: não muda nenhum dado.
+      - name: Pesquisa à mão em dia?
+        run: python scripts/conferir_manual.py
+        continue-on-error: true
+
       # cada Casa tem o seu coletor (scripts/assembleias/<uf>.py) e o seu servidor: rodam todas ao mesmo tempo, cada uma
       # respeitando o robots.txt e o intervalo pedido (60 s nos SAPL do Interlegis). Com o cache cheio: 6 a 13 min. Sem
       # cache (a primeira vez), cada Casa usa a rodada toda, guarda o que leu em .cache/ e só grava quando termina: as

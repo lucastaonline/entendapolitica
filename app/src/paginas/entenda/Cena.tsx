@@ -8,7 +8,7 @@ import { guarda, lembra } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
 import { semMovimento, useLeitura } from '@/lib/leitura'
 
-const CENAS: Record<number, () => Promise<{ monta: Montador }>> = { 1: () => import('@/cena3d/cenas/parte1'), 2: () => import('@/cena3d/cenas/parte2') }
+const CENAS: Record<number, () => Promise<{ monta: Montador }>> = { 1: () => import('@/cena3d/cenas/parte1'), 2: () => import('@/cena3d/cenas/parte2'), 7: () => import('@/cena3d/cenas/parte7') }
 
 // A escolha da pessoa vale mais que o padrão; sem escolha, respeita "menos movimento" e "economia de dados".
 const CHAVE = 'ep-animacao-3d'

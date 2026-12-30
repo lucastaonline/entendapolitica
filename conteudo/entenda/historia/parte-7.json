@@ -1,0 +1,262 @@
+{
+ "parte": 7,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "Eleição: a vez do povo escolher",
+    "en": "Elections: the people’s turn to choose",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Cada pessoa vota para escolher quem vai decidir em nome de todos.",
+     "en": "Each person votes to choose who will decide on behalf of everyone.",
+     "de": "texto"
+    },
+    {
+     "pt": "É como eleger o representante da turma, só que em tamanho gigante.",
+     "en": "It is like electing the class representative, only giant-sized.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "cf-art14"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Tem eleição a cada 2 anos",
+    "en": "There is an election every 2 years",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Num ano, a gente escolhe presidente, governador, senador e deputados.",
+     "en": "One year, we choose the president, governor, senator and deputies.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Dois anos depois, é a vez das cidades: prefeito e vereadores.",
+     "en": "Two years later, it is the cities’ turn: mayor and city councilors.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "A votação é no primeiro domingo de outubro, das 8h às 17h, no horário de Brasília.",
+     "en": "Voting is on the first Sunday of October, from 8 a.m. to 5 p.m., Brasília time.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "Às vezes, há mais uma votação: o 2º turno, no último domingo de outubro.",
+     "en": "Sometimes there is one more vote: the runoff, on the last Sunday of October.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Quem vota?",
+    "en": "Who votes?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Para votar, é preciso ter o título de eleitor. Ele também cabe no celular.",
+     "en": "To vote, you need a voter card. It can also be kept on a cell phone.",
+     "de": "texto"
+    },
+    {
+     "pt": "Dos 18 aos 70 anos, votar é obrigatório.",
+     "en": "From age 18 to 70, voting is mandatory.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Vota se quiser quem tem 16 ou 17 anos, mais de 70 ou não sabe ler.",
+     "en": "Voting is optional at 16 or 17, over 70, or for people who cannot read.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Quem era obrigado e faltou tem 60 dias para explicar o motivo. Sem explicação aceita, paga multa.",
+     "en": "People who had to vote and did not have 60 days to explain why. Without an accepted explanation, they pay a fine.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Como o voto é protegido",
+    "en": "How the vote is protected",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O voto é secreto: ninguém pode ver em quem você votou.",
+     "en": "The vote is secret: no one can see who you voted for.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "O Brasil usa a urna eletrônica desde 1996.",
+     "en": "Brazil has used the electronic voting machine since 1996.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "No fim, cada urna imprime os votos dela. Esse papel é o boletim de urna.",
+     "en": "At the end, each machine prints its votes. This paper is the voting machine report.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "O TSE, o tribunal das eleições, põe os boletins na internet. Qualquer pessoa pode conferir.",
+     "en": "The TSE, the election court, puts the reports on the internet. Anyone can check them.",
+     "de": "itens.3"
+    },
+    {
+     "pt": "Antes da eleição, especialistas testam a urna em público para tentar achar falhas.",
+     "en": "Before the election, experts test the machine in public to try to find flaws.",
+     "de": "itens.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Dois jeitos de contar os votos",
+    "en": "Two ways of counting the votes",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Para presidente, governador, prefeito e senador, ganha quem tiver mais votos.",
+     "en": "For president, governor, mayor and senator, whoever gets the most votes wins.",
+     "de": "colunas.0"
+    },
+    {
+     "pt": "Para deputados e vereadores, primeiro os partidos dividem as cadeiras, conforme os votos.",
+     "en": "For deputies and city councilors, first the parties share the seats, according to the votes.",
+     "de": "colunas.1"
+    },
+    {
+     "pt": "Depois, entram os candidatos mais votados de cada partido.",
+     "en": "Then, the candidates with the most votes in each party get the seats.",
+     "de": "colunas.1"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Quando tem 2º turno?",
+    "en": "When is there a runoff?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Só para presidente, governador e prefeito de cidade com mais de 200 mil eleitores.",
+     "en": "Only for president, governor and mayor of a city with more than 200,000 voters.",
+     "de": "texto"
+    },
+    {
+     "pt": "Quem tem mais da metade dos votos dados aos candidatos já ganha no 1º turno.",
+     "en": "Whoever gets more than half of the votes given to candidates wins in the first round.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Ninguém conseguiu? Os 2 mais votados disputam o 2º turno. Ganha quem tiver mais votos.",
+     "en": "No one got there? The 2 with the most votes go to a runoff. The one with the most votes wins.",
+     "de": "itens.2"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Como as cadeiras são divididas",
+    "en": "How the seats are divided",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Faz de conta: 10 vereadores e 1.000 votos. Cada 100 votos valem 1 cadeira.",
+     "en": "Let’s pretend: 10 councilors and 1,000 votes. Every 100 votes are worth 1 seat.",
+     "de": "passos.0"
+    },
+    {
+     "pt": "Cada partido ganha 1 cadeira a cada 100 votos. Já são 8 cadeiras.",
+     "en": "Each party gets 1 seat for every 100 votes. That is already 8 seats.",
+     "de": "passos.1"
+    },
+    {
+     "pt": "Sobraram 2. Elas vão para os partidos com mais votos por cadeira, em média.",
+     "en": "2 are left over. They go to the parties with the most votes per seat, on average.",
+     "de": "passos.2"
+    },
+    {
+     "pt": "No fim: Círculo 4, Quadrado 3, Triângulo 2 e Losango 1.",
+     "en": "In the end: Circle 4, Square 3, Triangle 2 and Diamond 1.",
+     "de": "passos.5"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Partidos, candidatos e campanha",
+    "en": "Parties, candidates and campaigns",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Partido é um grupo com ideias parecidas. Só dá para ser candidato por um partido.",
+     "en": "A party is a group with similar ideas. You can only run for office through a party.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "Dois ou mais partidos podem agir como um só por 4 anos ou mais. É a federação.",
+     "en": "Two or more parties can act as just one for 4 years or more. This is a federation.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "Até 15 de agosto, o partido pede à Justiça Eleitoral o registro dos candidatos.",
+     "en": "By August 15, the party asks the Electoral Justice to register its candidates.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "Quem foi condenado por um grupo de juízes, em certos casos, não pode ser eleito por 8 anos ou mais.",
+     "en": "People convicted by a group of judges, in certain cases, cannot be elected for 8 years or more.",
+     "de": "cards.3"
+    },
+    {
+     "pt": "A propaganda só começa em 16 de agosto e não pode ter conteúdo falso.",
+     "en": "Advertising only starts on August 16 and cannot have false content.",
+     "de": "cards.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "E o voto em branco ou nulo?",
+    "en": "What about blank or null votes?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Branco: a pessoa aperta a tecla BRANCO e confirma.",
+     "en": "Blank: the person presses the BRANCO (blank) key and confirms.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Nulo: a pessoa digita um número que não é de nenhum candidato e confirma.",
+     "en": "Null: the person types a number that belongs to no candidate and confirms.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Os dois são permitidos, mas não entram na conta dos votos válidos.",
+     "en": "Both are allowed, but they are left out of the count of valid votes.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "Eles não cancelam a eleição, mesmo que sejam muitos.",
+     "en": "They do not cancel the election, even if there are many of them.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

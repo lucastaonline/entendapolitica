@@ -4,7 +4,7 @@ import { Aviso, Carregando, Externo, Falhou, Fonte, Ir, NoSiteAtual } from '@/co
 import { useFiltro } from '@/componentes/Filtro'
 import { Palco } from '@/componentes/Palco'
 import { guarda } from '@/lib/contexto'
-import { data, dataLonga, hoje, nomeUf, num } from '@/lib/formato'
+import { data, dataLonga, hoje, nomeUf, quantos } from '@/lib/formato'
 import { cargoPrefeito, cargoVereador, listaFontes, rotulo, useCidade, type LugarCidade } from '@/lib/gente'
 import { campo, frase, t } from '@/lib/idioma'
 import type { Cidade as TCidade, Fonte as TFonte, Gente, Prefeitura } from '@/lib/tipos'
@@ -47,7 +47,7 @@ export function quem(d: LugarCidade, c: TCidade, vice: boolean): Quem {
   const pref = d.passado ? null : vice ? c.vice : c.prefeito
   const p = d.passado ? (vice ? d.antes?.vice : d.antes?.prefeito) : pref?.nome ? pref : null
   const interino = !!pref?.interino && !vice
-  const votos = pref?.votos != null && !vice ? t(`${num(pref.votos)} votos em 2024`, `${num(pref.votos)} votes in 2024`) : ''
+  const votos = pref?.votos != null && !vice ? quantos(pref.votos, 'voto em 2024', 'votos em 2024', 'vote in 2024', 'votes in 2024') : ''
   return {
     p, pref, vice, vago: !!pref?.vago, naoConferido: !!pref && !pref.nome && !pref.vago && !!pref.deixou,
     cargo: pref && !pref.genero ? (vice ? t('Vice-prefeito(a)', 'Vice Mayor') : t('Prefeito(a)', 'Mayor')) : cargoPrefeito((pref ?? p)?.genero, vice, interino),

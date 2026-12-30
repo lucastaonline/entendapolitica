@@ -137,7 +137,7 @@ export function Trajetoria({ p, h, erro, sel, para, conta }: {
       <p className="max-w-prose text-lg font-semibold text-pretty">{soCargos ? '' : resumo(itens, h, g).join(' ')}</p>
       <p className="mt-1 max-w-prose text-muted-foreground">
         {soCargos
-          ? t('Os cargos desta pessoa que o site consegue mostrar com segurança, com a fonte oficial.', 'The offices of this person that the site can show with certainty, with the official source.')
+          ? t('Os cargos desta pessoa que o site consegue mostrar com segurança, com a fonte.', 'The offices of this person that the site can show with certainty, with the source.')
           : t('Todas as eleições desde 1994, segundo o TSE, e os mandatos.', 'Every election since 1994, according to the TSE, and the terms served.')}
         {h.mandatos.length > 1 && ' ' + t('“Ver este mandato” mostra o perfil só daquele período.', '“See this term” shows the profile for that period only.')}
       </p>

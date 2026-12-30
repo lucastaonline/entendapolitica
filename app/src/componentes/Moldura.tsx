@@ -111,7 +111,7 @@ function Rodape({ className }: { className?: string }) {
   return (
     <footer className={cn('mt-16 border-t text-sm text-muted-foreground', className)}>
       <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-3 px-4 pt-6 pb-36 md:px-6 md:pb-20">
-        <p className="w-full md:w-auto md:flex-1">{t('Tudo tem fonte oficial, e ninguém aqui diz em quem você deve votar.', 'Everything has an official source, and nobody here tells you who to vote for.')}</p>
+        <p className="w-full md:w-auto md:flex-1">{t('Tudo tem fonte, e ninguém aqui diz em quem você deve votar.', 'Everything has a source, and nobody here tells you who to vote for.')}</p>
         <NoSiteAtual caminho={url.imparcialidade} className={link}>{t('Nossas regras', 'Our rules')}</NoSiteAtual>
         <NoSiteAtual caminho={url.votacoes} className={link}>{t('Todas as votações', 'All votes')}</NoSiteAtual>
       </div>

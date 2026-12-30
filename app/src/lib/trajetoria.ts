@@ -172,10 +172,12 @@ export function useHistoria(p?: Base | null): { h?: Historia; erro?: Error } {
     const t = dado.pessoas[p.id]
     const itens = (t?.it ?? []).map((x) => abreItem(x, dado.ues))
     const { lista, atual } = mandatosDe(p, itens)
-    const po = !atual && id?.startsWith('e26-') ? itens.find((x) => x.po) : undefined
+    // eleito em 2026: para quem já tem um cargo, o próximo mandato é uma opção a mais; para quem não tem, é a página de hoje
+    const po = itens.find((x) => x.po && x.po > hoje())
+    const novo = id?.startsWith('e26-')
     return {
       itens, mandatos: lista, atual, falta: (t?.falta ?? []).filter((a) => a <= 1996), arq: dado,
-      futuro: po && { id: '', futuro: true, c: po.c ?? '', uf: po.uf, ue: po.ue, it: po, i: po.po!, f: null, fr: [po.po!, '9999-12-31'], hoje: false, p: po.p, a: po.a },
+      futuro: po && { id: novo ? '' : `${po.c}-${po.po!.slice(0, 4)}`, futuro: true, c: po.c ?? '', uf: po.uf, ue: po.ue, it: po, i: po.po!, f: null, fr: [po.po!, '9999-12-31'], hoje: false, p: po.p, a: po.a },
     }
     // o perfil é o mesmo enquanto o id e o começo do mandato forem os mesmos
   }, [dado, id, inicio])
@@ -204,7 +206,9 @@ export function cargoLugar(md: MandatoT, g?: string, arq?: ArquivoTrajetoria): s
   return [cargoT(md.c, g), min || l].filter(Boolean).join(' · ')
 }
 export function rotuloT(md: MandatoT, g?: string, arq?: ArquivoTrajetoria): string {
-  if (md.futuro) return `${cargoLugar(md, g, arq)} – ${t(`eleit${g === 'F' ? 'a' : 'o'} em ${md.a}, ${periodoT(md)}`, `elected in ${md.a}, ${periodoT(md)}`)}`
+  const a = Number(md.i.slice(0, 4))
+  const b = a + (md.c === 'sen' ? 8 : EXEC.test(md.c) ? 3 : 4)
+  if (md.futuro) return `${t(`${a} a ${b}`, `${a}–${b}`)} – ${cargoLugar(md, g, arq)}${t(' (vai começar)', ' (upcoming)')}`
   return `${periodoT(md)} – ${cargoLugar(md, g, arq)}${md.hoje ? t(' (atual)', ' (current)') : md.andando ? t(' (em curso)', ' (ongoing)') : ''}`
 }
 

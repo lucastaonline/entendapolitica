@@ -9,7 +9,7 @@ import { url, useTitulo } from '@/lib/urls'
 const Inicio4 = lazy(() => import('@/diagramas/Inicio4'))
 
 export const titulo = () => t('Entenda a política sem complicação', 'Understand Brazilian politics, the easy way')
-export const promessa = () => t('Tudo tem fonte oficial, e ninguém aqui diz em quem você deve votar.', 'Everything has an official source, and nobody here tells you who to vote for.')
+export const promessa = () => t('Tudo tem fonte, e ninguém aqui diz em quem você deve votar.', 'Everything has a source, and nobody here tells you who to vote for.')
 export const paraQue = () => [
   t('Como o Brasil funciona, em paradas curtas com desenhos 3D.', 'How Brazil works, in short stops with 3D drawings.'),
   t('Quem governa, quem faz as leis e quem julga o país.', 'Who governs, who makes the laws and who judges the country.'),

@@ -5,7 +5,7 @@ import { Fonte } from '@/componentes/basico'
 import { h2de3 } from '@/componentes/Palco'
 import { Button } from '@/components/ui/button'
 import { gastosEmConferencia, type Secao } from '@/lib/fatos'
-import { dinheiro, dinheiroCurto, num } from '@/lib/formato'
+import { dinheiro, dinheiroCurto, num, quantos } from '@/lib/formato'
 import { listaFontes } from '@/lib/gente'
 import { Mai, passosDaLei, poderes } from '@/lib/cargos'
 import { campo, oficial, t } from '@/lib/idioma'
@@ -121,7 +121,7 @@ function Caminho({ p, abre }: { p: Perfil; abre: Abre }) {
       <p className="mt-0.5 text-sm text-muted-foreground">
         <span className="mr-4">{t('Cada folha é uma proposta, onde ela está agora.', 'Each sheet is a proposal, where it stands now.')}{porFolha < 1.8 && ' ' + t('A altura mostra a quantidade.', 'Height shows how many.')}</span>
         {!!r.autor && !!r.coautor && <Cor2 cor={C.branco} txt={t(`${num(r.autor)} de autoria principal`, `${num(r.autor)} as main author`)} />}{' '}
-        {!!r.autor && !!r.coautor && <Cor2 cor={ASSINOU} txt={t(`${num(r.coautor)} assinadas junto com outros`, `${num(r.coautor)} co-signed with others`)} />}
+        {!!r.autor && !!r.coautor && <Cor2 cor={ASSINOU} txt={quantos(r.coautor, 'assinada junto com outros', 'assinadas junto com outros', 'co-signed with others', 'co-signed with others')} />}
       </p>
       <ol className="mt-1 flex items-end gap-1.5 md:gap-0">
         {via.map((e, i) => (

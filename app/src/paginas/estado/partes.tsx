@@ -10,7 +10,7 @@ import { Aviso, Externo, Fonte } from '@/componentes/basico'
 import { h2de3 } from '@/componentes/Palco'
 import { acha } from '@/lib/acha'
 import { estaduais, eDF, nomeCasa, type Casa, type LugarEstado } from '@/lib/estado'
-import { data, dataLonga, doEstado, hoje as diaDeHoje, nomeUf, norm, num, UFS } from '@/lib/formato'
+import { data, dataLonga, doEstado, hoje as diaDeHoje, nomeUf, norm, num, quantos, UFS } from '@/lib/formato'
 import { campo, idioma, t } from '@/lib/idioma'
 import { url, useMonta } from '@/lib/urls'
 import { ComVotos } from '@/paginas/cidade/partes'
@@ -107,7 +107,7 @@ export function Contagem2027({ c }: { c: Casa }) {
   ]
   return (
     <div className="mb-8 max-w-2xl">
-      <h2 className="font-bold">{t(`${num(x.total)} eleitos em 2026`, `${num(x.total)} elected in 2026`)}</h2>
+      <h2 className="font-bold">{quantos(x.total, 'eleito em 2026', 'eleitos em 2026', 'elected in 2026', 'elected in 2026')}</h2>
       <div aria-hidden="true" className="mt-2 flex h-5 gap-0.5 overflow-hidden rounded-md">
         {partes.filter(([n]) => n).map(([n, nome], i) => <span key={nome} className={i || !x.reeleicao ? 'bg-assento' : 'bg-primary dark:bg-assento-2'} style={{ flexGrow: n }} />)}
       </div>

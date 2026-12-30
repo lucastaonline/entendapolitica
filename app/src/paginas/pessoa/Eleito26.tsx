@@ -13,7 +13,7 @@ import { url, useMonta, useTitulo } from '@/lib/urls'
 import type { Fonte as TFonte, Perfil } from '@/lib/tipos'
 import type { Achado } from '@/lib/gente'
 import { useHistoria } from '@/lib/trajetoria'
-import { Completo, Mandatos, useRolaAte } from './Pessoa'
+import { Completo, Mandatos, useRolaAte, Vendo } from './Pessoa'
 import { TodasAsFontes, Topo } from './Topo'
 import { Trajetoria } from './Trajetoria'
 
@@ -35,17 +35,19 @@ const fichas = (d: Eleitos) => [
 ].filter((x): x is Ficha => !!x)
 const LIMITE = 12
 
-/** Quem foi eleito em 2026 e ainda não tem cargo. Depois da posse, a pessoa passa a ter o perfil do cargo. */
-export default function Eleito26({ id }: { id: string }) {
-  const uf = /^e26-([A-Z]{2})-\d+$/.exec(id)?.[1]
+/** Quem foi eleito em 2026 e ainda não tem cargo. Depois da posse, a pessoa passa a ter o perfil do cargo.
+ *  `de`: quem já tem um cargo hoje e escolheu, no perfil, o mandato que vai começar. */
+export default function Eleito26({ id, de }: { id: string; de?: Perfil }) {
+  const { h, erro: erroH } = useHistoria(de ?? (id.startsWith('e26-') ? { id } : null))
+  const prox = h?.futuro
+  const uf = de ? prox && (/^v?p(res)?$/.test(prox.c) ? 'BR' : prox.uf) : /^e26-([A-Z]{2})-\d+$/.exec(id)?.[1]
   const { dado: d, erro } = useDados<Eleitos>(uf && `eleitos/${uf}.json`)
   const monta = useMonta()
   const [todos, setTodos] = useState(false)
   const [q] = useSearchParams()
   const alvo = useLocation().hash.slice(1)
-  const { h, erro: erroH } = useHistoria(uf ? { id } : null)
   const l = d ? fichas(d) : []
-  const x = l.find((y) => y.id === id)
+  const x = l.find((y) => (de ? y.link === id && !/^supl/.test(y.tipo) : y.id === id))
   useRolaAte(x && /^(fontes|trajetoria|historico)$/.test(alvo) ? alvo.replace('historico', 'trajetoria') : undefined)
   useTitulo(x?.nome ?? t('Pessoa', 'Person'))
   if (!x && !erro && !d && uf) return <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6"><h1 className="mb-5 text-2xl font-semibold">{t('Carregando o perfil', 'Loading the profile')}</h1><Carregando /></div>
@@ -63,7 +65,7 @@ export default function Eleito26({ id }: { id: string }) {
       </>
     )
   // quem já tem cargo hoje tem um perfil só: o de hoje
-  if (x.link && x.link !== id) return <Navigate replace to={monta(url.pessoa(x.link))} />
+  if (!de && x.link && x.link !== id) return <Navigate replace to={monta(url.pessoa(x.link))} />
 
   const f = x.genero === 'F'
   const supl = /^supl[12]$/.test(x.tipo)
@@ -73,13 +75,13 @@ export default function Eleito26({ id }: { id: string }) {
   const fBens = fTse('bens declarados por', d.fontes.bens?.data)
   const eleito = t(`Eleit${f ? 'a' : 'o'} ${minus(x.cargo)} em 2026`, `Elected ${cargoEn(x)} in 2026`)
   const p = {
-    id, tipo: supl ? 'supl' : x.tipo, uf: x.uf, nome: x.nome, nomeCivil: x.nomeCivil, genero: x.genero, partido: x.partido, foto: x.foto, cargo: x.cargo, nascimento: x.nascimento,
-    naturalidade: x.ufNascimento && nomeUf(x.ufNascimento), escolaridade: x.escolaridade, escolaridadeFonte: fCand, ocupacao: x.ocupacao ? { txt: x.ocupacao, ano: 2026, fonte: fCand } : undefined,
+    id, tipo: supl ? 'supl' : x.tipo, uf: x.uf, nome: x.nome, nomeCivil: x.nomeCivil, genero: x.genero, partido: x.partido, foto: de?.foto ?? x.foto, cargo: x.cargo, nascimento: x.nascimento ?? de?.nascimento,
+    naturalidade: x.ufNascimento ? nomeUf(x.ufNascimento) : de?.naturalidade, escolaridade: x.escolaridade, escolaridadeFonte: fCand, ocupacao: x.ocupacao ? { txt: x.ocupacao, ano: 2026, fonte: fCand } : undefined,
     eleicao: { ano: 2026, cargo: x.cargo, votos: x.votos, situacao: x.situacao + (x.votosDaChapa ? ' (votos da chapa)' : ''), situacao_en: (x.situacao_en ?? '') + (x.votosDaChapa ? ' (votes for the whole ticket)' : ''), fonte: d.fontes.resultados ?? fCand },
     bens: x.bens ? { ano: 2026, total: x.bens.total, fonte: fBens } : null,
   } as Perfil
   // um cargo que a pessoa já teve antes
-  if (q.get('mandato')) return <Completo base={p} a={{} as Achado} />
+  if (!de && q.get('mandato')) return <Completo base={p} a={{} as Achado} />
   const dia = d.turnos?.[String(x.turno)]
   const br = x.uf === 'BR'
   const pelo = br ? t('pelo Brasil', 'for Brazil') : t(doEstado(x.uf).replace(/^do /, 'pelo ').replace(/^da /, 'pela ').replace(/^de /, 'por '), `for ${x.uf === 'DF' ? 'the ' : ''}${nomeUf(x.uf)}`)
@@ -87,14 +89,15 @@ export default function Eleito26({ id }: { id: string }) {
   const txt = supl
     ? t(`${x.nome} foi eleit${f ? 'a' : 'o'} ${minus(x.cargo)}${titular ? `, na chapa de ${titular.nome}` : ''}${dia ? `, em ${dataLonga(dia)}` : ''}. O suplente não toma posse junto com o senador: assume a vaga se o senador sair (para ser ministro, por exemplo) ou se a vaga ficar aberta. Até lá, não tem cargo.`,
       `${x.nome} was elected ${cargoEn(x)}${titular ? `, on ${titular.nome}’s ticket` : ''}${dia ? `, on ${dataLonga(dia)}` : ''}. An alternate does not take office with the senator: ${f ? 'she' : 'he'} takes the seat if the senator leaves (to become a minister, for example) or if the seat becomes vacant. Until then, ${f ? 'she' : 'he'} holds no office.`)
-    : t(`${x.nome} foi eleit${f ? 'a' : 'o'} ${minus(x.cargo)} ${pelo}${dia ? ` em ${dataLonga(dia)}${x.turno === 2 ? ' (2º turno)' : ''}` : ''} e toma posse em ${dataLonga(x.posse)}, para o mandato de ${x.posse.slice(0, 4)} a ${x.fim.slice(0, 4)}. Até a posse, ${f ? 'ela' : 'ele'} não tem o cargo: esta página mostra o que ${f ? 'ela' : 'ele'} declarou ao TSE quando se candidatou. Na posse, ${f ? 'ela' : 'ele'} passa a aparecer na lista de quem está no cargo.`,
-      `${x.nome} was elected ${cargoEn(x)} ${pelo}${dia ? ` on ${dataLonga(dia)}${x.turno === 2 ? ' (runoff)' : ''}` : ''} and takes office on ${dataLonga(x.posse)}, for the ${x.posse.slice(0, 4)}–${x.fim.slice(0, 4)} term. Until then, ${f ? 'she' : 'he'} does not hold the office: this page shows what ${f ? 'she' : 'he'} declared to the TSE when running. Once in office, ${f ? 'she' : 'he'} will appear on the list of people in office.`)
+    : t(`${x.nome} foi eleit${f ? 'a' : 'o'} ${minus(x.cargo)} ${pelo}${dia ? ` em ${dataLonga(dia)}${x.turno === 2 ? ' (2º turno)' : ''}` : ''} e toma posse em ${dataLonga(x.posse)}, para o mandato de ${x.posse.slice(0, 4)} a ${x.fim.slice(0, 4)}. ${de ? 'Este mandato ainda não começou: não há propostas, votos nem gastos dele para mostrar.' : `Até a posse, ${f ? 'ela' : 'ele'} não tem o cargo: esta página mostra o que ${f ? 'ela' : 'ele'} declarou ao TSE quando se candidatou. Na posse, ${f ? 'ela' : 'ele'} passa a aparecer na lista de quem está no cargo.`}`,
+      `${x.nome} was elected ${cargoEn(x)} ${pelo}${dia ? ` on ${dataLonga(dia)}${x.turno === 2 ? ' (runoff)' : ''}` : ''} and takes office on ${dataLonga(x.posse)}, for the ${x.posse.slice(0, 4)}–${x.fim.slice(0, 4)} term. ${de ? 'This term has not started yet: it has no bills, votes or expenses to show.' : `Until then, ${f ? 'she' : 'he'} does not hold the office: this page shows what ${f ? 'she' : 'he'} declared to the TSE when running. Once in office, ${f ? 'she' : 'he'} will appear on the list of people in office.`}`)
   const itens = x.bens?.itens ?? []
   const fed = x.federacao
   const elo = 'font-semibold underline underline-offset-3'
   return (
     <>
-      <Topo p={p} tempo={false} sub={[partido(x.partido), br ? '' : nomeUf(x.uf)].filter(Boolean).join(' · ')} chips={[eleito, supl ? titular && t(`Na chapa de ${titular.nome}`, `On ${titular.nome}’s ticket`) : t(`Toma posse em ${dataLonga(x.posse)}`, `Takes office on ${dataLonga(x.posse)}`)]}>{h && <Mandatos h={h} p={p} />}</Topo>
+      <Topo p={p} tempo={false} sub={[partido(x.partido), br ? '' : nomeUf(x.uf)].filter(Boolean).join(' · ')} chips={[eleito, supl ? titular && t(`Na chapa de ${titular.nome}`, `On ${titular.nome}’s ticket`) : t(`Toma posse em ${dataLonga(x.posse)}`, `Takes office on ${dataLonga(x.posse)}`)]}>{h && <Mandatos h={h} md={de && prox} p={p} />}</Topo>
+      {de && prox && h && <Vendo md={prox} h={h} g={x.genero} />}
       <Folha className="text-[0.9375rem]">
         <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1.15fr_1fr]">
           <section className="space-y-3">
@@ -121,7 +124,7 @@ export default function Eleito26({ id }: { id: string }) {
             <Fatos lista={fatos(p)} className="mt-1" />
           </section>
         </div>
-        <section className="mt-10 max-w-3xl">
+        {(!de || x.bens) && <section className="mt-10 max-w-3xl">
           <h2 className={h2de3}>{t('O que declarou ter', 'What they declared to own')}</h2>
           {itens.length ? (
             <>
@@ -137,10 +140,10 @@ export default function Eleito26({ id }: { id: string }) {
           ) : <p className="mt-1">{t('A lista de bens desta candidatura no TSE está vazia.', 'The list of assets for this candidacy at the TSE is empty.')}</p>}
           <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('Valores que a própria pessoa declarou ao se candidatar. É uma lista de bens: não mostra dívidas nem renda. A descrição de cada bem (como o endereço de um imóvel) fica na página da candidatura, no site do TSE.', 'Amounts the person declared when running for office. It is a list of assets: it does not show debts or income. The description of each asset (such as a property’s address) is on the candidacy page, on the TSE website.')}</p>
           <Fonte de={fBens} className="mt-1 block" />
-        </section>
+        </section>}
         <section id="trajetoria" className="mt-10 scroll-mt-20">
           <h2 className={h2de3}>{t('A história na política', 'Political history')}</h2>
-          <Trajetoria p={p} h={h} erro={erroH} para={(y) => monta(url.pessoa(id) + '&mandato=' + encodeURIComponent(y.id))} />
+          <Trajetoria p={p} h={h} erro={erroH} sel={prox} para={(y) => monta(url.pessoa(id) + (y.hoje ? '' : '&mandato=' + encodeURIComponent(y.id)))} />
         </section>
         <TodasAsFontes l={[fCand, d.fontes.resultados, d.fontes.candidaturas, fBens, ...(d.fontes.posse ?? [])].filter((s): s is TFonte => !!s)}>
           <p className="mt-3 text-sm text-muted-foreground">{t('Dados de', 'Data from')} {data(d.atualizado)}. {t('Foto:', 'Photo:')} TSE (DivulgaCandContas)</p>

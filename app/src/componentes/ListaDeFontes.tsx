@@ -3,7 +3,7 @@ import { t } from '@/lib/idioma'
 import type { Fonte } from '@/lib/tipos'
 import { Externo, GatilhoFontes } from './basico'
 
-/** A lista que abre no botão "N fontes oficiais". Só é baixada quando alguém chega perto do botão. */
+/** A lista que abre no botão "N fontes". Só é baixada quando alguém chega perto do botão. */
 export default function ListaDeFontes({ l, aberta, troca }: { l: Fonte[]; aberta: boolean; troca(v: boolean): void }) {
   return (
     <Popover open={aberta} onOpenChange={troca}>

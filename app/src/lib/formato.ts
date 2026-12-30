@@ -1,6 +1,8 @@
 import { idioma, t } from './idioma'
 
 const loc = () => (idioma.en ? 'en-US' : 'pt-BR')
+/** "1 voto", "2.450 votos": o número com a palavra certa, nas duas línguas. */
+export const quantos = (n: number, um: string, varios: string, one: string, many: string) => `${num(n)} ${n === 1 ? t(um, one) : t(varios, many)}`
 export const num = (n: number) => n.toLocaleString(loc())
 export const dinheiro = (n: number) =>
   n.toLocaleString(loc(), { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ')

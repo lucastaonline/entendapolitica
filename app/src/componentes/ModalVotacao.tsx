@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { DialogTitle } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useDados } from '@/lib/dados'
-import { dataLonga, hora, nomeUf, norm, num, partido } from '@/lib/formato'
+import { dataLonga, hora, nomeUf, norm, partido, quantos } from '@/lib/formato'
 import { frase, t } from '@/lib/idioma'
 import type { Gente, Placar, Votacao } from '@/lib/tipos'
 import { casaNome, CATS, catVoto, COR,  nomeVoto, partesPlacar, resultado, type Cat, type Casa } from '@/lib/votos'
@@ -102,7 +102,7 @@ export function ModalVotacao({ casa, id }: { casa: Casa; id: string }) {
                 {sigla && <button type="button" onClick={() => setSigla('')} className="h-9 rounded-full bg-primary px-3 text-sm text-primary-foreground pointer-coarse:h-11">{partido(sigla)} ✕<span className="sr-only"> {t('tirar este filtro', 'remove this filter')}</span></button>}
               </div>
             </div>
-            <p role="status" className="py-2 text-sm text-muted-foreground">{t(`${num(achadas.length)} pessoas`, `${num(achadas.length)} people`)}</p>
+            <p role="status" className="py-2 text-sm text-muted-foreground">{quantos(achadas.length, 'pessoa', 'pessoas', 'person', 'people')}</p>
             <ul className="grid gap-x-8 sm:grid-cols-2">
               {achadas.slice(0, n).map((p) => (
                 <li key={p.id} className="relative flex items-center gap-3 border-b py-2 hover:bg-muted/60">

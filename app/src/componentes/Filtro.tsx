@@ -5,7 +5,7 @@ import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { alfabetica, nomeUf, norm, num, partido as nomePartido } from '@/lib/formato'
+import { alfabetica, nomeUf, norm, num, quantos, partido as nomePartido } from '@/lib/formato'
 import { t } from '@/lib/idioma'
 import { useTrocaParams } from '@/lib/urls'
 import type { Gente } from '@/lib/tipos'
@@ -87,7 +87,7 @@ export function Contagem({ f, className }: { f: Filtro; className?: string }) {
   return (
     <div className={cn('flex min-h-9 items-center gap-2 text-sm text-muted-foreground', className)}>
       <p role="status">
-        {f.ativo ? t(`${num(f.achadas.length)} de ${num(f.todas.length)}`, `${num(f.achadas.length)} of ${num(f.todas.length)}`) : t(`${num(f.todas.length)} pessoas, em ordem alfabética`, `${num(f.todas.length)} people, in alphabetical order`)}
+        {f.ativo ? t(`${num(f.achadas.length)} de ${num(f.todas.length)}`, `${num(f.achadas.length)} of ${num(f.todas.length)}`) : quantos(f.todas.length, 'pessoa', 'pessoas', 'person', 'people') + (f.todas.length > 1 ? t(', em ordem alfabética', ', in alphabetical order') : '')}
       </p>
       {f.ativo && <Button variant="ghost" size="sm" onClick={f.limpa}><X aria-hidden="true" />{t('Limpar', 'Clear')}</Button>}
     </div>

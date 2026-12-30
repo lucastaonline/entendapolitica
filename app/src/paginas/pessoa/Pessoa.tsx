@@ -164,22 +164,36 @@ function fatosDoMandato(p: Perfil, md: MandatoT, h: Historia): Fato[] {
 
 export function Mandatos({ h, md, p }: { h: Historia; md?: MandatoT; p: Perfil }) {
   const troca = useTrocaParams()
-  if (h.mandatos.length < 2) return null
-  const agora = h.atual
+  const lista = [...(h.futuro ? [h.futuro] : []), ...h.mandatos]
+  if (lista.length < 2) return null
+  const agora = h.atual ?? lista.find((x) => !x.id)
   return (
     <div className={cn('mt-2.5 max-w-sm', seletorNoPalco)}>
       <NativeSelect
         className="w-full" aria-label={t('Escolha um mandato para ver só o que é daquele período', 'Pick a term to see only what belongs to that period')} value={md?.id ?? agora?.id ?? ''}
         onChange={(e) => {
-          const x = h.mandatos.find((k) => k.id === e.target.value)
-          troca({ ...Object.fromEntries(FILTROS.map((k) => [k, ''])), mandato: !x || x.hoje || x.futuro ? '' : x.id })
+          const x = lista.find((k) => k.id === e.target.value)
+          troca({ ...Object.fromEntries(FILTROS.map((k) => [k, ''])), mandato: !x || x.hoje ? '' : x.id })
         }}
       >
         {!agora && <NativeSelectOption value="">{t('Hoje', 'Today')}</NativeSelectOption>}
-        {[...h.mandatos].filter((x) => !x.futuro).sort((a, b) => b.i.localeCompare(a.i)).map((x) => (
+        {lista.map((x) => (
           <NativeSelectOption key={x.id} value={x.id}>{rotuloT(x, p.genero, h.arq)}</NativeSelectOption>
         ))}
       </NativeSelect>
+    </div>
+  )
+}
+
+/** Qual mandato está aberto, quando não é o de hoje. */
+export function Vendo({ md, h, g }: { md: MandatoT; h: Historia; g?: string }) {
+  const troca = useTrocaParams()
+  return (
+    <div role="status" className="border-b bg-secondary">
+      <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 py-1.5 text-sm md:px-6">
+        <span>{t('Você está vendo:', 'You are viewing:')} <b>{cargoLugar(md, g, h.arq)}, {periodoT(md)}</b></span>
+        <button type="button" className="min-h-11 rounded-sm font-semibold underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-8" onClick={() => troca({ ...Object.fromEntries(FILTROS.map((k) => [k, ''])), mandato: '' })}>{t('Voltar para hoje', 'Back to today')}</button>
+      </p>
     </div>
   )
 }
@@ -201,7 +215,8 @@ export function Completo({ base, a }: { base: Perfil; a: Achado }) {
   const pedido = q.get('mandato')
   const achado = pedido ? h?.mandatos.find((x) => x.id === pedido) : undefined
   const md = achado && !achado.hoje && !achado.futuro ? achado : undefined
-  useEffect(() => { if (pedido && h && !md) troca({ mandato: '' }) }, [pedido, h, md, troca])
+  const proximo = !!pedido && !!h?.futuro && h.futuro.id === pedido
+  useEffect(() => { if (pedido && h && !md && !proximo) troca({ mandato: '' }) }, [pedido, h, md, proximo, troca])
   const vista = useVista(base, md, h)
   const deHoje = perfilDeHoje(base, h)
   const comData = deHoje.mandato?.inicio || !h?.atual ? deHoje : { ...deHoje, mandato: { ...deHoje.mandato, inicio: h.atual.i, fim: deHoje.mandato?.fim ?? h.atual.f ?? undefined } }
@@ -226,6 +241,7 @@ export function Completo({ base, a }: { base: Perfil; a: Achado }) {
   const faz = oQueFazCargo(p)
   const m = a.ministerio
   const hojeNaoPassado = !md
+  if (proximo) return <Suspense fallback={<Esperando />}><Eleito26 id={base.id} de={base} /></Suspense>
   return (
     <Tabs value={aba} onValueChange={trocaAba} className="block">
       <Topo
@@ -239,14 +255,7 @@ export function Completo({ base, a }: { base: Perfil; a: Achado }) {
       >
         {h && !min && <Mandatos h={h} md={md} p={base} />}
       </Topo>
-      {md && h && (
-        <div role="status" className="border-b bg-secondary">
-          <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 py-1.5 text-sm md:px-6">
-            <span>{t('Você está vendo:', 'You are viewing:')} <b>{cargoLugar(md, p.genero, h.arq)}, {periodoT(md)}</b></span>
-            <button type="button" className="min-h-11 rounded-sm font-semibold underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-8" onClick={() => troca({ ...Object.fromEntries(FILTROS.map((k) => [k, ''])), mandato: '' })}>{t('Voltar para hoje', 'Back to today')}</button>
-          </p>
-        </div>
-      )}
+      {md && h && <Vendo md={md} h={h} g={p.genero} />}
       <Folha className="text-[0.9375rem]">
         {carregando ? (vista.erro ? <Falhou erro={vista.erro} /> : <Carregando />) : (
           <>

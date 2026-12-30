@@ -52,7 +52,7 @@ export function TodasAsFontes({ l, titulo, children }: { l: Fonte[]; titulo?: st
   return (
     <section id="fontes" className="mt-10 max-w-3xl scroll-mt-20">
       <h2 className="text-xl font-extrabold tracking-tight">{titulo ?? t('Todas as fontes desta página', 'All the sources on this page')}</h2>
-      {idioma.en && !!l.length && <p className="mt-1 text-sm text-muted-foreground">Most official sources are in Portuguese.</p>}
+      {idioma.en && !!l.length && <p className="mt-1 text-sm text-muted-foreground">Most sources are in Portuguese.</p>}
       <ul className="mt-1 divide-y">
         {l.map((f) => (
           <li key={f.url + f.titulo} className="py-2.5 text-sm">

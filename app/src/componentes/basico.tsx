@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSite } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
-import { data } from '@/lib/formato'
+import { data, quantos } from '@/lib/formato'
 import { listaFontes, texto2026 } from '@/lib/gente'
 import { noSiteAtual, url, useMonta, useVer } from '@/lib/urls'
 import type { Fontes, Gente } from '@/lib/tipos'
@@ -75,7 +75,7 @@ export function GatilhoFontes({ n, ...r }: { n: number } & ComponentProps<'butto
   return (
     <button type="button" aria-haspopup="dialog" {...r} className="relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.5 inline-flex items-center gap-1 rounded-sm underline decoration-current/30 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60">
       <FileText aria-hidden="true" className="size-3.5" />
-      {t(`${n} fontes oficiais`, `${n} official sources`)}
+      {quantos(n, 'fonte', 'fontes', 'source', 'sources')}
     </button>
   )
 }

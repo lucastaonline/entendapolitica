@@ -3,7 +3,7 @@ import { cn } from 'cn'
 import { Aviso, Carregando, Falhou, Fonte, Foto, LinkPessoa, Selo2026 } from '@/componentes/basico'
 import { CampoTexto } from '@/componentes/Filtro'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
-import { dataLonga, norm, partido } from '@/lib/formato'
+import { dataLonga, norm, partido, quantos } from '@/lib/formato'
 import type { Brasil } from '@/lib/gente'
 import { campo, t } from '@/lib/idioma'
 import type { Ministerio } from '@/lib/tipos'
@@ -106,7 +106,7 @@ function Ministerios() {
       </div>
       {modo === 'lista' ? <div className="mt-3"><TabelaMinisterios l={l} q={q} atualizado={atualizado} /></div> : !todos ? <Carregando className="mt-6" /> : (
         <>
-          <p role="status" className="sr-only">{q && t(`${achados.size} encontrados`, `${achados.size} found`)}</p>
+          <p role="status" className="sr-only">{q && quantos(achados.size, 'encontrado', 'encontrados', 'found', 'found')}</p>
           {achados.size === 0 && <p className="mt-6 text-muted-foreground">{t('Nada com esse nome.', 'Nothing with that name.')}</p>}
           <ul className="-mt-1 grid grid-cols-3 md:mt-3 gap-x-1 gap-y-2 min-[30rem]:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10">
             {todos.map((m, i) => (

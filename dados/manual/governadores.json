@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-10-15",
+ "atualizado": "2026-12-29",
  "eleicao": 2022,
  "estados": {
   "AC": {
@@ -50,32 +50,40 @@
   },
   "AL": {
    "governador": {
-    "nome": "Fábio Bittencourt",
-    "nomeCivil": "Fábio José Bittencourt Araújo",
-    "partido": null,
+    "nome": "Marcelo Victor",
+    "nomeCivil": "Marcelo Victor Correia dos Santos",
+    "partido": "MDB",
     "genero": "M",
-    "desde": "2026-10-14",
-    "comoAssumiu": "É presidente do Tribunal de Justiça de Alagoas e assumiu o governo de forma interina em 14/10/2026, durante as férias do governador Paulo Dantas (MDB); ele assumiu porque o cargo de vice está vago e o presidente da Assembleia Legislativa, que viria antes na ordem de substituição, não assumiu por estar em viagem",
-    "comoAssumiu_en": "He is the president of the Alagoas Court of Justice (the state's highest court). He became acting governor on October 14, 2026, while Governor Paulo Dantas (MDB) is on vacation. He took over because the vice governor post is empty and the president of the Legislative Assembly (state parliament), who comes before him in the line of succession, did not take over because he was traveling.",
-    "eleicao2026": "Não foi candidato em 2026",
+    "foto": "https://divulgacandcontas.tse.jus.br/divulga/rest/arquivo/img/2040602022/20001653508/AL",
+    "desde": "2026-12-06",
+    "comoAssumiu": "É deputado estadual e presidente da Assembleia Legislativa. Assumiu o governo de forma interina em 06/12/2026, depois que o governador eleito em 2022, Paulo Dantas (MDB), renunciou; ele assumiu porque o cargo de vice está vago e o presidente da Assembleia é o próximo na ordem de substituição",
+    "comoAssumiu_en": "He is a state deputy and the president of the Legislative Assembly (state parliament). He became acting governor on December 6, 2026, after the governor elected in 2022, Paulo Dantas (MDB), resigned. He took over because the vice governor post is empty and the Assembly president is next in the line of succession.",
+    "eleicao2026": "Reeleito deputado estadual (04/10/2026)",
+    "nascimento": "1979-09-04",
     "fonte": [
      {
-      "veiculo": "Governo de Alagoas",
-      "titulo": "Fábio Bittencourt assume interinamente o Governo de Alagoas",
-      "url": "https://alagoas.al.gov.br/galeria/fabio-bittencourt-assume-interinamente-o-governo-de-alagoas-1",
-      "data": "2026-10-14"
+      "veiculo": "Diário Oficial do Estado de Alagoas",
+      "titulo": "Suplemento nº 2941: Termo de assunção do exercício do cargo de governador pelo presidente da Assembleia Legislativa",
+      "url": "https://diario.imprensaoficial.al.gov.br/apinova/api/editions/viewPdf/52059",
+      "data": "2026-12-06"
      },
      {
       "veiculo": "g1",
-      "titulo": "Presidente do Tribunal de Justiça assume interinamente o governo de Alagoas",
-      "url": "https://g1.globo.com/al/alagoas/noticia/2026/10/15/presidente-do-tribunal-de-justica-assume-interinamente-o-governo-de-alagoas.ghtml",
-      "data": "2026-10-15"
+      "titulo": "Paulo Dantas renuncia ao governo de Alagoas um mês antes do fim do mandato",
+      "url": "https://g1.globo.com/al/alagoas/noticia/2026/12/06/governador-de-alagoas-renuncia.ghtml",
+      "data": "2026-12-06"
      },
      {
-      "veiculo": "Gazeta de Alagoas",
-      "titulo": "Presidente do TJAL assume governo durante licença de Paulo Dantas",
-      "url": "https://www.gazetadealagoas.com.br/politica/942465/presidente-do-tjal-assume-governo-durante-licenca-de-paulo-dantas?_=amp",
-      "data": "2026-10-14"
+      "veiculo": "g1",
+      "titulo": "Saiba quem é Marcelo Victor, deputado que assume o governo de Alagoas após renúncia de Paulo Dantas",
+      "url": "https://g1.globo.com/al/alagoas/noticia/2026/12/07/saiba-quem-e-marcelo-victor-deputado-que-assume-o-governo-de-alagoas-apos-renuncia-de-paulo-dantas.ghtml",
+      "data": "2026-12-07"
+     },
+     {
+      "veiculo": "7Segundos",
+      "titulo": "Após férias para campanha de Lula, Paulo Dantas reassume Governo de Alagoas",
+      "url": "https://www.7segundos.com.br/arapiraca/noticias/2026/10/31/310213-apos-ferias-para-campanha-de-lula-paulo-dantas-reassume-governo-de-alagoas",
+      "data": "2026-10-31"
      },
      {
       "veiculo": "Tribunal Superior Eleitoral (TSE)",
@@ -85,8 +93,8 @@
      }
     ],
     "conferir": true,
-    "nota": "Governo interino e por poucos dias. O governador eleito em 2022, Paulo Dantas (MDB), se afastou temporariamente do cargo para tirar férias, segundo o Governo de Alagoas. O g1 diz que Bittencourt fica até 30/10/2026; a Gazeta de Alagoas diz até 22/10/2026. Paulo Dantas não foi candidato em 2026.",
-    "nota_en": "This is a temporary government that will last only a few days. The governor elected in 2022, Paulo Dantas (MDB), has temporarily stepped away from the job to take a vacation, according to the Alagoas state government. The news site g1 says Bittencourt will stay until October 30, 2026; the newspaper Gazeta de Alagoas says until October 22, 2026. Paulo Dantas was not a candidate in 2026."
+    "nota": "Governo interino. Segundo o Diário Oficial, ele exerce o cargo sem deixar o mandato de deputado estadual. Antes disso, nas férias de Paulo Dantas em outubro de 2026, o governo ficou com o presidente do Tribunal de Justiça, Fábio Bittencourt (a partir de 14/10), e depois com Marcelo Victor (de 23/10 a 30/10); Paulo Dantas voltou em 30/10 e renunciou em 06/12/2026. O governador eleito em 2026, JHC (PSDB), toma posse em janeiro de 2027.",
+    "nota_en": "This is a temporary government. According to the state's Official Gazette, he runs the state without giving up his seat as a state deputy. Before that, while Paulo Dantas was on vacation in October 2026, the state was run by the president of the Court of Justice, Fábio Bittencourt (starting October 14), and then by Marcelo Victor (October 23 to 30). Paulo Dantas came back on October 30 and resigned on December 6, 2026. The governor elected in 2026, JHC (PSDB), takes office in January 2027."
    },
    "vice": {
     "vago": true,
@@ -681,14 +689,32 @@
       "data": "2026-10-14"
      },
      {
+      "veiculo": "CBN",
+      "titulo": "Minas Gerais terá três governadores em uma semana; Cleitinho será o quarto em 60 dias",
+      "url": "https://cbn.globo.com/politica/noticia/2026/11/14/minas-gerais-tera-tres-governadores-em-uma-semana-cleitinho-sera-o-quarto-em-60-dias.ghtml",
+      "data": "2026-11-14"
+     },
+     {
+      "veiculo": "Correio Braziliense",
+      "titulo": "Governador de Minas anuncia mudança para a China após fim do mandato",
+      "url": "https://www.correiobraziliense.com.br/politica/2026/11/7542917-governador-de-minas-anuncia-mudanca-para-a-china-apos-fim-do-mandato.html",
+      "data": "2026-11-23"
+     },
+     {
+      "veiculo": "Blog do PCO",
+      "titulo": "Simões vai sancionar a Lei da Tarifa Zero (cita o governador Mateus Simões)",
+      "url": "https://blogdopco.com.br/minas-gerais/simoes-vai-sancionar-a-lei-da-tarifa-zero/",
+      "data": "2026-12-29"
+     },
+     {
       "veiculo": "Tribunal Superior Eleitoral (TSE)",
       "titulo": "Resultado oficial do 1º turno de 2026 – governador(a) e vice – Minas Gerais",
       "url": "https://resultados.tse.jus.br/oficial/ele2026/6259/dados/mg/mg-c0003-e006259-u.json",
       "data": "2026-10-05"
      }
     ],
-    "nota": "Segundo a ALMG, Mateus Simões vai se afastar entre 29/10 e 28/11/2026 (missão oficial à China, à Turquia e ao Reino Unido). Nesse período, o presidente da Assembleia, Tadeu Leite (MDB), assume o governo de forma interina.",
-    "nota_en": "According to the ALMG (the Legislative Assembly of Minas Gerais, the state parliament), Mateus Simões will be away from October 29 to November 28, 2026, on an official trip to China, Turkey and the United Kingdom. During that time, the Assembly president, Tadeu Leite (MDB), will be acting governor."
+    "nota": "Entre 29/10/2026 e o fim de novembro, Mateus Simões ficou fora em viagens, com uma volta curta em 14/11. Nesse período, o governo ficou de forma interina com o presidente da Assembleia Legislativa, Tadeu Leite (MDB), e, por alguns dias até 22/11, com o presidente do Tribunal de Justiça, Vicente de Oliveira Silva. Depois, Simões voltou ao cargo.",
+    "nota_en": "From October 29, 2026, to the end of November, Mateus Simões was away on trips, with a short return on November 14. During that time, the acting governor was the president of the Legislative Assembly (state parliament), Tadeu Leite (MDB), and, for a few days until November 22, the president of the Court of Justice (the state's highest court), Vicente de Oliveira Silva. After that, Simões returned to office."
    },
    "vice": {
     "vago": true,
@@ -1142,6 +1168,7 @@
       "data": "2026-10-15"
      }
     ],
+    "conferir": true,
     "nota": "Governo interino. Em outubro de 2026 ele oficializou a transição para o governador eleito em 2026, Douglas Ruas (PL), que toma posse em 2027.",
     "nota_en": "This is a temporary government. In October 2026 he officially started the transition (the handover) to the governor elected in 2026, Douglas Ruas (PL), who takes office in 2027."
    },
@@ -1299,8 +1326,8 @@
     "partido": "REPUBLICANOS",
     "genero": "M",
     "desde": "2026-04-30",
-    "comoAssumiu": "Era presidente da Assembleia Legislativa e assumiu o governo de forma interina em 30/04/2026, depois que o TSE cassou o mandato do governador Edilson Damião (que tinha assumido com a renúncia de Antonio Denarium); continua no cargo porque o resultado da eleição suplementar de 21/06/2026 ainda depende de decisão da Justiça",
-    "comoAssumiu_en": "He was the president of the Legislative Assembly (state parliament). He became acting governor on April 30, 2026, after the TSE (Brazil's Superior Electoral Court) removed Governor Edilson Damião from office. Damião had taken over when Antonio Denarium resigned. Soldado Sampaio is still in office because the result of the special election held on June 21, 2026, still depends on a court decision.",
+    "comoAssumiu": "Era presidente da Assembleia Legislativa e assumiu o governo de forma interina em 30/04/2026, depois que o TSE cassou o mandato do governador Edilson Damião (que tinha assumido com a renúncia de Antonio Denarium); continua no cargo porque o resultado da eleição suplementar de 21/06/2026 ainda depende de decisão do TSE",
+    "comoAssumiu_en": "He was the president of the Legislative Assembly (state parliament). He became acting governor on April 30, 2026, after the TSE (Brazil's Superior Electoral Court) removed Governor Edilson Damião from office. Damião had taken over when Antonio Denarium resigned. Soldado Sampaio is still in office because the result of the special election held on June 21, 2026, still depends on a decision by the TSE.",
     "eleicao2026": "Disputou o governo de Roraima e não foi eleito (1º turno, 04/10/2026)",
     "nascimento": "1976-05-12",
     "fonte": [
@@ -1329,14 +1356,27 @@
       "data": "2026-10-04"
      },
      {
+      "veiculo": "g1",
+      "titulo": "STF encerra ação sobre Arthur Henrique e permite que TSE decida eleição suplementar em Roraima",
+      "url": "https://g1.globo.com/rr/roraima/noticia/2026/10/21/stf-encerra-acao-sobre-arthur-henrique-e-permite-que-tse-decida-eleicao-suplementar-em-roraima.ghtml",
+      "data": "2026-10-21"
+     },
+     {
+      "veiculo": "g1",
+      "titulo": "Governador, vice, senadores e deputados eleitos são diplomados em Roraima",
+      "url": "https://g1.globo.com/rr/roraima/eleicoes/2026/noticia/2026/12/15/governador-vice-senadores-e-deputados-eleitos-sao-diplomados-em-roraima.ghtml",
+      "data": "2026-12-15"
+     },
+     {
       "veiculo": "Tribunal Superior Eleitoral (TSE)",
       "titulo": "Resultado oficial do 1º turno de 2026 – governador(a) e vice – Roraima",
       "url": "https://resultados.tse.jus.br/oficial/ele2026/6259/dados/rr/rr-c0003-e006259-u.json",
       "data": "2026-10-04"
      }
     ],
-    "nota": "Governador interino. Na eleição suplementar de 21/06/2026, o mais votado foi Arthur Henrique (PL), mas a candidatura dele estava sub judice e o TSE suspendeu a diplomação até decisão do STF. Arthur Henrique foi eleito em 04/10/2026 para o mandato que começa em 2027.",
-    "nota_en": "Acting governor. In the special election (an extra election to fill the post) held on June 21, 2026, the candidate with the most votes was Arthur Henrique (PL), but his candidacy was still under review in court. The TSE (Brazil's Superior Electoral Court) put the official confirmation of the winner on hold until the STF (Brazil's Supreme Court) decides. Arthur Henrique was elected on October 4, 2026, for the term that starts in 2027."
+    "conferir": true,
+    "nota": "Governador interino. Na eleição suplementar de 21/06/2026, o mais votado foi Arthur Henrique (PL), mas a candidatura dele estava em julgamento e o TSE suspendeu a diplomação. Em 21/10/2026, o STF encerrou a ação que tratava do caso, e a decisão ficou com o TSE; até 29/12/2026, não achamos essa decisão. Arthur Henrique também foi eleito em 04/10/2026 para o mandato que começa em janeiro de 2027 e foi diplomado em 15/12/2026.",
+    "nota_en": "Acting governor. In the special election (an extra election to fill the post) held on June 21, 2026, the candidate with the most votes was Arthur Henrique (PL), but his candidacy was still under review in court, and the TSE (Brazil's Superior Electoral Court) put the official confirmation of the winner on hold. On October 21, 2026, the STF (Brazil's Supreme Court) closed the case about it, leaving the decision to the TSE; as of December 29, 2026, we have not found that decision. Arthur Henrique was also elected on October 4, 2026, for the term that starts in January 2027, and was officially certified as the winner on December 15, 2026."
    },
    "vice": {
     "vago": true,
@@ -1597,8 +1637,23 @@
       "titulo": "Resultado oficial do 1º turno de 2026 – governador(a) e vice – São Paulo",
       "url": "https://resultados.tse.jus.br/oficial/ele2026/6259/dados/sp/sp-c0003-e006259-u.json",
       "data": "2026-10-05"
+     },
+     {
+      "veiculo": "Metrópoles",
+      "titulo": "Tarcísio comunica viagem aos EUA e vice assume interinamente até janeiro",
+      "url": "https://www.metropoles.com/colunas/vinicius-passarelli/tarcisio-comunica-viagem-aos-eua-e-vice-assume-interinamente-ate-janeiro",
+      "data": "2026-12-22"
+     },
+     {
+      "veiculo": "Terra (Estadão)",
+      "titulo": "Tarcísio sai de férias para os EUA e Ramuth assume governo de SP até 3 de janeiro",
+      "url": "https://www.terra.com.br/noticias/brasil/politica/tarcisio-sai-de-ferias-para-os-eua-e-ramuth-assume-governo-de-sp-ate-3-de-janeiro,6484e3ac6467e1fe62e0b43caa2bfec3ud6zqfgp.html",
+      "data": "2026-12-24"
      }
-    ]
+    ],
+    "conferirEm": "2027-01-04",
+    "nota": "Tarcísio de Freitas está de férias de 22/12/2026 a 03/01/2027. Nesses dias, o vice-governador, Felicio Ramuth (MDB), governa o estado de forma interina.",
+    "nota_en": "Tarcísio de Freitas is on vacation from December 22, 2026, to January 3, 2027. During those days, the vice governor, Felicio Ramuth (MDB), is the acting governor."
    },
    "vice": {
     "nome": "Felicio Ramuth",

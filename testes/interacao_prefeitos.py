@@ -1,8 +1,8 @@
 """Testes da frente prefeitos-r7: quem governa hoje as cidades cujo prefeito concorreu em 2026 (Constituição, art. 14,
 § 6º) e as eleições suplementares. Confere os dados (dados/manual/prefeitos.json, as fichas das cidades e
 dados/eleitos/) e as páginas: Contagem (o cartão de quem governa hoje, com a fonte e "como assumiu"; "A próxima eleição"
-e o "Quem assume" de MG levam Marília ao perfil e26-), Itaguaí (a suplementar de 25/10/2026 na ficha), Martinópolis (o
-interino até a posse dos eleitos na suplementar), o perfil pref- de uma cidade corrigida e o caso automático do robô
+e o "Quem assume" de MG levam Marília ao perfil e26-), Itaguaí (a suplementar de 25/10/2026 na ficha), Martinópolis (os
+eleitos na suplementar, depois da posse), o perfil pref- de uma cidade corrigida e o caso automático do robô
 (scripts/tse.py, deixou_prefeitura: a ficha que diz que a pessoa deixou a prefeitura para concorrer e que quem governa
 hoje não foi conferido; gerada aqui, sem rede, e servida no lugar da ficha de Contagem). Português e inglês, 320 px,
 nenhum erro de JavaScript.
@@ -244,12 +244,12 @@ async def main():
         ok("Itaguaí em inglês: “special election held on October 25, 2026”", "October 25, 2026" in txt, txt[:200].replace("\n", " | "))
         await texto(pg, f"cidade.html?ibge={ITAGUAI}&lang=en")
 
-        # ------------------------------------------------------------ 5. Martinópolis: o interino até a posse dos eleitos
+        # ------------------------------------------------------------ 5. Martinópolis: os eleitos na suplementar, depois da posse
         await ir(pg, f"cidade.html?ibge={MARTINOPOLIS}")
         txt = await pg.locator(".exec-topo").inner_text()
         corpo = await pg.locator("main").inner_text()
-        ok("Martinópolis: governa o presidente da Câmara até a posse (26/11/2026) dos eleitos na suplementar",
-           "Gabriel Valões" in txt and "Beto Leite" in txt and "tomam posse em 26/11/2026" in corpo and "Fernanda Crepaldi" in txt,
+        ok("Martinópolis: depois da posse (26/11/2026), governam os eleitos na suplementar, e não mais o interino",
+           "Beto Leite" in txt and "Fernanda Crepaldi" in txt and "Gabriel Valões" not in txt and "tomam posse em" not in corpo,
            txt[:200].replace("\n", " | "))
 
         # ------------------------------------------------------------ 6. o caso automático do robô (ficha gerada aqui)

@@ -46,14 +46,17 @@ export type Vaga = {
 export type Stf = { cadeiras: number; maioriaSenado?: number; ministros: MinistroStf[]; vagas: Vaga[]; fontes: Fonte[]; conferido: string; fonteTurmas?: Fonte[]; idadeLimite?: number; links?: { corteAberta?: string; corteAbertaSobre?: string }; decisoes?: { total: number; ano: number; fonte?: Fonte }; turmas?: { numero: number; nome: string; presidente?: string; membros: string[]; cadeiras: number }[]; regras?: { fontes?: Fonte[] }; presidencia: { presidente: string; vice: string; desde?: string; periodo?: string; anos?: number; fontes?: Fonte[] } }
 
 export type Placar = Partial<Record<'Sim' | 'Não' | 'Abstenção' | 'Obstrução' | 'Outro', number>> & { total: number }
+/** O texto que foi mesmo votado, quando a Casa guarda a votação na página de outra proposta. */
+export type Votada = { sigla: string; ementa?: string; url?: string }
 export type VotacaoResumo = {
+  /** na lista, só o número da proposta que foi votada */ votada?: string; numeroNaVotacao?: string
   data: string; hora?: string; propostaId?: string; proposta?: string; descricao: string; resultado?: string | null
   categoria: string; placar: Placar; url: string
 }
 export type Catalogo = { atualizado: string; fonte: Fonte; votacoes: Record<string, VotacaoResumo> }
 export type Votacao = {
   data: string; hora?: string; descricao: string; resultado?: string | null; categoria: string; placar: Placar; url: string
-  proposta?: { sigla?: string; url?: string; ementa?: string } | null
+  proposta?: { sigla?: string; propostaId?: string; url?: string; ementa?: string; votada?: Votada; /** o número que a proposta tinha no dia, se mudou depois */ numeroNaVotacao?: string } | null
   quorum?: { regra: string; minimoSim?: number; presentes?: number } | null
   orientacaoPartidos?: Record<string, { orientacao: string | null; lideranca?: string; tipo?: string }>
   votos: [string, string, string, string, string][]

@@ -1,9 +1,8 @@
 import { Link } from 'react-router'
-import { ChevronDown, History } from 'lucide-react'
+import { History } from 'lucide-react'
 import { cn } from 'cn'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Aviso, Externo } from '@/componentes/basico'
-import { h2de3 } from '@/componentes/Palco'
+import { Dobra } from '@/componentes/Dobra'
 import { data, dataLonga, num, quantos } from '@/lib/formato'
 import type { Lado, Quando } from '@/lib/gente'
 import { campo, idioma, t } from '@/lib/idioma'
@@ -76,26 +75,21 @@ export function SobreCasa({ i, plural, id }: { i?: InfoCasa; plural: string; id?
   const itens = ([['lista', t(`Quem são os ${plural}`, `Who the ${plural} are`)], ['propostas', t('O que cada um propôs', 'What each one proposed')], ['votacoes', t('Como cada um votou', 'How each one voted')], ['gastos', t('Quanto cada um gastou', 'How much each one spent')]] as const).filter(([k]) => k in c)
   const notas = (idioma.en && i.notas_en?.length ? i.notas_en : i.notas) ?? []
   return (
-    <section id={id}>
-      <h2 className={h2de3}>{t('O que este site consegue mostrar', 'What this site can show')}</h2>
-      <ul className="mt-3 grid gap-x-10 border-t sm:grid-cols-2">
+    <Dobra id={id} titulo={t('O que este site consegue mostrar', 'What this site can show')} dica={notas.length > 0 && t('E o que falta, e por quê.', 'And what is missing, and why.')}>
+      <ul className="grid gap-x-10 border-t sm:grid-cols-2">
         {itens.map(([k, nome]) => <li key={k} className="flex justify-between gap-4 border-b py-2.5"><span>{nome}</span><b className={cn(!c[k] && 'font-normal text-muted-foreground')}>{c[k] ? t('Sim', 'Yes') : t('Não', 'No')}</b></li>)}
       </ul>
       {notas.length > 0 && (
-        <Collapsible>
-          <CollapsibleTrigger className="group flex min-h-11 items-center gap-1.5 rounded-md font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-            {t('O que falta e por quê', 'What is missing and why')}<ChevronDown aria-hidden="true" className="size-4 transition-transform group-data-[state=open]:rotate-180" />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="max-w-prose space-y-2 pb-2 text-[0.9375rem]">
-            {notas.map((x) => <p key={x}>{x}</p>)}
-            <p>
-              {t('O que não está aqui pode ser pedido à Casa: qualquer pessoa pode, de graça e sem dizer por quê. ', 'Anything missing here can be requested from the house: anyone can ask, for free and without saying why. ')}
-              <Externo href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm">{t('Lei nº 12.527/2011', 'Law No. 12,527/2011')}</Externo>
-            </p>
-            {i.conferido && <p className="text-sm text-muted-foreground">{t('Conferido em', 'Checked on')} {data(i.conferido)}</p>}
-          </CollapsibleContent>
-        </Collapsible>
+        <div className="mt-5 max-w-prose space-y-2">
+          <h3 className="font-bold">{t('O que falta e por quê', 'What is missing and why')}</h3>
+          {notas.map((x) => <p key={x}>{x}</p>)}
+          <p>
+            {t('O que não está aqui pode ser pedido à Casa: qualquer pessoa pode, de graça e sem dizer por quê. ', 'Anything missing here can be requested from the house: anyone can ask, for free and without saying why. ')}
+            <Externo href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm">{t('Lei nº 12.527/2011', 'Law No. 12,527/2011')}</Externo>
+          </p>
+          {i.conferido && <p className="text-sm text-muted-foreground">{t('Conferido em', 'Checked on')} {data(i.conferido)}</p>}
+        </div>
       )}
-    </section>
+    </Dobra>
   )
 }

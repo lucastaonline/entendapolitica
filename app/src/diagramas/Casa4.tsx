@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react'
+import { cn } from 'cn'
 import { useSearchParams } from 'react-router'
 import { Map as Mapinha, UsersRound, Vote } from 'lucide-react'
 import { Carregando, Falhou, Fonte } from '@/componentes/basico'
+import { fraseTela, Toque } from '@/componentes/Dobra'
 import { useFiltro } from '@/componentes/Filtro'
-import { Folha, Palco } from '@/componentes/Palco'
+import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { Contagem2027, JaTomaram, junta } from '@/componentes/Termo'
 import { TabelaPessoas } from '@/componentes/Tabela'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useDados } from '@/lib/dados'
 import { nomeUf, num, partido } from '@/lib/formato'
-import type { Brasil } from '@/lib/gente'
+import { rotulo, type Brasil } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import type { Fonte as TipoFonte } from '@/lib/tipos'
 import { useTrocaParams } from '@/lib/urls'
@@ -62,10 +64,11 @@ export default function Casa4({ casa, d, hoje }: { casa: Casa; d: Brasil; hoje: 
   return (
     <>
       <Palco className="pt-3 pb-3 md:pt-4 md:pb-5">
+        <h2 className={cn(fraseTela, 'max-w-4xl')}>{oQueFazem(sen, d, l.lista?.length)} <Fonte de={trabalhoCongresso()} className="text-base font-normal tracking-normal text-palco-suave" /></h2>
+        <Toque className={cn('mt-3 mb-4', arranjo === 'votos' && 'hidden')}>{t('Toque no desenho para ver quem é.', 'Tap the drawing to see who it is.')}</Toque>
         <div className="grid items-start gap-x-8 gap-y-2 lg:grid-cols-[15rem_minmax(0,1fr)]">
-          <div className="lg:pt-2">
-            <h2 className="text-2xl leading-tight font-extrabold max-sm:sr-only lg:text-3xl">{l.lista && num(l.lista.length)} {titulo.toLowerCase()}</h2>
-            <ToggleGroup type="single" spacing={1} value={arranjo} onValueChange={(v) => v && troca({ por: v === 'partido' ? '' : v })} aria-label={t('O que o desenho mostra', 'What the diagram shows')} className="w-full sm:mt-3 lg:flex-col lg:items-stretch">
+          <div>
+            <ToggleGroup type="single" spacing={1} value={arranjo} onValueChange={(v) => v && troca({ por: v === 'partido' ? '' : v })} aria-label={t('O que o desenho mostra', 'What the diagram shows')} className="w-full lg:flex-col lg:items-stretch">
               {botoes.map(({ id, curto, longo, Icone }) => (
                 <ToggleGroupItem key={id} value={id} aria-label={longo} className="h-11 flex-1 justify-center gap-2 rounded-lg bg-palco-2 px-2 text-[0.9375rem] font-bold text-palco-texto hover:bg-assento-2/70 hover:text-palco-texto focus-visible:ring-destaque data-[state=on]:bg-destaque data-[state=on]:text-destaque-texto lg:flex-none lg:justify-start lg:px-3">
                   <Icone aria-hidden="true" className="size-5 letrona:max-sm:hidden" /><span className="lg:hidden">{curto}</span><span className="max-lg:hidden">{longo}</span>
@@ -93,12 +96,30 @@ export default function Casa4({ casa, d, hoje }: { casa: Casa; d: Brasil; hoje: 
       <Folha className="pt-4 md:pt-5">
         <Contagem2027 c={l} />
         {d.eleitos && <QuemEntra casa={casa} d={d} />}
+        <h2 className={cn(h2de3, 'mb-3')}>{t('Procure pelo nome', 'Search by name')}</h2>
         {l.lista ? <TabelaPessoas f={f} titulo={titulo} buscaRotulo={sen ? t('Nome do senador', 'Senator’s name') : t('Nome do deputado', 'Deputy’s name')} /> : <Carregando />}
         <Origem d={d} de={casa} />
       </Folha>
     </>
   )
 }
+
+/** "513 deputados federais fazem as leis do país…": o número é o da lista que está na tela. */
+function oQueFazem(sen: boolean, d: Brasil, n?: number) {
+  const q = n ? num(n) + ' ' : ''
+  const de = d.termo ? rotulo(d.termo) : ''
+  const [pt, en] = sen ? ['senadores', 'senators'] : ['deputados federais', 'federal deputies']
+  if (d.quando === 'passado') return sen
+    ? t(`De ${de}, ${q}${pt} representavam os estados, faziam as leis do país e fiscalizavam o governo.`, `In ${de}, ${q}${en} represented the states, made the country’s laws and oversaw the government.`)
+    : t(`De ${de}, ${q}${pt} faziam as leis do país e fiscalizavam o governo.`, `In ${de}, ${q}${en} made the country’s laws and oversaw the government.`)
+  if (d.quando === 'futuro') return sen
+    ? t(`A partir de fevereiro de 2027, ${q}${pt} vão representar os estados, fazer as leis do país e fiscalizar o governo.`, `From February 2027, ${q}${en} will represent the states, make the country’s laws and oversee the government.`)
+    : t(`A partir de fevereiro de 2027, ${q}${pt} vão fazer as leis do país e fiscalizar o governo.`, `From February 2027, ${q}${en} will make the country’s laws and oversee the government.`)
+  return sen
+    ? t(`${q || 'Os '}${pt} representam os estados, fazem as leis do país e fiscalizam o governo.`, `${q || 'The '}${en} represent the states, make the country’s laws and oversee the government.`)
+    : t(`${q || 'Os '}${pt} fazem as leis do país e fiscalizam o governo.`, `${q || 'The '}${en} make the country’s laws and oversee the government.`)
+}
+const trabalhoCongresso = () => [constituicao('art. 48', 'o Congresso faz as leis do país', 'Congress makes the country’s laws'), constituicao('art. 49, X', 'cada Casa fiscaliza o governo', 'each house oversees the government')]
 
 type Lei = 'comum' | 'complementar' | 'pec'
 function EscolheLei({ lei, muda }: { lei: Lei; muda(l: Lei): void }) {

@@ -1,18 +1,21 @@
 import { Fragment, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
+import { cn } from 'cn'
 import { Externo, Fonte, Ir } from '@/componentes/basico'
+import { Dobra, fraseGrande, SaberMais } from '@/componentes/Dobra'
 import { Fatos } from '@/componentes/Gaveta'
-import { Folha, h2de3 } from '@/componentes/Palco'
+import { Folha } from '@/componentes/Palco'
 import { Pilhas } from '@/diagramas/Pilhas'
 import { fatosStf } from '@/lib/fatos'
 import { data, dataLonga, num } from '@/lib/formato'
+import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import { todasAsFontes } from '@/lib/pessoa'
 import { useHistoria } from '@/lib/trajetoria'
 import { url, useMonta } from '@/lib/urls'
 import type { Fontes, MinistroStf, Perfil, Stf as TStf } from '@/lib/tipos'
 import { Mandatos, useRolaAte } from './Pessoa'
-import { TodasAsFontes, Topo } from './Topo'
+import { ListaFontes, Topo } from './Topo'
 import { Trajetoria } from './Trajetoria'
 
 type Votos = { sim?: number; nao?: number; abstencao?: number | null; unanimidade?: boolean }
@@ -63,9 +66,7 @@ function Caminho({ m, d }: { m: MinistroStf; d: TStf }) {
   })
   if (po?.data) passos.push({ nome: t('Posse no STF', 'Swearing-in at the STF'), dia: po.data, fontes: po.fontes, txt: <p>{t(`Tomou posse como ${f ? 'ministra' : 'ministro'} do STF.`, 'Took office as a justice of the STF.')}</p> })
   return (
-    <section id="como-chegou" className="scroll-mt-20">
-      <h2 className={h2de3}>{t(`Como ${f ? 'ela' : 'ele'} chegou ao STF`, `How ${f ? 'she' : 'he'} got to the STF`)}</h2>
-      <ol className="mt-4">
+      <ol>
         {passos.map((x, k) => (
           <li key={x.nome} className="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 pb-7 last:pb-0">
             {k < passos.length - 1 && <span aria-hidden="true" className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-border" />}
@@ -78,7 +79,27 @@ function Caminho({ m, d }: { m: MinistroStf; d: TStf }) {
           </li>
         ))}
       </ol>
-    </section>
+  )
+}
+
+/** O caminho em uma linha: quem escolheu, quem aprovou, quando entrou. O resto está na dobra. */
+function Curto({ m }: { m: MinistroStf }) {
+  const pl = m.senado?.plenario
+  const posse = typeof m.posse === 'string' ? m.posse : m.posse?.data
+  const passos = [
+    m.indicacao?.presidente && { nome: t(`${m.indicacao.presidente} indicou`, `${m.indicacao.presidente} nominated`), dia: m.indicacao.data },
+    pl?.sim != null && { nome: pl.resultado === 'rejeitada' ? t(`O Senado rejeitou: ${num(pl.sim)} a ${num(pl.nao ?? 0)}`, `The Senate rejected: ${num(pl.sim)} to ${num(pl.nao ?? 0)}`) : t(`O Senado aprovou: ${num(pl.sim)} a ${num(pl.nao ?? 0)}`, `The Senate approved: ${num(pl.sim)} to ${num(pl.nao ?? 0)}`), dia: pl.data },
+    posse && { nome: t('Entrou no STF', 'Joined the STF'), dia: posse },
+  ].filter((x) => !!x)
+  return (
+    <ol className="mt-6 grid gap-3 md:grid-cols-3 md:gap-5">
+      {passos.map((x, i) => (
+        <li key={x.nome} className="relative flex items-center gap-3">
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-destaque text-xl font-extrabold text-destaque-texto">{i + 1}</span>
+          <span className="min-w-0"><span className="block text-lg leading-tight font-extrabold text-balance">{x.nome}</span>{x.dia && <span className="block text-muted-foreground">{dataLonga(x.dia)}</span>}</span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -86,7 +107,7 @@ export default function Stf({ p, d }: { p: Perfil; d: TStf }) {
   const m = p as unknown as MinistroStf
   const f = m.genero === 'F'
   const alvo = useLocation().hash.slice(1)
-  useRolaAte(/^(como-chegou|fontes|trajetoria|historico)$/.test(alvo) ? alvo.replace('historico', 'trajetoria') : undefined)
+  useRolaAte(/^(como-chegou|fontes|onde-ver|trajetoria|historico)$/.test(alvo) ? alvo.replace('historico', 'trajetoria') : undefined)
   const { h, erro } = useHistoria(p)
   const monta = useMonta()
   const papel = m.papel === 'presidente' ? t('Preside o STF', 'President of the STF') : m.papel === 'vice' ? t('Vice-presidente do STF', 'Vice President of the STF') : ''
@@ -101,29 +122,28 @@ export default function Stf({ p, d }: { p: Perfil; d: TStf }) {
     <>
       <Topo p={p} tempo={false} sub={[f ? t('Ministra do STF', 'STF justice') : t('Ministro do STF', 'STF justice'), m.turma && t(`${m.turma}ª Turma`, `Panel ${m.turma}`)].filter(Boolean).join(' · ')} chips={[papel, m.decano && t(f ? 'Decana: há mais tempo no STF' : 'Decano: há mais tempo no STF', 'Dean: longest-serving justice')]}>{h && <Mandatos h={h} p={p} />}</Topo>
       <Folha className="text-[0.9375rem]">
-        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1.15fr_1fr]">
-          <Caminho m={m} d={d} />
-          <div className="space-y-10">
-            <section>
-              <h2 className={h2de3}>{t('Quem é', 'Who they are')}</h2>
-              <Fatos lista={fatosStf(m, d)} className="mt-1" />
-            </section>
-            <section>
-              <h2 className={h2de3}>{t(`O que faz ${f ? 'uma ministra' : 'um ministro'} do STF?`, 'What does a justice of the STF do?')}</h2>
-              <p className="mt-1 max-w-prose">{t('Os ministros do STF julgam se as leis e os atos do governo respeitam a Constituição, a lei maior do país. Também julgam alguns casos que a Constituição manda direto para o STF. Eles não são eleitos.', 'STF justices decide whether laws and government acts follow the Constitution, the country’s highest law. They also decide some cases that the Constitution sends straight to the STF. They are not elected.')}</p>
-              <p className="mt-2 flex flex-wrap items-center gap-x-5 text-sm">
-                <Ir para={url.entenda + '#parte-8'} className="min-h-11 content-center font-semibold underline underline-offset-3 md:min-h-8">{t('Entenda quem julga e quem fiscaliza', 'Learn who judges and who oversees')}</Ir>
-                <Fonte de={d.regras?.fontes} />
-              </p>
-            </section>
-          </div>
-        </div>
-        <section className="mt-10 max-w-3xl">
-          <h2 className={h2de3}>{t('Onde ver mais', 'Where to find more')}</h2>
-          <dl className="mt-1 divide-y">
+        <p className={cn(fraseGrande, 'max-w-4xl')}>{t(`O trabalho ${f ? 'de uma ministra' : 'de um ministro'} do STF é julgar se as leis e os atos do governo respeitam a Constituição.`, 'An STF justice’s job is to decide whether laws and government acts follow the Constitution.')}</p>
+        <p className="mt-2 max-w-prose text-lg leading-snug">{t('A Constituição é a lei maior do país. Os ministros do STF não são eleitos.', 'The Constitution is the country’s highest law. STF justices are not elected.')}</p>
+        <Curto m={m} />
+        <p className="mt-2"><Fonte de={[...listaFontes(m.indicacao?.fontes), ...listaFontes(m.senado?.fontes), ...(typeof m.posse === 'string' ? [] : listaFontes(m.posse?.fontes))]} /></p>
+        <SaberMais>
+          <Dobra id="como-chegou" titulo={t(`Como ${f ? 'ela' : 'ele'} chegou ao STF`, `How ${f ? 'she' : 'he'} got to the STF`)} dica={t('O passo a passo, com cada documento.', 'Step by step, with each document.')}><Caminho m={m} d={d} /></Dobra>
+          <Dobra titulo={t('Quem é', 'Who they are')} dica={t('Idade, tempo no STF e quando pode ficar até.', 'Age, time at the STF and when they must leave.')}><Fatos lista={fatosStf(m, d)} className="max-w-3xl" /></Dobra>
+          <Dobra titulo={t(`O que faz ${f ? 'uma ministra' : 'um ministro'} do STF?`, 'What does a justice of the STF do?')}>
+            <p className="max-w-prose text-base">{t('Os ministros do STF julgam se as leis e os atos do governo respeitam a Constituição, a lei maior do país. Também julgam alguns casos que a Constituição manda direto para o STF. Eles não são eleitos.', 'STF justices decide whether laws and government acts follow the Constitution, the country’s highest law. They also decide some cases that the Constitution sends straight to the STF. They are not elected.')}</p>
+            <p className="mt-2 flex flex-wrap items-center gap-x-5 text-sm">
+              <Ir para={url.entenda + '#parte-8'} className="min-h-11 content-center font-semibold underline underline-offset-3 md:min-h-8">{t('Entenda quem julga e quem fiscaliza', 'Learn who judges and who oversees')}</Ir>
+              <Fonte de={d.regras?.fontes} />
+            </p>
+          </Dobra>
+          <Dobra id="trajetoria" titulo={t('A história na política', 'Political history')} dica={t('Os cargos e as eleições, com a fonte.', 'Offices and elections, with the source.')}>
+            <Trajetoria p={p} h={h} erro={erro} sel={h?.atual} para={(x) => monta(url.pessoa(p.id) + (x.hoje || x.futuro ? '' : '&mandato=' + encodeURIComponent(x.id)))} />
+          </Dobra>
+          <Dobra id="onde-ver" titulo={t('Onde ver mais', 'Where to find more')} dica={t('Os links oficiais e o que este site não tem.', 'The official links and what this site does not have.')}>
+          <dl className="max-w-3xl divide-y">
             {onde.map(([u, nome, txt]) => <Fragment key={u}><div className="py-2.5"><dt><Externo href={u} className="font-semibold">{nome}</Externo></dt><dd className="text-sm text-muted-foreground">{txt}</dd></div></Fragment>)}
           </dl>
-          <div className="mt-4 max-w-prose space-y-3 text-sm text-muted-foreground">
+          <div className="mt-4 max-w-prose space-y-3">
             <p>{t('Duas coisas não estão neste site, do mesmo jeito para todos os ministros:', 'Two things are not on this site, in the same way for every justice:')}</p>
             <ul className="list-disc space-y-2 pl-5">
               <li>{t('Os números do gabinete (decisões e processos): o STF publica esses números nos painéis do Corte Aberta, que só funcionam abertos no navegador, sem um arquivo de dados com endereço fixo que este site consiga ler e conferir.', 'The office’s numbers (decisions and cases): the STF publishes them on its Corte Aberta dashboards, which only work in a browser, with no data file at a fixed address that this site could read and check.')}</li>
@@ -131,15 +151,13 @@ export default function Stf({ p, d }: { p: Perfil; d: TStf }) {
             </ul>
             <p>{t('Contar decisões não mostra se elas são boas ou ruins: os casos são muito diferentes uns dos outros.', 'Counting decisions does not show whether they are good or bad: cases are very different from one another.')}</p>
           </div>
-        </section>
-        <section id="trajetoria" className="mt-10 scroll-mt-20">
-          <h2 className={h2de3}>{t('A história na política', 'Political history')}</h2>
-          <Trajetoria p={p} h={h} erro={erro} sel={h?.atual} para={(x) => monta(url.pessoa(p.id) + (x.hoje || x.futuro ? '' : '&mandato=' + encodeURIComponent(x.id)))} />
-        </section>
-        <TodasAsFontes l={todasAsFontes([m, m.papel && d.presidencia.fontes, d.fonteTurmas, d.regras?.fontes])}>
-          <p className="mt-3 text-sm text-muted-foreground">{t(`Conferido no site do STF e nos dados abertos do Senado em ${data(d.conferido)}.`, `Checked on the STF website and in the Senate’s open data on ${data(d.conferido)}.`)}</p>
-          {p.fotoCredito && <p className="text-sm text-muted-foreground">{t('Foto:', 'Photo:')} <span lang="pt-BR">{p.fotoCredito}</span></p>}
-        </TodasAsFontes>
+          </Dobra>
+          <Dobra id="fontes" titulo={t('Todas as fontes desta página', 'All the sources on this page')} dica={t('De onde vem cada informação.', 'Where each piece of information comes from.')}>
+            <ListaFontes l={todasAsFontes([m, m.papel && d.presidencia.fontes, d.fonteTurmas, d.regras?.fontes])} />
+            <p className="mt-3 text-sm text-muted-foreground">{t(`Conferido no site do STF e nos dados abertos do Senado em ${data(d.conferido)}.`, `Checked on the STF website and in the Senate’s open data on ${data(d.conferido)}.`)}</p>
+            {p.fotoCredito && <p className="text-sm text-muted-foreground">{t('Foto:', 'Photo:')} <span lang="pt-BR">{p.fotoCredito}</span></p>}
+          </Dobra>
+        </SaberMais>
       </Folha>
     </>
   )

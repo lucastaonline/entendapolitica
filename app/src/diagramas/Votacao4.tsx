@@ -9,6 +9,7 @@ import { data, norm, num, partido } from '@/lib/formato'
 import { t } from '@/lib/idioma'
 import { glossario, tipoLocal } from '@/lib/tipoProposta'
 import type { Catalogo, Fonte as TipoFonte, Gente, Placar } from '@/lib/tipos'
+import { qualProposta } from '@/lib/votada'
 import { casaCurta, nomeVoto, partesPlacar, resultado, type Casa, type Cat } from '@/lib/votos'
 import { Parada, Setas } from './Caminho'
 import { casaCamara, casaSenado, constituicaoLivro, folhaLei, palacioPlanalto } from './modelosPoderes'
@@ -176,7 +177,7 @@ export function CaminhoLei({ sigla, url, casa, id, noPalco }: { sigla?: string; 
   const votou = useMemo(() => {
     const de = (c?: Catalogo) =>
       Object.entries(c?.votacoes ?? {})
-        .filter(([, v]) => v.proposta === sigla && v.categoria === 'principal')
+        .filter(([, v]) => v.categoria === 'principal' && qualProposta(v, c).sigla === sigla)
         .sort((a, b) => b[1].data.localeCompare(a[1].data) || (b[1].hora ?? '').localeCompare(a[1].hora ?? ''))
     return { camara: de(cam.dado), senado: de(sen.dado) }
   }, [cam.dado, sen.dado, sigla])

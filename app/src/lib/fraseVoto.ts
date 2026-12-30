@@ -1,7 +1,8 @@
 import { norm, num } from './formato'
 import { t } from './idioma'
 import { tipoLocal } from './tipoProposta'
-import type { Placar, Votacao, VotacaoLocal } from './tipos'
+import type { Placar, Votacao, VotacaoLocal, VotacaoResumo } from './tipos'
+import { qualProposta, type Qual } from './votada'
 import type { Casa } from './votos'
 
 /**
@@ -42,6 +43,7 @@ const favor = (p: Placar) => t(`${votos(p.Sim ?? 0)} a favor e ${num(p['Não'] ?
 const simNao = (p: Placar) => t(`${votos(p.Sim ?? 0)} “Sim” e ${num(p['Não'] ?? 0)} “Não”`, `${num(p.Sim ?? 0)} “Yes” and ${num(p['Não'] ?? 0)} “No” votes`)
 const raizDe = (r?: string | null) => (/^aprovad/i.test(r ?? '') ? 'aprovad' : /^(rejeitad|reprovad)/i.test(r ?? '') ? 'rejeitad' : null)
 const NAO_DIZ = () => t('Os dados oficiais não dizem de quantos votos “Sim” esta votação precisava.', 'The official data does not say how many “Yes” votes this one needed.')
+const NAO_DIZ_CASA = () => t('A Casa não diz de quantos votos “Sim” esta votação precisava.', 'The house does not say how many “Yes” votes this one needed.')
 const eng = (raiz: string) => (raiz === 'aprovad' ? 'approved' : 'rejected')
 
 /** "primeiro turno", "(2º Turno)", "Votação em 1º turno": só vale para mudança na Constituição. */
@@ -50,10 +52,14 @@ function turno(desc: string): 1 | 2 | null {
   return m ? (/^(primeir|1)/i.test(m[1]) ? 1 : 2) : null
 }
 
-/** Uma votação da Câmara dos Deputados ou do Senado. */
-export function fraseVoto(d: Votacao, casa: Casa): Frase {
+/** Uma votação da Câmara dos Deputados ou do Senado. `q`: de qual proposta ela é (o número da página pode não ser o do registro). */
+export function fraseVoto(d: Votacao, casa: Casa, q: Qual = qualProposta(d)): Frase {
+  const f = monta(d, casa, q.tipo)
+  return q.mostra ? { ...f, mostra: true } : f
+}
+function monta(d: Votacao, casa: Casa, sigla?: string): Frase {
   const quem = casa === 'camara' ? t('A Câmara', 'The Chamber of Deputies') : t('O Senado', 'The Senate')
-  const o = objeto(d.proposta?.sigla, casa)
+  const o = objeto(sigla, casa)
   const x = d.descricao
   const n = norm(x)
   const raiz = raizDe(d.resultado)
@@ -79,7 +85,7 @@ export function fraseVoto(d: Votacao, casa: Casa): Frase {
     else if (nova) [pt, en, g] = [`uma nova versão de ${o.pt}`, `a new version of ${o.en}`, 'f']
     // com destaques, alguns pedaços ficam para votar à parte
     if (/ressalvad|com excecao d/.test(n)) [pt, en, g] = [`o texto principal ${pt.startsWith('a versão') ? 'd' + pt : 'de ' + pt}`, `the main text of ${en}`, 'm']
-    const tur = /^PEC/i.test(d.proposta?.sigla ?? '') ? turno(x) : null
+    const tur = /^PEC/i.test(sigla ?? '') ? turno(x) : null
     const onde = tur && t(` na ${tur}ª das duas votações ${casa === 'camara' ? 'da Câmara' : 'do Senado'}`, ` in the ${tur === 1 ? 'first' : 'second'} of the ${casa === 'camara' ? 'Chamber’s' : 'Senate’s'} two votes`)
     return {
       oque: t(`${quem} votou ${pt}.`, `${quem} voted on ${en}.`),
@@ -154,6 +160,9 @@ export function fraseVoto(d: Votacao, casa: Casa): Frase {
     if (/calendario especial/.test(n)) return pedido(`um pedido de calendário especial: prazos próprios para votar ${alvo.pt}`, `a request for a special calendar: specific deadlines to vote on ${alvo.en}`)
     if (/encerramento da discussao/.test(n)) return pedido(`um pedido para encerrar o debate sobre ${alvo.pt}`, `a request to end the debate on ${alvo.en}`)
     if (/adiamento da votacao/.test(n)) return pedido(`um pedido para adiar a votação de ${alvo.pt}`, `a request to postpone the vote on ${alvo.en}`)
+    // aqui o próprio pedido é a proposta: o texto dele diz o que foi pedido
+    if (/^(REQ|RQ[SN])\b/.test(sigla ?? ''))
+      return { oque: t(`${quem} votou um requerimento: um pedido feito à própria Casa.`, `${quem} voted on a “requerimento”: a request made to the house itself.`), deu: t(`O pedido foi ${particip(raiz, 'm')}: ${simNao(p)}.`, `The request was ${eng(raiz)}: ${simNao(p)}.`), precisava, nota: semMinimo }
     if (/^(aprovad|rejeitad)o,? o requerimento( n\S* [\d/ de]+)?\s*[.;]/.test(n)) {
       const f = pedido(`um pedido (requerimento) ligado a ${alvo.pt}`, `a request related to ${alvo.en}`)
       return { ...f, nota: t('O registro oficial não diz qual era o pedido. ', 'The official record does not say what the request was. ') + f.nota }
@@ -162,6 +171,14 @@ export function fraseVoto(d: Votacao, casa: Casa): Frase {
   }
   return generica()
 }
+
+/** A mesma frase, para as listas: elas não trazem o mínimo de votos, então só avisam quando o placar parece contradizer o resultado. */
+export function fraseLista(v: VotacaoResumo, casa: Casa, q: Qual = qualProposta(v)): { oque: string; deu: string; nota?: string } {
+  const f = fraseVoto({ ...v, proposta: null } as unknown as Votacao, casa, q)
+  return { oque: f.oque, deu: f.deu, nota: naLista(f) }
+}
+/** Sem o mínimo, a lista não explica: manda abrir. */
+export const naLista = (f: Frase) => (f.nota?.includes(NAO_DIZ()) || f.nota?.includes(NAO_DIZ_CASA()) ? t('O placar sozinho não explica este resultado.', 'The score alone does not explain this result.') : undefined)
 
 /** O que a Casa anotou no registro vem colado ao assunto: aqui os dois se separam. */
 export function semObs(desc: string): { texto: string; obs?: string } {
@@ -226,7 +243,7 @@ export function fraseLocal(v: VotacaoLocal, placar: Placar, nivel: 'estadual' | 
   const contra = (raiz === 'aprovad') !== (placar.Sim ?? 0) > (placar['Não'] ?? 0)
   return {
     oque, deu: t(`Foi ${particip(raiz, g)}${naVez}: ${simNao(placar)}.`, `It was ${eng(raiz)}${naVez}: ${simNao(placar)}.`),
-    nota: contra ? t('A Casa não diz de quantos votos “Sim” esta votação precisava.', 'The house does not say how many “Yes” votes this one needed.') : undefined,
+    nota: contra ? NAO_DIZ_CASA() : undefined,
   }
 }
 
@@ -253,4 +270,10 @@ export function trecho(txt: string, max = 130): string {
   let y = corte.slice(0, corte.lastIndexOf(' '))
   while (solta.test(y)) y = y.replace(solta, '')
   return antes + y + '…'
+}
+
+/** Como a Casa se chama na frase. Algumas Câmaras Municipais se chamam Câmara de Vereadores. */
+export function nomeCurto(casa: string, cidade: boolean, uf?: string) {
+  if (!cidade) return uf === 'DF' ? { nome: 'A Câmara Legislativa', en: 'The Legislative Chamber' } : { nome: 'A Assembleia', en: 'The State Assembly' }
+  return { nome: /de vereadores/i.test(casa) ? 'A Câmara de Vereadores' : 'A Câmara Municipal', en: 'The City Council' }
 }

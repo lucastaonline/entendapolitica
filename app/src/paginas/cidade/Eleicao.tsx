@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Elo, Externo, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
-import { h2de3 } from '@/componentes/Palco'
 import { junta } from '@/componentes/Termo'
 import { lei6766, lei11445, leiDasEleicoes } from '@/diagramas/leis'
 import { laje } from '@/diagramas/iso'
@@ -30,7 +29,6 @@ const cargoNovo = (s: string) => {
   return sup ? t(minuscula(s), sup[1] === '1' ? '1st alternate senator' : '2nd alternate senator') : minuscula(cargo(s))
 }
 
-/** A próxima eleição da cidade em três passos, as eleições fora de época e quem foi eleito em 2026 para outro cargo. */
 /** No lugar da próxima eleição, num mandato que já acabou: a eleição que escolheu quem veio depois. */
 export function DepoisDele({ d, c }: { d: LugarCidade; c: Cidade }) {
   const m = d.termo!
@@ -38,9 +36,8 @@ export function DepoisDele({ d, c }: { d: LugarCidade; c: Cidade }) {
   useDesce(true)
   const hojeEm = !x || x === atual(d.termos)
   return (
-    <section id="proxima-eleicao" className="max-w-prose scroll-mt-6">
-      <h2 className={h2de3}>{t('E depois?', 'And then?')}</h2>
-      <p className="mt-2">
+    <section className="max-w-prose">
+      <p>
         {t(`Este mandato acabou em ${dataLonga(diaAntes(m.fim))}.`, `This term ended on ${dataLonga(diaAntes(m.fim))}.`)}
         {x && ' ' + t(`Quem veio depois foi escolhido na eleição de ${x.eleicao}, para o mandato de ${rotulo(x)}.`, `The next ones were chosen in the ${x.eleicao} election, for the ${rotulo(x)} term.`)}
       </p>
@@ -49,6 +46,7 @@ export function DepoisDele({ d, c }: { d: LugarCidade; c: Cidade }) {
   )
 }
 
+/** A próxima eleição da cidade em três passos, as eleições fora de época e quem foi eleito em 2026 para outro cargo. */
 export function ProximaEleicao({ c }: { c: Cidade }) {
   const { dado: d } = useDados<Municipal>('eleitos/municipal.json')
   const p = d?.proxima
@@ -58,8 +56,8 @@ export function ProximaEleicao({ c }: { c: Cidade }) {
   const { suplementares: sup = [], eleitos2026: e26 = [] } = d.cidades?.[c.ibge] ?? {}
   const mandato = p.mandato.join(t(' a ', ' to '))
   return (
-    <section id="proxima-eleicao" className="scroll-mt-6">
-      <h2 className={h2de3}>{passou ? t(`A eleição de ${p.ano}`, `The ${p.ano} election`) : t('A próxima eleição', 'The next election')}</h2>
+    <section>
+      <h3 className="mb-3 text-lg font-extrabold">{passou ? t(`A eleição de ${p.ano}`, `The ${p.ano} election`) : t('A próxima eleição', 'The next election')}</h3>
       <Passos className="md:grid-cols-3">
         <Passo desenho={votantes} titulo={t(`Domingo, ${dataLonga(p.turno1)}`, `Sunday, ${dataLonga(p.turno1)}`)}>
           {passou
@@ -156,9 +154,8 @@ const Papel = ({ desenho, titulo, children }: { desenho: () => string; titulo: s
 export function Papeis() {
   useDesce(true)
   return (
-    <section id="papeis" className="scroll-mt-6">
-      <h2 className={h2de3}>{t('Quem faz o quê na cidade', 'Who does what in a city')}</h2>
-      <ul className="mt-3 grid gap-5 md:grid-cols-3">
+    <section>
+      <ul className="grid gap-5 md:grid-cols-3">
         <Papel desenho={prefeitura} titulo={t('Prefeito ou prefeita', 'Mayor')}>
           {t('Chefia o governo da cidade. A cidade cuida, por exemplo, das creches e escolas de ensino fundamental, dos postos de saúde, da coleta de lixo, dos ônibus que circulam dentro dela e das ruas e praças.', 'Leads the city government. The city takes care of things like daycare centers and elementary schools, health clinics, garbage collection, the buses that run inside the city, and streets and squares.')}
         </Papel>

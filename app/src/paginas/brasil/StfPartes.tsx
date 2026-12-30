@@ -8,11 +8,11 @@ import { t } from '@/lib/idioma'
 import type { MinistroStf, Stf } from '@/lib/tipos'
 
 /** As regras, passo a passo: da escolha do presidente à aposentadoria. */
-export function ComoStf({ d }: { d: Stf }) {
+export function ComoStf({ d, semTitulo }: { d: Stf; semTitulo?: boolean }) {
   const min = d.maioriaSenado ?? 41, idade = d.idadeLimite ?? 75
   return (
-    <section id="stf-como">
-      <h2 className={h2de3}>{t('Passo a passo: da escolha à aposentadoria', 'Step by step: from the choice to retirement')}</h2>
+    <section id={semTitulo ? undefined : 'stf-como'}>
+      {!semTitulo && <h2 className={h2de3}>{t('Passo a passo: da escolha à aposentadoria', 'Step by step: from the choice to retirement')}</h2>}
       <p className="max-w-3xl text-[0.9375rem] text-muted-foreground">{t(`Ninguém é eleito para o STF. Os juízes do país, em geral, entram por concurso; os ${d.cadeiras} ministros do STF são escolhidos assim:`, `No one is elected to the STF. Judges in Brazil usually get in through a public exam; the ${d.cadeiras} STF justices are chosen like this:`)}</p>
       <Passos className="md:grid-cols-5">
         <Passo desenho={palacioPlanalto} titulo={t('O presidente escolhe', 'The president chooses')}>{t('Uma pessoa brasileira de nascimento, com mais de 35 e menos de 70 anos, que saiba muito de Direito e tenha boa reputação. É o que a Constituição pede.', 'A person who is Brazilian by birth, older than 35 and younger than 70, with deep legal knowledge and a good reputation. That is what the Constitution requires.')}</Passo>
@@ -40,8 +40,7 @@ export function Turmas({ d }: { d: Stf }) {
     </li>
   )
   return (
-    <section id="stf-turmas">
-      <h2 className={h2de3}>{t('Todos juntos ou em Turmas', 'All together or in Chambers')}</h2>
+    <section>
       <p className="max-w-3xl text-[0.9375rem] text-muted-foreground">{t('O STF julga com todos juntos (o Plenário) ou em duas Turmas de 5. Quem preside o STF não fica em Turma.', 'The STF decides with everyone together (the Plenary) or in two Chambers of 5. The President of the STF is not in a Chamber.')} <Fonte de={d.fonteTurmas} /></p>
       <div className="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-[1fr_5fr_5fr] md:gap-x-8">
         {chefe && (
@@ -78,8 +77,7 @@ export function Turmas({ d }: { d: Stf }) {
 export function TrabalhoStf({ d }: { d: Stf }) {
   const x = d.decisoes, l = d.links
   return (
-    <section id="stf-trabalho" className="max-w-3xl space-y-2">
-      <h2 className={h2de3}>{t('O que o STF publica sobre o trabalho dos ministros', 'What the STF publishes about the justices’ work')}</h2>
+    <section className="max-w-3xl space-y-2">
       {x && <p>{t('O tribunal todo tomou ', 'The whole court made ')}<b className="text-lg font-extrabold">{num(x.total)}</b>{t(` decisões em ${x.ano}. `, ` decisions in ${x.ano}. `)}<Fonte de={x.fonte} /></p>}
       <p className="text-[0.9375rem]">{t('Os números de cada gabinete (as decisões e os processos de cada ministro) estão nos painéis do Corte Aberta, do próprio STF. Eles só funcionam abertos no navegador e não têm um arquivo de dados que este site consiga ler e conferir. Por isso, não estão copiados aqui.', 'The numbers for each justice’s office (each justice’s decisions and cases) are on the STF’s own dashboards, called Corte Aberta. They only work when opened in a browser and have no data file that this site could read and check. That is why they are not copied here.')}</p>
       <p className="text-sm text-muted-foreground">{t('Contar decisões não mostra se elas são boas ou ruins: os casos são muito diferentes uns dos outros.', 'Counting decisions does not show whether they are good or bad: cases are very different from one another.')}</p>

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Pointer } from 'lucide-react'
 import { cn } from 'cn'
 import { t } from '@/lib/idioma'
 import { semMovimento } from '@/lib/leitura'
@@ -46,7 +46,7 @@ export function Dobra({ id, titulo, dica, H = 'h2', aberta, children, className 
 
 /** A lista de dobras: "Saber mais" e um assunto por linha. */
 export const SaberMais = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn('mt-10', className)}>
+  <div className={cn('mt-10 not-has-[details]:hidden', className)}>
     <p className="text-sm font-bold text-muted-foreground">{t('Saber mais', 'Learn more')}</p>
     <div className="mt-1 divide-y border-y">{children}</div>
   </div>
@@ -60,3 +60,12 @@ export const linkPontilhado =
   'inline-flex min-h-11 items-center rounded-md px-1 -mx-1 text-base text-left underline decoration-dotted decoration-2 underline-offset-4 outline-none hover:decoration-solid focus-visible:ring-3 focus-visible:ring-ring/60'
 /** A frase que diz, sozinha, do que a tela trata. */
 export const fraseGrande = 'text-[1.625rem] leading-[1.15] font-extrabold tracking-[-0.02em] text-balance md:text-[2.25rem] md:leading-[1.1]'
+/** A mesma frase nas telas que já têm um título em cima (Brasil, Estado, Cidade). */
+export const fraseTela = 'text-[1.375rem] leading-[1.2] font-extrabold tracking-[-0.015em] text-balance md:text-[1.75rem] md:leading-[1.15]'
+/** O que fazer com o desenho: "Toque num prédio…". É a ação principal das telas em que o desenho é o menu. */
+export const Toque = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <p className={cn('flex items-center gap-2.5 text-base leading-snug font-bold md:text-lg', className)}>
+    <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-destaque text-destaque-texto"><Pointer className="size-5" strokeWidth={2.4} /></span>
+    <span>{children}</span>
+  </p>
+)

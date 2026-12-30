@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Aviso, Externo, Fonte } from '@/componentes/basico'
-import { h2de3 } from '@/componentes/Palco'
+import { Dobra } from '@/componentes/Dobra'
 import { Contagem2027, Faixa, JaTomaram, SobreCasa } from '@/componentes/Termo'
 import { acha } from '@/lib/acha'
 import { estaduais, eDF, nomeCasa, type Casa, type LugarEstado } from '@/lib/estado'
@@ -94,12 +94,11 @@ export function OndeVerEstado({ d }: { d: LugarEstado }) {
   ].filter((x) => !!x)
   if (!l.length) return null
   return (
-    <section>
-      <h2 className={h2de3}>{t('Onde conferir', 'Where to check')}</h2>
-      <ul className="mt-3 max-w-xl divide-y border-y text-[0.9375rem]">
+    <Dobra titulo={t('Onde conferir', 'Where to check')} dica={t('Os sites oficiais do estado.', 'The state’s official websites.')}>
+      <ul className="max-w-xl divide-y border-y">
         {l.map((x) => <li key={x.href} className="py-2.5"><Externo href={x.href}>{x.nome}</Externo>{x.nota && <span className="block text-sm text-muted-foreground">{x.nota}</span>}</li>)}
       </ul>
-    </section>
+    </Dobra>
   )
 }
 

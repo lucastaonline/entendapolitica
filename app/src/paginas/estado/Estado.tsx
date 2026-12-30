@@ -5,6 +5,7 @@ import { cabeca } from './cabeca'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { cn } from 'cn'
+import { fraseTela, SaberMais } from '@/componentes/Dobra'
 import { Aviso, Carregando, Falhou, Fonte, Ir, Mais } from '@/componentes/basico'
 import { IconeAssembleia, IconeBrasilia, IconeCidades, IconePalacio, IconeVoto } from '@/componentes/Icones'
 import { aba3, Folha, h2de3, Palco, seletorNoPalco } from '@/componentes/Palco'
@@ -146,14 +147,14 @@ function Votacoes({ d, hoje }: { d: LugarEstado; hoje: string }) {
         <div className="flex items-center gap-4">
           <Blocos qual="votacao" className="w-28! shrink-0 sm:w-36!" />
           <div>
-            <h2 className="text-lg leading-tight font-extrabold md:text-2xl">{t(`Votações da ${nomeCasa(d.uf)}`, `Votes in the ${nomeCasa(d.uf)}`)}</h2>
-            <p className="mt-1 max-w-xl leading-snug text-palco-suave">{t('Em cada votação, os deputados dizem Sim ou Não a uma proposta.', 'In each vote, the deputies say Yes or No to a proposal.')}</p>
+            <h2 className="font-bold text-palco-suave">{t(`Votações da ${nomeCasa(d.uf)}`, `Votes in the ${nomeCasa(d.uf)}`)}</h2>
+            <p className={fraseTela}>{t('Em cada votação, os deputados dizem Sim ou Não a uma proposta.', 'In each vote, the deputies say Yes or No to a proposal.')}</p>
           </div>
         </div>
       </Palco>
       <Folha className="space-y-10 pt-4 md:pt-5">
         {d.carregando && d.quando === 'agora' ? <Carregando /> : <VotosDaAssembleia d={d} hoje={hoje} />}
-        {d.quando === 'agora' && <OndeVerEstado d={d} />}
+        {d.quando === 'agora' && <SaberMais><OndeVerEstado d={d} /></SaberMais>}
       </Folha>
     </>
   )

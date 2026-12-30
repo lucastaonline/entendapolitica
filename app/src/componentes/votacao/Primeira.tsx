@@ -11,11 +11,13 @@ type Props = {
   Titulo: ElementType; H: 'h2' | 'h3'; pagina?: boolean
   sigla?: string | null; quando: ReactNode; frase: Frase
   /** O texto oficial do que foi votado. A tela mostra só um trecho, palavra por palavra. */ texto?: string
+  /** O trecho ainda está sendo conferido. */ espera?: boolean
   /** O que a Casa escreveu sobre esta votação: aparece quando a frase sozinha não basta. */ registro?: ReactNode
+  /** Quando o número da proposta precisa de explicação. */ numero?: ReactNode
   oque?: ReactNode; torres: ReactNode; fontes: ReactNode; aviso?: ReactNode
 }
 /** O alto da janela de uma votação: o que foi votado, o que deu, as torres de votos e um botão. O resto fica nas dobras. */
-export function Primeira({ Titulo, H, pagina, sigla, quando, frase, texto, registro, oque, torres, fontes, aviso }: Props) {
+export function Primeira({ Titulo, H, pagina, sigla, quando, frase, texto, espera, registro, numero, oque, torres, fontes, aviso }: Props) {
   const ancora = (x: string) => (pagina ? x : undefined)
   return (
     <>
@@ -26,6 +28,7 @@ export function Primeira({ Titulo, H, pagina, sigla, quando, frase, texto, regis
         </Titulo>
         <p className="mt-2 text-sm text-muted-foreground sm:text-base">{quando}</p>
       </header>
+      {espera && <div aria-hidden="true" className="mt-3 h-20 max-w-prose animate-pulse border-l-4 border-destaque bg-muted motion-reduce:animate-none" />}
       {texto && (
         <blockquote className="mt-3 max-w-prose border-l-4 border-destaque pl-3 leading-snug sm:text-lg">
           <span lang="pt-BR">“{trecho(texto)}”</span>
@@ -33,6 +36,7 @@ export function Primeira({ Titulo, H, pagina, sigla, quando, frase, texto, regis
         </blockquote>
       )}
       {frase.mostra && registro}
+      {numero && <p className="mt-3 max-w-prose leading-snug">{numero}</p>}
       <p className="mt-1 flex flex-wrap gap-x-6">
         {oque}
         <button type="button" className={linkPontilhado} onClick={() => abreDobra('texto-oficial')}>{t('Ver o texto oficial', 'See the official text')}</button>

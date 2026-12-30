@@ -14,7 +14,8 @@ import type { Fonte as TipoFonte } from '@/lib/tipos'
 import { url, useDesce } from '@/lib/urls'
 import { ampulheta, assinouJunto, duasJuntas, levouEmbora, listaDeApoio, outraEtapa, programa, quemEscreveu, retrato, semClasse, siteEPessoa } from './desenhos'
 import { pagina } from './textoDados'
-import { Abre, ComDesenho, Desenho, Fim, Folha, NestaPagina, Parte, Topo } from './partes'
+import { SaberMais } from '@/componentes/Dobra'
+import { Abre, ComDesenho, Desenho, Fim, Folha, Guardada, Topo } from './partes'
 import { Blocos, nosso, Rico } from './Rico'
 import type { Secao } from './tipos'
 
@@ -34,18 +35,18 @@ export default function Dados() {
           <Passo H="h2" desenho={programa} titulo={t('Um programa busca', 'A program fetches')}>{t('Ele lê esses arquivos sozinho, todo dia de manhã, e guarda o que mudou.', 'It reads these files by itself, every morning, and keeps what changed.')}</Passo>
           <Passo H="h2" desenho={siteEPessoa} titulo={t('Você vê aqui, com a fonte', 'You see it here, with the source')}>{t('O que não vem pronto foi pesquisado à mão, sempre com fonte.', 'What does not come ready-made was researched by hand, always with a source.')}</Passo>
         </Passos>
-        <NestaPagina l={pagina.secoes.slice(0, 5)} />
       </Topo>
       <Folha>
-        <Parte s={fontes}>
-          <Experimente />
+        <Experimente />
+        <SaberMais>
+        <Guardada s={fontes} dica={t('De qual órgão sai cada informação.', 'Which body each piece of information comes from.')}>
           <ul className="mt-4 grid border-b lg:grid-cols-2 lg:gap-x-10">{fontes.itens!.map((i, n) => <ComDesenho key={n} i={i} de={LUGARES[n]} />)}</ul>
-        </Parte>
-        <Parte s={situacao}><Situacoes s={situacao} /></Parte>
-        <Parte s={autor}>
+        </Guardada>
+        <Guardada s={situacao} dica={t('“Virou lei”, “arquivada”, “em andamento”: o que quer dizer cada uma.', '“Became law”, “shelved”, “in progress”: what each one means.')}><Situacoes s={situacao} /></Guardada>
+        <Guardada s={autor}>
           <ul className="mt-4 grid gap-x-10 border-b lg:grid-cols-3">{autor.itens!.map((i, n) => <ComDesenho key={n} i={i} de={[quemEscreveu, assinouJunto, listaDeApoio][n]} />)}</ul>
-        </Parte>
-        <Parte s={limites}>
+        </Guardada>
+        <Guardada s={limites} dica={t('O que não aparece aqui, e por quê.', 'What does not appear here, and why.')}>
           <ul className="mt-4 divide-y border-y">
             {limites.itens!.map((i, n) => (
               <li key={n}>
@@ -55,11 +56,12 @@ export default function Dados() {
               </li>
             ))}
           </ul>
-        </Parte>
-        <Parte s={atualizacao}>
+        </Guardada>
+        <Guardada s={atualizacao}>
           <ul className="mt-4 grid gap-x-10 border-b md:grid-cols-2">{atualizacao.itens!.map((i, n) => <li key={n} className="border-t py-3"><Blocos de={i.corpo} /></li>)}</ul>
-        </Parte>
-        <div className="mt-12 grid grid-cols-[4.5rem_1fr] gap-x-4 sm:grid-cols-[6rem_1fr]"><Desenho de={chaves} /><Parte s={publicos} /></div>
+        </Guardada>
+        <Guardada s={publicos}><Desenho de={chaves} className="mt-3 w-20" /></Guardada>
+        </SaberMais>
         <Fim outra={url.imparcialidade} nome={t('Ver as nossas regras', 'See our rules')} />
       </Folha>
     </>
@@ -72,7 +74,7 @@ function Experimente() {
   const cam = useDados<{ fontes?: TipoFonte[]; atualizado?: string }>(quer ? 'camara.json' : null)
   const sen = useDados<{ fontes?: TipoFonte[] }>(quer ? 'senado.json' : null)
   return (
-    <p className="mt-2 flex min-h-11 flex-wrap items-center gap-x-2">
+    <p className="flex min-h-11 flex-wrap items-center gap-x-2 text-lg font-semibold">
       {t('Experimente com a lista de deputados e senadores:', 'Try it with the list of deputies and senators:')}
       {cam.dado && sen.dado ? <Fonte de={[...listaFontes(cam.dado.fontes), ...listaFontes(sen.dado.fontes)]} atualizado={cam.dado.atualizado} className="text-sm" />
         : cam.erro || sen.erro ? <span role="status">{t('Não deu para carregar agora.', 'Could not load it now.')}</span>

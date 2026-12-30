@@ -6,22 +6,25 @@ import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Carregando, Elo, Falhou, Fonte, Mais } from '@/componentes/basico'
-import { CampoTexto } from '@/componentes/Filtro'
+import { Dobra, fraseTela, SaberMais, Toque } from '@/componentes/Dobra'
+import { CampoTexto, Filtrar } from '@/componentes/Filtro'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
-import { Barra, LinkVotacao, placarTxt } from '@/componentes/Votacoes'
+import { LinhaDeVoto } from '@/componentes/Votacoes'
 import { anoEmMeses, caixaAno, COR_TIPO, maosLevantadas, painelVotos, TIPOS, topoMes, urnaSecreta } from '@/diagramas/modelosVotos'
 import { C } from '@/diagramas/iso'
 import { Iso } from '@/diagramas/pecas'
 import { useDados } from '@/lib/dados'
-import { data, norm, num, quantos } from '@/lib/formato'
+import { norm, num, quantos } from '@/lib/formato'
+import { trecho } from '@/lib/fraseVoto'
 import { useCabecaFixa } from '@/lib/cabeca'
 import { t } from '@/lib/idioma'
 import { cabeca } from './cabeca'
 import type { Catalogo, VotacaoResumo } from '@/lib/tipos'
 import { url, useTrocaParams } from '@/lib/urls'
-import { casaCurta, categoria, fontesNominal, resultado, type Casa } from '@/lib/votos'
+import { qualProposta, siglasDe, type Qual } from '@/lib/votada'
+import { categoria, fontesNominal, type Casa } from '@/lib/votos'
 
-type Linha = VotacaoResumo & { casa: Casa; chave: string; palavras: string[] }
+type Linha = VotacaoResumo & { casa: Casa; chave: string; qual: Qual; palavras: string[] }
 const PASSO = 30
 const RES = { aprovado: /^aprovad/i, rejeitado: /^rejeitad/i } as const
 
@@ -34,9 +37,9 @@ function useTodas() {
     return ([['camara', cam.dado], ['senado', sen.dado]] as const)
       .flatMap(([casa, c]) =>
         Object.entries(c.votacoes).map(([chave, v]): Linha => ({
-          ...v, casa, chave,
+          ...v, casa, chave, qual: qualProposta(v, c),
           // o placar escrito na descrição ("Sim: 300...") atrapalharia a busca por número
-          palavras: norm((v.proposta ?? '') + ' ' + (v.descricao ?? '').replace(/\bSim:? \d[\s\S]*$/i, '')).split(/[^a-z0-9]+/).filter(Boolean),
+          palavras: norm(siglasDe(v) + ' ' + (v.descricao ?? '').replace(/\bSim:? \d[\s\S]*$/i, '')).split(/[^a-z0-9]+/).filter(Boolean),
         })),
       )
       .sort((a, b) => b.data.localeCompare(a.data) || (b.hora ?? '').localeCompare(a.hora ?? '') || a.casa.localeCompare(b.casa))
@@ -95,18 +98,16 @@ export default function Votacoes() {
   return (
     <>
       <Palco className="pt-4 pb-6 md:pt-6">
-        <p className="text-sm text-palco-suave">{t('Câmara dos Deputados e Senado Federal', 'Chamber of Deputies and Federal Senate')}</p>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight md:text-3xl">{t('Como o Congresso votou', 'How Congress voted')}</h1>
-        <p className="mt-1 max-w-prose leading-snug text-palco-suave">
-          {t('Aqui estão todas as votações em que o voto de cada um ficou registrado no Plenário, desde fevereiro de 2023.', 'Here are all the votes in which each member’s vote was recorded in the full house, since February 2023.')}
-        </p>
+        <h1 className="font-bold text-palco-suave">{t('Como o Congresso votou', 'How Congress voted')}</h1>
+        <p className={cn(fraseTela, 'mt-0.5 max-w-3xl')}>{t('Veja como cada deputado federal e cada senador votou, desde fevereiro de 2023.', 'See how each federal deputy and each senator voted, since February 2023.')}</p>
         {!lista ? <div className="h-72" /> : <Anos lista={lista} f={f} anos={anos} troca={troca} />}
       </Palco>
       <Folha>
         <section id="todas" className="scroll-mt-4">
           <h2 className={h2de3}>{t('Todas as votações', 'All the votes')}</h2>
-          <div className="mt-3 grid grid-cols-2 gap-2 *:min-w-0 md:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] [&_select]:w-full">
-            <CampoTexto className="max-md:col-span-2" valor={q} muda={escreve} rotulo={t('Procurar (ex.: PEC 45, urgência)', 'Search (e.g. PEC 45, urgência)')} />
+          <div className="mt-3 grid gap-2 *:min-w-0 max-md:grid-cols-[1fr_auto] md:grid-cols-[minmax(0,2fr)_minmax(0,4fr)] [&_select]:w-full">
+            <CampoTexto valor={q} muda={escreve} rotulo={t('Procurar (ex.: PEC 45, urgência)', 'Search (e.g. PEC 45, urgência)')} />
+            <Filtrar ativos={[f.casa, f.ano, f.cat, f.res].filter(Boolean).length} className="grid grid-cols-2 gap-2 *:min-w-0 max-md:col-span-2 md:grid-cols-4">
             <NativeSelect className="w-full" aria-label={t('Casa', 'House')} value={f.casa} onChange={(e) => troca({ casa: e.target.value })}>
               <NativeSelectOption value="">{t('As duas Casas', 'Both houses')}</NativeSelectOption>
               <NativeSelectOption value="camara">{t('Câmara', 'Chamber')}</NativeSelectOption>
@@ -125,6 +126,7 @@ export default function Votacoes() {
               <NativeSelectOption value="aprovado">{t('Aprovado', 'Approved')}</NativeSelectOption>
               <NativeSelectOption value="rejeitado">{t('Rejeitado', 'Rejected')}</NativeSelectOption>
             </NativeSelect>
+            </Filtrar>
           </div>
           {!lista ? <div className="mt-4"><Carregando linhas={8} /></div> : (
             <>
@@ -140,42 +142,32 @@ export default function Votacoes() {
               <div className="mt-4"><Mais resta={achadas.length - n} passo={PASSO} mais={() => setN(n + PASSO)} /></div>
             </>
           )}
-          <div className="mt-4 max-w-prose space-y-2 text-sm text-muted-foreground">
-            <p>{t('Votar “Sim” não é bom e votar “Não” não é ruim: depende do que estava sendo votado. E um “Sim” num pedido ou numa mudança não é o mesmo que um “Sim” no texto inteiro. Abra cada votação para entender.', 'Voting “Yes” is not good and voting “No” is not bad: it depends on what was being voted on. Also, a “Yes” on a request or on a change is not the same as a “Yes” on the whole bill. Open each vote to understand it.')}</p>
-            <p>{t('“Outro”: presidia a sessão, estava ausente, de licença ou em missão oficial. No Senado, a lista traz todos os senadores; na Câmara, só quem registrou voto.', '“Other”: was presiding over the session, was absent, on leave or on an official mission. In the Senate, the list has all the senators; in the Chamber, only those who registered a vote. The descriptions are official texts in Portuguese.')}</p>
-          </div>
         </section>
-        <Nominal />
-        <Categorias />
-        <section id="fontes" className="mt-10 max-w-prose scroll-mt-4 space-y-2 text-[0.9375rem]">
-          <h2 className={h2de3}>{t('De onde vem isso', 'Where this comes from')}</h2>
-          <p>
-            {t('As votações vêm dos dados abertos da Câmara dos Deputados e do Senado Federal.', 'The votes come from the open data of the Chamber of Deputies and the Federal Senate.')}{' '}
-            <Fonte de={fontes} atualizado={atualizado} />
-          </p>
-          <p className="flex flex-wrap gap-x-5"><Elo para={url.dados}>{t('Veja de onde vem cada informação', 'See where each piece of information comes from')}</Elo><Elo para={url.imparcialidade}>{t('Como cuidamos da imparcialidade', 'How we stay impartial')}</Elo></p>
-        </section>
+        <SaberMais>
+          <Dobra titulo={t('Como ler estas votações?', 'How to read these votes')} dica={t('O que o “Sim” e o “Não” querem dizer.', 'What “Yes” and “No” mean.')}>
+            <div className="max-w-prose space-y-3">
+              <p>{t('Votar “Sim” não é bom e votar “Não” não é ruim: depende do que estava sendo votado. E um “Sim” num pedido ou numa mudança não é o mesmo que um “Sim” no texto inteiro. Abra cada votação para entender.', 'Voting “Yes” is not good and voting “No” is not bad: it depends on what was being voted on. Also, a “Yes” on a request or on a change is not the same as a “Yes” on the whole bill. Open each vote to understand it.')}</p>
+              <p>{t('“Outro”: presidia a sessão, estava ausente, de licença ou em missão oficial. No Senado, a lista traz todos os senadores; na Câmara, só quem registrou voto.', '“Other”: was presiding over the session, was absent, on leave or on an official mission. In the Senate, the list has all the senators; in the Chamber, only those who registered a vote. The descriptions are official texts in Portuguese.')}</p>
+            </div>
+          </Dobra>
+          <Dobra id="nominal" titulo={t('Por que o voto de cada um só aparece em algumas?', 'Why does each member’s vote only appear in some?')} dica={t('Existem três jeitos de votar.', 'There are three ways of voting.')}><Nominal /></Dobra>
+          <Dobra id="categorias" titulo={t('Sobre o que é cada votação', 'What each vote is about')} dica={t('As quatro etiquetas desta lista.', 'The four labels of this list.')}><Categorias /></Dobra>
+          <Dobra id="fontes" titulo={t('De onde vem isso?', 'Where does this come from?')}>
+            <div className="max-w-prose space-y-2">
+              <p>
+                {t('As votações vêm dos dados abertos da Câmara dos Deputados e do Senado Federal. Aqui estão todas as votações em que o voto de cada um ficou registrado no Plenário, desde fevereiro de 2023.', 'The votes come from the open data of the Chamber of Deputies and the Federal Senate. Here are all the votes in which each member’s vote was recorded in the full house, since February 2023.')}
+              </p>
+              <p className="flex flex-wrap gap-x-5"><Elo para={url.dados}>{t('Veja de onde vem cada informação', 'See where each piece of information comes from')}</Elo><Elo para={url.imparcialidade}>{t('Como cuidamos da imparcialidade', 'How we stay impartial')}</Elo></p>
+            </div>
+          </Dobra>
+        </SaberMais>
+        <Fonte de={fontes} atualizado={atualizado} className="mt-4 block" />
       </Folha>
     </>
   )
 }
 
-function LinhaTodas({ v }: { v: Linha }) {
-  const r = resultado(v.resultado, v.descricao)
-  return (
-    <li className="relative grid gap-x-8 gap-y-2 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[1fr_15rem] sm:items-center sm:px-2">
-      <div className="min-w-0">
-        <p className="text-sm text-muted-foreground">{casaCurta(v.casa)} · {data(v.data)} · {categoria(v.categoria).nome}</p>
-        <LinkVotacao casa={v.casa} chave={v.chave} className="linha-inteira text-base font-semibold">{v.proposta ? <span lang="pt-BR">{v.proposta}</span> : t('Votação no Plenário', 'Vote in the full house')}</LinkVotacao>
-        <p lang="pt-BR" className="mt-0.5 line-clamp-3 text-sm text-pretty text-muted-foreground">{v.descricao}</p>
-      </div>
-      <div className="text-sm">
-        <p className="mb-1.5 flex justify-between gap-3"><span className="font-semibold">{r.txt}</span><span className="shrink-0 text-right text-muted-foreground tabular-nums">{placarTxt(v.placar)}</span></p>
-        <Barra placar={v.placar} />
-      </div>
-    </li>
-  )
-}
+const LinhaTodas = ({ v }: { v: Linha }) => <LinhaDeVoto casa={v.casa} chave={v.chave} v={v} qual={v.qual} extra={categoria(v.categoria).nome} texto={<span lang="pt-BR">“{trecho(v.descricao ?? '', 150)}”</span>} />
 
 // ---------- quantas votações em cada mês ----------
 /** Quatro anos lado a lado, um bloco por mês. Tocar num ano mostra só as dele; os outros filtros mudam a altura dos blocos. */
@@ -197,8 +189,9 @@ function Anos({ lista, f, anos, troca }: { lista: Linha[]; f: Filtros; anos: str
   const nomeMes = (i: number) => new Date(2023, i, 15).toLocaleDateString(t('pt-BR', 'en-US'), { month: 'long' })
   return (
     <section aria-labelledby="titulo-anos" className="mt-4">
-      <h2 id="titulo-anos" className="text-lg font-extrabold">{t('Quantas votações em cada mês?', 'How many votes in each month?')}</h2>
-      <p className="text-sm text-palco-suave">{t('Cada bloco é um mês, de janeiro a dezembro. Quanto mais alto, mais votações. Toque num ano para ver só as dele.', 'Each block is a month, from January to December. The taller it is, the more votes. Tap a year to see only its votes.')}</p>
+      <h2 id="titulo-anos" className="sr-only">{t('Quantas votações em cada mês?', 'How many votes in each month?')}</h2>
+      <Toque>{t('Toque num ano para ver as votações dele.', 'Tap a year to see its votes.')}</Toque>
+      <p className="mt-1.5 text-sm text-palco-suave">{t('Cada bloco é um mês, de janeiro a dezembro. Quanto mais alto, mais votações.', 'Each block is a month, from January to December. The taller it is, the more votes.')}</p>
       <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 md:grid-cols-4 md:gap-x-5">
         {anos.map((a) => {
           const meses = porAno.get(a)!
@@ -243,9 +236,8 @@ function Nominal() {
     [urnaSecreta, t('Votação secreta', 'Secret vote'), t('Usada em poucos casos que as regras dizem, como quando o Senado escolhe algumas autoridades. Só o resultado é divulgado. Essas também não estão aqui.', 'Used in a few cases set by the rules, such as when the Senate chooses some authorities. Only the result is announced, so these votes are not on this page either.')],
   ] as const
   return (
-    <section id="nominal" className="mt-12 scroll-mt-4">
-      <h2 className={h2de3}>{t('Por que o voto de cada um só aparece em algumas?', 'Why does each member’s vote only appear in some?')}</h2>
-      <p className="mt-1 max-w-prose text-[0.9375rem] text-muted-foreground">{t('Na Câmara e no Senado, existem três jeitos de votar. Só em um deles fica registrado o voto de cada um: a votação nominal.', 'There are three ways of voting in the Chamber and in the Senate. Only in one of them is each member’s vote recorded: the roll-call vote.')} <Fonte de={fontesNominal} /></p>
+    <section>
+      <p className="max-w-prose text-[0.9375rem] text-muted-foreground">{t('Na Câmara e no Senado, existem três jeitos de votar. Só em um deles fica registrado o voto de cada um: a votação nominal.', 'There are three ways of voting in the Chamber and in the Senate. Only in one of them is each member’s vote recorded: the roll-call vote.')} <Fonte de={fontesNominal} /></p>
       <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3">
         {jeitos.map(([desenho, nome, txt]) => (
           <li key={nome} className="flex items-center gap-4 md:block">
@@ -260,9 +252,8 @@ function Nominal() {
 function Categorias() {
   const fontes = TIPOS.flatMap((c) => categoria(c).fontes)
   return (
-    <section id="categorias" className="mt-12 scroll-mt-4">
-      <h2 className={h2de3}>{t('Sobre o que é cada votação', 'What each vote is about')}</h2>
-      <p className="mt-1 max-w-prose text-[0.9375rem] text-muted-foreground">{t('Uma proposta costuma passar por várias votações no mesmo dia. Para a lista ficar mais fácil de entender, cada uma ganha uma destas quatro etiquetas, a partir da descrição oficial.', 'A bill usually goes through several votes on the same day. To make the list easier to read, each vote gets one of these four labels, based on its official description.')}</p>
+    <section>
+      <p className="max-w-prose text-[0.9375rem] text-muted-foreground">{t('Uma proposta costuma passar por várias votações no mesmo dia. Para a lista ficar mais fácil de entender, cada uma ganha uma destas quatro etiquetas, a partir da descrição oficial.', 'A bill usually goes through several votes on the same day. To make the list easier to read, each vote gets one of these four labels, based on its official description.')}</p>
       <dl className="mt-3 grid gap-x-10 gap-y-4 md:grid-cols-2">
         {TIPOS.map((c) => (
           <div key={c}>

@@ -2,11 +2,13 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { cn } from 'cn'
 import { Carregando, Falhou, Fonte, Mais } from '@/componentes/basico'
+import { Toque } from '@/componentes/Dobra'
 import { Iso } from '@/diagramas/pecas'
 import { alturaTorre, torre } from '@/diagramas/Pilhas'
 import { useDados } from '@/lib/dados'
 import { data, num } from '@/lib/formato'
-import { campo, oficial, t } from '@/lib/idioma'
+import { fraseLocal, naLista, nomeCurto, trecho } from '@/lib/fraseVoto'
+import { campo, t } from '@/lib/idioma'
 import type { Placar, VotacaoLocal, VotacoesCidade } from '@/lib/tipos'
 import { useMonta, useVer } from '@/lib/urls'
 import { catVoto } from '@/lib/votos'
@@ -50,16 +52,18 @@ const LADO = 2
 /** As votações de uma Assembleia ou Câmara Municipal: torres do Sim e do Não na mesma escala. Tocar abre a votação inteira. */
 export function ComVotos({ arquivo }: { arquivo: string }) {
   const { dado: d, erro } = useDados<VotacoesCidade>(arquivo)
-  const [n, setN] = useState(9)
+  const [n, setN] = useState(6)
   const teto = useMemo(() => alturaTorre(Math.max(9, ...(d?.votacoes ?? []).map((v) => { const p = placarLocal(v); return Math.max(p.Sim ?? 0, p['Não'] ?? 0) })), LADO), [d])
   if (erro) return <Falhou erro={erro} />
   if (!d) return <Carregando linhas={4} />
   const cabem = d.votacoes.length
+  const cidade = arquivo.includes('/camaras/')
+  const casa = nomeCurto(d.casa ?? '', cidade, d.uf)
   return (
     <div>
-      <p className="max-w-prose text-sm text-muted-foreground">{t('Cada cubo é um voto. Toque numa votação para ver como cada pessoa votou.', 'Each cube is one vote. Tap a vote to see how each person voted.')}</p>
-      <ul className="mt-1 grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
-        {d.votacoes.slice(0, n).map((v) => <Cartao key={v.id} v={v} teto={teto} />)}
+      <Toque>{t('Toque numa votação para ver como cada pessoa votou.', 'Tap a vote to see how each person voted.')}</Toque>
+      <ul className="mt-1 grid gap-x-10 md:grid-cols-2">
+        {d.votacoes.slice(0, n).map((v) => <Cartao key={v.id} v={v} teto={teto} nivel={cidade ? 'municipal' : 'estadual'} casa={casa} />)}
       </ul>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
         <Mais resta={cabem - n} passo={12} mais={() => setN(n + 12)} />
@@ -73,8 +77,9 @@ export function ComVotos({ arquivo }: { arquivo: string }) {
   )
 }
 
-function Cartao({ v, teto }: { v: VotacaoLocal; teto: number }) {
+function Cartao({ v, teto, nivel, casa }: { v: VotacaoLocal; teto: number; nivel: 'estadual' | 'municipal'; casa: { nome: string; en: string } }) {
   const p = placarLocal(v)
+  const f = fraseLocal(v, p, nivel, casa)
   const [sim, nao] = [p.Sim ?? 0, p['Não'] ?? 0]
   const svgs = useMemo(() => [torre([{ cat: 'Sim', n: sim }], LADO), torre([{ cat: 'Não', n: nao }], LADO)], [sim, nao])
   return (
@@ -89,12 +94,10 @@ function Cartao({ v, teto }: { v: VotacaoLocal; teto: number }) {
         ))}
       </span>
       <div className="min-w-0 flex-1 self-center">
-        <p className="text-sm text-muted-foreground">{data(v.data)}</p>
-        <LinkLocal id={v.id} className="linha-inteira font-bold">
-          {v.proposta ? <span lang="pt-BR">{v.proposta}</span> : t('Votação no Plenário', 'Vote in the full house')}: {v.resultado ? oficial('resultado', v.resultado).toLowerCase() : t('resultado não informado', 'result not reported')}
-          <span className="sr-only">, {num(sim)} {t('Sim', 'Yes')}, {num(nao)} {t('Não', 'No')}</span>
-        </LinkLocal>
-        <p lang="pt-BR" className="mt-0.5 line-clamp-3 text-sm leading-snug text-muted-foreground">{v.ementa || v.descricao}</p>
+        <p className="text-sm text-muted-foreground">{data(v.data)}{v.proposta && <> · <span lang="pt-BR">{v.proposta}</span></>}</p>
+        <LinkLocal id={v.id} className="linha-inteira text-lg leading-snug font-bold text-balance">{f.oque}</LinkLocal>
+        <p className="mt-0.5 leading-snug font-semibold">{f.deu}{naLista(f) && <span className="block text-sm font-normal text-muted-foreground">{naLista(f)}</span>}</p>
+        {(v.ementa || v.descricao) && <p lang="pt-BR" className="mt-0.5 line-clamp-3 text-[0.9375rem] leading-snug text-muted-foreground">“{trecho(v.ementa || v.descricao || '')}”</p>}
       </div>
     </li>
   )

@@ -1,8 +1,9 @@
 import { url } from '@/lib/urls'
 import { Vizinhas } from '@/componentes/Vizinhas'
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, type ReactNode } from 'react'
 import { cn } from 'cn'
 import { Aviso, Carregando, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
+import { Dobra, fraseTela, SaberMais, Toque } from '@/componentes/Dobra'
 import { Folha, h2de3, Palco, seletorNoPalco } from '@/componentes/Palco'
 import { Perto } from '@/componentes/Perto'
 import { SeletorMandato } from '@/componentes/SeletorMandato'
@@ -23,6 +24,11 @@ const ProximaEleicao = lazy(() => import('@/paginas/cidade/Eleicao').then((m) =>
 const DepoisDele = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ default: m.DepoisDele })))
 const Papeis = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ default: m.Papeis })))
 const trocar4 = 'h-9 rounded-full border-white/30 bg-palco-2 font-bold text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto aria-expanded:bg-assento-2/60 aria-expanded:text-palco-texto max-sm:flex-1 dark:bg-palco-2'
+
+/** O que está numa dobra fechada só é baixado quando ela abre. */
+const Tarde = ({ altura, children }: { altura: string; children: ReactNode }) => (
+  <Perto altura={altura}><Suspense fallback={<div style={{ height: altura }} />}>{children}</Suspense></Perto>
+)
 
 /** "Quem cuida de quê na cidade?": a cidade em blocos de um lado; do outro, quem governa e quem faz as leis, e o que um pede ao outro. */
 export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
@@ -49,9 +55,12 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
           <SeletorMandato termos={d.termos} termo={d.termo} modo={d.passado ? 'passado' : 'agora'} className={cn('shrink-0', seletorNoPalco)} />
         </div>
         {carregando ? <div className="h-96" /> : d.antes?.semDado ? <div className="mt-5 max-w-2xl"><SemDado d={d} c={c} /></div> : (
+          <>
+          <h2 className={cn(fraseTela, 'mt-3 max-w-3xl')}>{t('A prefeitura cuida da cidade. A Câmara Municipal faz as leis.', 'The city government runs the city. The City Council makes the laws.')}</h2>
           <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <section aria-labelledby="cuida">
-              <h2 id="cuida" className="text-lg leading-tight font-extrabold md:text-xl">{t('Quem cuida de quê na cidade?', 'Who takes care of what in the city?')}</h2>
+              <h3 id="cuida" className="sr-only">{t('Quem cuida de quê na cidade?', 'Who takes care of what in the city?')}</h3>
+              <Toque>{t('Toque num bloco para ver quem cuida dele.', 'Tap a block to see who takes care of it.')}</Toque>
               <CenaCidade
                 className="mt-1"
                 mais={{
@@ -59,7 +68,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
                   camara: n > 0 && <p><b>{gente(n)}</b> {t('nesta cidade. A Constituição põe um limite, que vai de 9 nas cidades pequenas até 55 nas maiores.', 'in this city. The Constitution sets a limit, from 9 in small cities to 55 in the biggest.')}</p>,
                 }}
               />
-              <p className="text-sm text-palco-suave">{t('Toque num bloco. Azul é com a cidade; cinza é com o estado. O desenho é igual para todas as cidades.', 'Tap a block. Blue is up to the city; gray is up to the state. The drawing is the same for every city.')}</p>
+              <p className="text-sm text-palco-suave">{t('Azul é com a cidade; cinza é com o estado. O desenho é igual para todas as cidades.', 'Blue is up to the city; gray is up to the state. The drawing is the same for every city.')}</p>
             </section>
             <div className="min-w-0">
               <section id="governo-cidade" aria-label={t('Quem governa a cidade', 'Who governs the city')} className="grid scroll-mt-6 grid-cols-2 gap-x-4">
@@ -96,6 +105,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
               )}
             </div>
           </div>
+          </>
         )}
       </Palco>
       <Folha className="space-y-10">
@@ -124,23 +134,28 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
               {!!d.antes?.notas.camara.length && <Aviso className="mt-3 max-w-3xl">{d.antes.notas.camara.map((x) => <p key={x}>{x}</p>)}</Aviso>}
               <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{avisoTermo(d) || (!d.passado && avisoCidade(c))} {!d.passado && <Fonte de={x2.flatMap((x) => x.fontes)} />}</p>
             </section>
-            <section id="votacoes" className="scroll-mt-6 text-[0.9375rem]">
-              <h2 className={cn(h2de3, 'mb-3')}>{t('Como votaram na Câmara Municipal', 'How the City Council voted')}</h2>
-              {d.passado ? <VotosAntes c={c} /> : <VotosDaCamara c={c} />}
-            </section>
-            {!d.passado && c.prefeito?.executivo && (
-              <section className="text-[0.9375rem]">
-                <h2 className={cn(h2de3, 'mb-3')}>{t('Leis que a prefeitura assinou', 'Laws the mayor signed')}</h2>
-                <LeisAssinadas p={{ ...c.prefeito, tipo: 'pref' } as Perfil} />
-              </section>
-            )}
           </>
         )}
-        {!d.passado && <SobreCasa i={c.vereadores.infoCasa} plural={t('vereadores', 'councilors')} />}
-        <OndeConferir c={c} titulo={h2de3} />
-        <Perto altura={d.passado ? '34rem' : '60rem'} partes={['proxima-eleicao', 'papeis']}>
-          <Suspense fallback={<div className={d.passado ? 'h-[34rem]' : 'h-[60rem]'} />}>{d.passado ? <DepoisDele d={d} c={c} /> : <ProximaEleicao c={c} />}<Papeis /></Suspense>
-        </Perto>
+        <SaberMais>
+          {!carregando && !d.antes?.semDado && (
+            <Dobra id="votacoes" titulo={t('Como votaram na Câmara Municipal', 'How the City Council voted')} dica={!d.passado && c.vereadores.infoCasa?.cobertura?.votacoes ? t('O voto de cada vereador.', 'Each councilor’s vote.') : undefined}>
+              {d.passado ? <VotosAntes c={c} /> : <VotosDaCamara c={c} />}
+            </Dobra>
+          )}
+          {!d.passado && c.prefeito?.executivo && (
+            <Dobra titulo={t('Leis que a prefeitura assinou', 'Laws the mayor signed')}>
+              <LeisAssinadas p={{ ...c.prefeito, tipo: 'pref' } as Perfil} />
+            </Dobra>
+          )}
+          <Dobra id="papeis" titulo={t('Quem faz o quê na cidade', 'Who does what in a city')} dica={t('O prefeito, o vice e os vereadores.', 'The mayor, the vice mayor and the councilors.')}>
+            <Tarde altura="24rem"><Papeis /></Tarde>
+          </Dobra>
+          <Dobra id="proxima-eleicao" titulo={d.passado ? t('E depois?', 'And then?') : t('Quando é a eleição?', 'When is the election?')} dica={d.passado ? t('Quem veio depois deste mandato.', 'Who came after this term.') : t('A data, as eleições fora de época e quem daqui foi eleito para outro cargo.', 'The date, special elections and who from here was elected to another office.')}>
+            <Tarde altura={d.passado ? '8rem' : '24rem'}>{d.passado ? <DepoisDele d={d} c={c} /> : <ProximaEleicao c={c} />}</Tarde>
+          </Dobra>
+          {!d.passado && <SobreCasa i={c.vereadores.infoCasa} plural={t('vereadores', 'councilors')} />}
+          <OndeConferir c={c} />
+        </SaberMais>
         <Rumo c={c} />
       </Folha>
       <Vizinhas rotulo={t('Antes e depois', 'Before and after')} antes={{ n: 3, nome: nomeUf(c.uf), para: url.estado(c.uf) }} />

@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { ComoStf, TrabalhoStf, Turmas } from '@/paginas/brasil/StfPartes'
 import { useDesce } from '@/lib/urls'
 import { cn } from 'cn'
-import { Aviso, Carregando, Externo, Falhou, Fonte, Foto, Elo, LinkPessoa } from '@/componentes/basico'
-import { Folha, h2de3, Palco } from '@/componentes/Palco'
+import { Carregando, Externo, Falhou, Fonte, Foto, Elo, LinkPessoa } from '@/componentes/basico'
+import { Dobra, fraseTela, SaberMais, Toque } from '@/componentes/Dobra'
+import { Folha, Palco } from '@/componentes/Palco'
 import { useDados } from '@/lib/dados'
-import { dataLonga, hoje, num } from '@/lib/formato'
+import { dataLonga, hoje, num, quantos } from '@/lib/formato'
 import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import type { MinistroStf, Stf, Vaga } from '@/lib/tipos'
@@ -28,12 +29,16 @@ export default function Stf4() {
   if (!d) return <><Palco className="h-[34rem]"><span /></Palco><Folha><Carregando linhas={8} /></Folha></>
   const todos: Escolha[] = [...d.ministros.map((m) => ({ m })), ...d.vagas.map((v) => ({ v }))]
   const e = todos.find((x) => chave(x) === qual) ?? todos[0]
+  const n = d.ministros.length
+  const i = e.v?.indicacoes[0]
+  const votou = [e.m?.senado, i].find((x) => x?.plenario)
+  const quem = e.m?.nome ?? i?.nome
   return (
     <>
       <Palco className="pt-3 pb-5 md:pt-4">
-        <h2 className="text-lg font-extrabold md:text-xl">{t('Como alguém chega ao STF?', 'How does someone get to the Supreme Court?')}</h2>
-        <p className="max-w-prose text-pretty">{t('O STF é o tribunal mais alto do Brasil. A principal tarefa dele é proteger a Constituição, a lei maior do país. Os ministros do STF não são eleitos.', 'The STF is Brazil’s highest court. Its main job is to protect the Constitution, the country’s highest law. Its justices are not elected.')} <Fonte de={[constituicao('art. 102', 'o que o STF faz: guardar a Constituição', 'what the STF does: guard the Constitution'), constituicao('art. 101', 'quem escolhe os ministros do STF', 'who chooses the justices')]} className="text-palco-suave" /></p>
-        <p className="mt-1.5 text-sm text-palco-suave">{t(`São ${d.cadeiras ?? todos.length} cadeiras. Toque numa para ver o caminho da pessoa.`, `There are ${d.cadeiras ?? todos.length} seats. Tap one to see that person’s path.`)}</p>
+        <h2 className={cn(fraseTela, 'max-w-4xl')}>{t('O STF é o tribunal mais alto do Brasil. Ele cuida para que todos respeitem a Constituição, a lei maior do país.', 'The STF is Brazil’s highest court. It makes sure everyone respects the Constitution, the country’s highest law.')}</h2>
+        <p className="mt-2 text-lg">{t(`São ${n} ministros${d.vagas.length ? ` e ${quantos(d.vagas.length, 'cadeira vazia', 'cadeiras vazias', '', '')}` : ''}. Eles não são eleitos.`, `There are ${n} justices${d.vagas.length ? ` and ${quantos(d.vagas.length, '', '', 'empty seat', 'empty seats')}` : ''}. They are not elected.`)} <Fonte de={[constituicao('art. 102', 'o que o STF faz: guardar a Constituição', 'what the STF does: guard the Constitution'), constituicao('art. 101', 'quem escolhe os ministros do STF', 'who chooses the justices')]} className="text-base text-palco-suave" /></p>
+        <Toque className="mt-3 mb-3">{t('Toque numa pessoa para ver como ela chegou lá.', 'Tap a person to see how they got there.')}</Toque>
         <ul id="stf-ministros" className="mt-2 grid scroll-mt-24 grid-cols-6 gap-1.5 md:grid-cols-11 md:gap-2">
           {todos.map((x) => (
             <li key={chave(x)}>
@@ -49,24 +54,28 @@ export default function Stf4() {
         <div role="status" className="sr-only">{e.m ? t(`Caminho de ${e.m.nome}`, `${e.m.nome}’s path`) : t('Caminho da cadeira vazia', 'Path of the vacant seat')}</div>
         <Caminho key={chave(e)} e={e} d={d} />
       </Palco>
-      <Folha>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div>
-            <h2 className={h2de3}>{t('Até quando cada um pode ficar?', 'How long may each one stay?')}</h2>
-            <p className="text-sm text-muted-foreground">{t('Até o dia em que faz 75 anos. Quem chega lá primeiro aparece antes.', 'Until the day they turn 75. Whoever gets there first comes first.')} <Fonte de={listaFontes(d.ministros[0]?.aposentadoria?.fontes).slice(0, 1)} /></p>
-          </div>
-          <DesenhoOuLista modo={modo} muda={muda} />
-        </div>
-        {modo === 'lista' ? <div className="mt-3"><TabelaStf d={d} /></div> : <Tempo d={d} />}
-        {d.vagas.length > 0 && modo !== 'lista' && d.vagas.map((v) => <Aviso key={v.de} className="mt-5 max-w-3xl"><CadeiraVazia v={v} d={d} /></Aviso>)}
-        <div className="mt-10 space-y-10">
-          <ComoStf d={d} />
-          <Turmas d={d} />
-          <TrabalhoStf d={d} />
-          <div className="max-w-3xl space-y-1 text-sm text-muted-foreground">
-            <p>{t('As cadeiras estão na ordem oficial do STF. Quem indicou cada um é só um dado: o site não agrupa ninguém por isso.', 'The seats are in the STF’s official order. Who nominated each one is just a fact: the site does not group anyone by it.')} <Elo para="/entenda.html#parte-8">{t('Quem julga e quem fiscaliza', 'Who judges and who oversees')}</Elo></p>
-            <Fonte de={d.fontes} atualizado={d.conferido} />
-          </div>
+      <Folha className="pt-0">
+        <SaberMais>
+          {votou && (
+            <Dobra titulo={t(`Como o Senado votou no nome de ${quem}?`, `How did the Senate vote on ${quem}?`)} dica={t('Primeiro uma comissão, depois os 81 senadores. O voto é secreto.', 'First a committee, then all 81 senators. The ballot is secret.')}>
+              <NoSenado s={votou} min={votou.minimoSim ?? d.maioriaSenado ?? 41} />
+            </Dobra>
+          )}
+          {d.vagas.map((v) => <Dobra key={v.de} titulo={t('Por que há uma cadeira vazia?', 'Why is there an empty seat?')} dica={t(`Era de ${v.de}.`, `It was ${v.de}’s.`)}><div className="max-w-3xl"><CadeiraVazia v={v} d={d} semTitulo /></div></Dobra>)}
+          <Dobra id="stf-como" titulo={t('Da escolha à aposentadoria, passo a passo', 'From the choice to retirement, step by step')} dica={t('Quem pode ser ministro, quem escolhe e quem aprova.', 'Who can be a justice, who chooses and who approves.')}><ComoStf d={d} semTitulo /></Dobra>
+          <Dobra titulo={t('Até quando cada um pode ficar?', 'How long may each one stay?')} dica={t('Até o dia em que faz 75 anos.', 'Until the day they turn 75.')} aberta={modo === 'lista'}>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p className="text-muted-foreground">{t('Quem chega lá primeiro aparece antes.', 'Whoever gets there first comes first.')} <Fonte de={listaFontes(d.ministros[0]?.aposentadoria?.fontes).slice(0, 1)} /></p>
+              <DesenhoOuLista modo={modo} muda={muda} />
+            </div>
+            {modo === 'lista' ? <div className="mt-3"><TabelaStf d={d} /></div> : <Tempo d={d} />}
+          </Dobra>
+          {!!d.turmas?.length && <Dobra id="stf-turmas" titulo={t('Todos juntos ou em Turmas', 'All together or in Chambers')} dica={t('Os casos são julgados por todos ou por grupos de 5.', 'Cases are decided by everyone or by groups of 5.')}><Turmas d={d} /></Dobra>}
+          <Dobra id="stf-trabalho" titulo={t('Quantas decisões o STF toma?', 'How many decisions does the STF make?')} dica={t('O que o tribunal publica sobre o próprio trabalho.', 'What the court publishes about its own work.')}><TrabalhoStf d={d} /></Dobra>
+        </SaberMais>
+        <div className="mt-6 max-w-3xl space-y-1 text-sm text-muted-foreground">
+          <p>{t('As cadeiras estão na ordem oficial do STF. Quem indicou cada um é só um dado: o site não agrupa ninguém por isso.', 'The seats are in the STF’s official order. Who nominated each one is just a fact: the site does not group anyone by it.')} <Elo para="/entenda.html#parte-8">{t('Quem julga e quem fiscaliza', 'Who judges and who oversees')}</Elo></p>
+          <Fonte de={d.fontes} atualizado={d.conferido} />
         </div>
       </Folha>
     </>
@@ -101,13 +110,10 @@ function Caminho({ e, d }: { e: Escolha; d: Stf }) {
         desenho={casaSenado} titulo={t('Senado', 'Senate')}
         torres={partes.length > 0 && <Pilhas partes={partes} total={81} minimo={min} largura="w-[3.9rem] md:w-[4.6rem]" className="flex-nowrap gap-x-1.5 letrona:max-sm:flex-wrap" />}
       >
-        {s?.ccj?.sim != null && (
-          <p className="mb-1.5 text-sm text-palco-suave">{t(`Antes, em ${dataLonga(s.ccj.data)}, uma comissão (a CCJ) ouviu a pessoa em público e votou em segredo: `, `Before that, on ${dataLonga(s.ccj.data)}, a committee (the CCJ) heard the nominee in public and voted by secret ballot: `)}<b className="text-palco-texto">{placar({ ...s.ccj, nao: s.ccj.unanimidade && !s.ccj.nao ? undefined : s.ccj.nao })}</b>{s.ccj.unanimidade && t(', sem nenhum voto contra', ', with no votes against')}.</p>
-        )}
         {pl ? (
           <>
             <p className="text-lg leading-tight font-extrabold">{nao ? t('Não aprovou', 'Did not approve') : t('Aprovou', 'Approved')} <span className="text-sm font-normal text-palco-suave">{t('em', 'on')} {dataLonga(pl.data)}</span></p>
-            <p className="text-sm text-palco-suave">{t(`Cada cubo é um voto. A placa amarela marca os ${num(min)} “Sim” precisos. O voto é secreto: não se sabe como cada senador votou.`, `Each cube is one vote. The yellow plate marks the ${num(min)} “Yes” needed. The ballot is secret: nobody knows how each senator voted.`)} {s?.url && <Externo href={s.url}>{t('Ver no Senado', 'See at the Senate')}</Externo>}</p>
+            <p className="text-sm text-palco-suave">{t(`Precisava de ${num(min)} “Sim”: é a placa amarela.`, `It needed ${num(min)} “Yes”: the yellow plate.`)}</p>
           </>
         ) : <p className="text-sm text-palco-suave">{t('Ainda não votou.', 'Has not voted yet.')}</p>}
       </Parada>
@@ -128,6 +134,19 @@ function Caminho({ e, d }: { e: Escolha; d: Stf }) {
           <p className="text-sm text-palco-suave">{t(`era de ${e.v!.de}`, `it was ${e.v!.de}’s`)}</p>
         </Parada>
       )}
+    </div>
+  )
+}
+/** Os detalhes da votação no Senado: a comissão, o voto secreto e a página oficial. */
+function NoSenado({ s, min }: { s: NonNullable<MinistroStf['senado']>; min: number }) {
+  return (
+    <div className="max-w-prose space-y-3">
+      {s.ccj?.sim != null && (
+        <p>{t(`Em ${dataLonga(s.ccj.data)}, uma comissão (a CCJ) ouviu a pessoa em público e votou em segredo: `, `On ${dataLonga(s.ccj.data)}, a committee (the CCJ) heard the nominee in public and voted by secret ballot: `)}<b>{placar({ ...s.ccj, nao: s.ccj.unanimidade && !s.ccj.nao ? undefined : s.ccj.nao })}</b>{s.ccj.unanimidade && t(', sem nenhum voto contra', ', with no votes against')}.</p>
+      )}
+      {s.plenario && <p>{t(`Em ${dataLonga(s.plenario.data)}, o Senado inteiro votou: `, `On ${dataLonga(s.plenario.data)}, the full Senate voted: `)}<b>{placar(s.plenario)}</b>. {t(`Eram precisos pelo menos ${num(min)} votos “Sim”: mais da metade dos 81 senadores.`, `At least ${num(min)} “Yes” votes were needed: more than half of the 81 senators.`)}</p>}
+      <p>{t('O voto é secreto: não se sabe como cada senador votou. Cada cubo do desenho é um voto.', 'The ballot is secret: nobody knows how each senator voted. Each cube in the drawing is one vote.')}</p>
+      <p className="flex flex-wrap items-center gap-x-6">{s.url && <Externo href={s.url}>{t('Ver no Senado', 'See at the Senate')}</Externo>}<Fonte de={s.fontes} /></p>
     </div>
   )
 }

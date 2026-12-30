@@ -8,9 +8,10 @@ import { t } from '@/lib/idioma'
 import { cabeca } from './cabecaRegras'
 import { url, useDesce } from '@/lib/urls'
 import { alfabeto, mesmaCor, numeroExplicado, quemEscreveu, regua } from './desenhos'
-import { Abre, ComDesenho, Fim, Folha, NestaPagina, Parte, Topo } from './partes'
+import { Dobra, fraseTela, SaberMais } from '@/componentes/Dobra'
+import { Abre, ComDesenho, Desenho, Fim, Folha, Guardada, Parte, Topo } from './partes'
 import { pagina } from './textoRegras'
-import { Blocos, Rico } from './Rico'
+import { Blocos, nosso, Rico } from './Rico'
 import type { Bloco, Secao } from './tipos'
 
 const DESENHOS = [regua, noticia, alfabeto, mesmaCor, balanca, quemEscreveu, numeroExplicado, megafone]
@@ -29,33 +30,43 @@ export default function Regras() {
   const [promessa, regras, naoFaz, texto, avisar] = pagina.secoes
   return (
     <>
-      <Topo p={pagina}><NestaPagina l={pagina.secoes.slice(1)} /></Topo>
+      <Topo p={pagina} />
       <Folha>
-        <Parte s={promessa} />
+        <section id={promessa.id} className="scroll-mt-4">
+          <h2 className="font-bold text-muted-foreground">{nosso(promessa.titulo)}</h2>
+          <div className={fraseTela + ' mt-1 max-w-4xl [&_strong]:font-extrabold'}><Blocos de={promessa.resto!.slice(0, 1)} /></div>
+        </section>
         <Parte s={regras}>
-          <ul className="mt-4 grid border-b lg:grid-cols-2 lg:gap-x-10">
+          <ul className="mt-4 divide-y border-y">
             {regras.itens!.map((i, n) => {
               const o = ondeVer(i.corpo)
               const corte = o < 0 ? i.corpo.length : o
               return (
-                <ComDesenho key={n} i={i} de={DESENHOS[n]}>
+                <li key={n}>
+                  <Abre titulo={<><Desenho de={DESENHOS[n]} className="w-16" /><h3 className="flex-1 text-lg leading-tight font-extrabold">{nosso(i.titulo!)}</h3></>}>
+                  <div className="max-w-3xl space-y-3 pt-1 pb-5 text-base md:pl-19">
                   <Blocos de={i.corpo.slice(0, corte)} />
                   {o >= 0 && <Abre titulo={t('Onde ver', 'Where to see it')}><div className="space-y-2 pb-1 text-[0.9375rem]"><Blocos de={[semRotulo(i.corpo[o]), ...i.corpo.slice(o + 1)].filter((b) => !Array.isArray(b) || b[0])} /></div></Abre>}
-                </ComDesenho>
+                  </div>
+                  </Abre>
+                </li>
               )
             })}
           </ul>
         </Parte>
-        <Parte s={naoFaz}>
+        <SaberMais>
+        <Dobra titulo={t('Ser imparcial é deixar todo mundo empatado?', 'Does being impartial mean everyone comes out even?')} dica={t('Não. É usar a mesma régua para todos.', 'No. It means using the same ruler for everyone.')}><div className="max-w-3xl text-base"><Blocos de={promessa.resto!.slice(1)} /></div></Dobra>
+        <Guardada s={naoFaz}>
           <ul className="mt-4 grid gap-x-10 md:grid-cols-2">
             {naoFaz.itens!.flatMap((i) => i.corpo).flatMap((b) => ('lista' in b ? b.lista : Array.isArray(b) ? [b] : [])).map((b) => (
               <li key={b[0]} className="flex gap-3 border-t py-3"><Ban aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" /><p className="min-w-0"><Rico de={b} /></p></li>
             ))}
           </ul>
-        </Parte>
-        <Parte s={texto}>
+        </Guardada>
+        <Guardada s={texto}>
           <ul className="mt-4 grid gap-x-10 border-b lg:grid-cols-3">{texto.itens!.map((i, n) => <ComDesenho key={n} i={i} de={TEXTO_OFICIAL[n]} />)}</ul>
-        </Parte>
+        </Guardada>
+        </SaberMais>
         <Avisar s={avisar} />
         <Fim outra={url.dados} nome={t('Ver de onde vêm os dados', 'See where the data comes from')} />
       </Folha>

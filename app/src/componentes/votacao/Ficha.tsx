@@ -9,8 +9,9 @@ import { fraseVoto } from '@/lib/fraseVoto'
 import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import { motivo } from '@/lib/motivos'
-import type { Fonte as TFonte, Gente, Orientacao, Placar, Votacao } from '@/lib/tipos'
+import type { Catalogo, Fonte as TFonte, Gente, Orientacao, Placar, Votacao } from '@/lib/tipos'
 import { url } from '@/lib/urls'
+import { naPagina, nomeDaVotacao, notaDoNumero, precisaDasOutras, qualProposta } from '@/lib/votada'
 import { casaCurta, casaNome, CATS, categoria, catVoto, COR, fontesNominal, fontesOrientacao, nomeVoto, quorum, TOTAL, type Cat, type Casa } from '@/lib/votos'
 import { Primeira } from './Primeira'
 import { corDe, nomePartido, Quem, useQuem, type Eleitor } from './Quem'
@@ -81,6 +82,9 @@ export const NotaVoto = ({ obstrucao }: { obstrucao?: boolean }) => (
 export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: string; Titulo: ElementType; pagina?: boolean; /** avisa a página quando os dados chegam */ abre?(d: Votacao): void }) {
   const { dado: d, erro } = useDados<Votacao>(`votacoes/${casa}/${id}.json`)
   // o rosto e a página de cada um vêm da lista de quem está em exercício hoje
+  // sem número no registro, só as outras votações da mesma página dizem se o texto guardado nela é o que foi votado
+  const falta = !!d && precisaDasOutras(d)
+  const outras = useDados<Catalogo>(falta ? `votacoes/${casa}.json` : null)
   const { dado: hoje } = useDados<{ membros: Gente[] }>(d && `${casa}.json`)
   const f = useQuem()
   const { aba, mostra, pede, dentro } = useAbas(pagina)
@@ -122,7 +126,11 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
 
   const H = pagina ? 'h2' : 'h3'
   const ancora = (x: string) => (pagina ? x : undefined)
-  const frase = fraseVoto(d, casa)
+  const semLista = falta && !outras.dado
+  const visto = qualProposta(d, outras.dado)
+  const qual = semLista ? { ...visto, cita: false } : visto
+  const numero = notaDoNumero(qual, casa)
+  const frase = fraseVoto(d, casa, qual)
   const q = quorum(d, casa)
   const c = categoria(d.categoria)
   const faltou = casa === 'camara' ? TOTAL.camara - d.placar.total : 0
@@ -139,10 +147,11 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
   return (
     <div className="px-4 pb-10 sm:px-8">
       <Primeira
-        Titulo={Titulo} H={H} pagina={pagina} sigla={d.proposta?.sigla} frase={frase} texto={d.proposta?.ementa}
+        Titulo={Titulo} H={H} pagina={pagina} sigla={nomeDaVotacao(qual, d.categoria)} frase={frase} texto={qual.cita ? qual.ementa : undefined} espera={semLista && !outras.erro}
+        numero={numero && !qual.cita && <>{numero} {qual.pagina && d.proposta?.url && <Externo href={d.proposta.url}>{t('Abrir essa página', 'Open that page')}</Externo>}</>}
         quando={`${casaNome(casa)}, ${dataLonga(d.data)}`}
         registro={<p className="mt-3 max-w-prose leading-snug"><span lang="pt-BR">“{d.descricao}”</span><span className="block text-sm text-muted-foreground">{t('Descrição oficial da votação', 'Official description of the vote (in Portuguese)')}</span></p>}
-        oque={<Suspense>{d.proposta?.sigla && <OQueE sigla={d.proposta.sigla} casa={casa} />}</Suspense>}
+        oque={<Suspense>{qual.sigla && <OQueE sigla={qual.sigla} casa={casa} />}</Suspense>}
         torres={<Suspense fallback={<div className="h-60" />}><Torres placar={d.placar} total={TOTAL[casa]} minimo={d.quorum?.minimoSim} cat={f.voto} escolhe={escolhe} /></Suspense>}
         fontes={<Fonte de={fontes} atualizado={d.atualizado} className="text-base" />}
         aviso={d.aviso && t(
@@ -182,9 +191,9 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
 
         <Dobra id="texto-oficial" H={H} titulo={t('O que diz o texto oficial?', 'What does the official text say?')} dica={t('As palavras da Casa, inteiras, e os links dela.', 'The house’s own words, in full, and its links.')}>
           <div className="max-w-prose space-y-3">
-            {d.proposta?.ementa && (
+            {qual.cita && qual.ementa && (
               <p className="leading-relaxed">
-                <Longo txt={d.proposta.ementa} />
+                <Longo txt={qual.ementa} />
                 <span className="mt-0.5 block text-sm text-muted-foreground">{t('Texto oficial (ementa)', 'Official summary (ementa, in Portuguese)')}</span>
               </p>
             )}
@@ -192,9 +201,11 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
               <span lang="pt-BR">{d.descricao}</span>
               <span className="mt-0.5 block text-sm text-muted-foreground">{t('Descrição oficial da votação', 'Official description of the vote (in Portuguese)')}</span>
             </p>
+            {numero && <p>{numero}</p>}
             <p className="flex flex-wrap gap-x-5 *:inline-block *:py-2.5">
               <Externo href={d.url}>{casa === 'senado' ? t('Ver esta votação no site do Senado', 'See this vote on the Senate website') : t('Ver esta votação no site da Câmara', 'See this vote on the Chamber of Deputies website')}</Externo>
-              {d.proposta?.url && <Externo href={d.proposta.url}>{t('Ver a proposta', 'See the proposal')}</Externo>}
+              {qual.url && qual.cita && <Externo href={qual.url}>{t('Ver a proposta', 'See the proposal')}</Externo>}
+              {qual.pagina && d.proposta?.url && <Externo href={d.proposta.url}>{t(`Ver a ${naPagina(qual.pagina)}`, `See the ${naPagina(qual.pagina)}`)}</Externo>}
             </p>
             {casa === 'camara' && d.url.includes('presenca-comissoes') && (
               <p className="text-sm text-muted-foreground">{t('No site da Câmara, escolha esta votação na lista da sessão.', 'On the Chamber’s website, choose this vote in the session’s list.')}</p>
@@ -233,9 +244,9 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
           </div>
         </Dobra>
 
-        {d.proposta?.sigla && (
+        {qual.sigla && (
           <Dobra id="caminho" H={H} titulo={t('Por onde a proposta passa?', 'Where does the proposal go?')} dica={t('O caminho até valer, com as outras votações dela.', 'The path until it applies, with its other votes.')}>
-            <Suspense fallback={<div className="h-60" />}><CaminhoLei sigla={d.proposta.sigla} url={d.proposta.url} casa={casa} id={id} /></Suspense>
+            <Suspense fallback={<div className="h-60" />}><CaminhoLei sigla={qual.sigla} url={qual.url} casa={casa} id={id} /></Suspense>
           </Dobra>
         )}
 
@@ -350,7 +361,7 @@ function Orientacoes({ l, casa, H, id }: { l: Orientacao[]; casa: Casa; H: 'h3' 
     </section>
   )
 }
-export const tituloVotacao = (d: Votacao, casa: Casa) => `${t('Votação', 'Vote')}${d.proposta?.sigla ? ' ' + d.proposta.sigla : ''} (${data(d.data)}, ${casaCurta(casa)})`
+export const tituloVotacao = (d: Votacao, casa: Casa) => `${t('Votação', 'Vote')}${((s) => (s ? ' ' + s : ''))(nomeDaVotacao(qualProposta(d), d.categoria))} (${data(d.data)}, ${casaCurta(casa)})`
 
 /** Texto oficial: quando é muito comprido, começa cortado, com um botão para ler inteiro. */
 export function Longo({ txt }: { txt: string }) {

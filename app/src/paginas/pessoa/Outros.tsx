@@ -1,4 +1,5 @@
 import { Aviso, Externo, Fonte } from '@/componentes/basico'
+import { Dobra, SaberMais } from '@/componentes/Dobra'
 import { gastosEmConferencia } from '@/lib/fatos'
 import { dinheiro } from '@/lib/formato'
 import { listaFontes } from '@/lib/gente'
@@ -40,13 +41,18 @@ export function Gastos({ p }: { p: Perfil }) {
   const nome = campo(g.nome, g.nome_en)
   return (
     <div>
-      <p className="text-3xl font-extrabold tracking-tight tabular-nums">{dinheiro(g.total)}</p>
-      <p>{t('gastos', 'spent')} {quando}</p>
-      {g.mandatoTotal != null && <p className="mt-1 text-muted-foreground">{dinheiro(g.mandatoTotal)} {t('desde', 'since')} {mesAno(g.desde ?? '2023-02')}</p>}
-      {nome && <p className="mt-3 max-w-prose"><b>{t('O que entra aqui:', 'What is counted here:')}</b> <span lang={idioma.en && !g.nome_en ? 'pt-BR' : undefined}>{nome}</span></p>}
-      <p className="mt-3 max-w-prose">{verba} {t('Gastar mais ou menos não quer dizer, sozinho, trabalhar mais ou menos.', 'Spending more or less does not, on its own, mean working more or less.')} {frase('obs', g.obs, g.obs_en)}</p>
+      <p className="text-4xl leading-tight font-extrabold tracking-tight tabular-nums md:text-5xl">{dinheiro(g.total)}</p>
+      <p className="text-lg font-semibold">{t('gastos', 'spent')} {quando}</p>
+      <p className="mt-2 max-w-prose text-base">
+        {local
+          ? t('Esse dinheiro paga despesas do trabalho, como escritório, combustível e divulgação. Não é salário.', 'This money pays for work expenses, such as offices, fuel and publicity. It is not a salary.')
+          : t('Esse dinheiro paga despesas do trabalho, como passagens, escritório e divulgação. Não é salário.', 'This money pays for work expenses, such as flights, offices and publicity. It is not a salary.')}{' '}
+        {t('Gastar mais ou menos não quer dizer, sozinho, trabalhar mais ou menos.', 'Spending more or less does not, on its own, mean working more or less.')}
+      </p>
+      {g.mandatoTotal != null && <p className="mt-2 text-muted-foreground">{t('Ao todo:', 'In total:')} {dinheiro(g.mandatoTotal)} {t('desde', 'since')} {mesAno(g.desde ?? '2023-02')}</p>}
+      {!!tipos.length && <h3 className="mt-7 text-lg font-extrabold">{t('No que foi gasto', 'What it was spent on')}</h3>}
       {tipos.length ? (
-        <ul className="mt-5 max-w-3xl space-y-3">
+        <ul className="mt-2 max-w-3xl space-y-3 text-base">
           {tipos.map((x) => (
             <li key={x.tipo}>
               <p className="flex justify-between gap-6">
@@ -61,6 +67,15 @@ export function Gastos({ p }: { p: Perfil }) {
         </ul>
       ) : <p className="mt-4">{t('A Casa não separa estes gastos por tipo: aqui aparecem só os totais.', 'The legislature does not break this spending down by type: only the totals are shown here.')}</p>}
       <Fonte de={g.fonte} atualizado={p.atualizado} className="mt-5 block" />
+      <SaberMais>
+        <Dobra titulo={t('Que dinheiro é esse?', 'What is this money?')} dica={t('Quem pode usar, qual é o limite e o que entra nesta conta.', 'Who can use it, what the limit is and what is counted here.')}>
+          <div className="max-w-prose space-y-3">
+            <p>{verba}</p>
+            {nome && <p><b>{t('O que entra aqui:', 'What is counted here:')}</b> <span lang={idioma.en && !g.nome_en ? 'pt-BR' : undefined}>{nome}</span></p>}
+            {g.obs && <p>{frase('obs', g.obs, g.obs_en)}</p>}
+          </div>
+        </Dobra>
+      </SaberMais>
     </div>
   )
 }

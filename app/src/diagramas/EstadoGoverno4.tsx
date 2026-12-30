@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
 import { cn } from 'cn'
 import { Aviso, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
-import { Folha, h2de3, Palco } from '@/componentes/Palco'
+import { Dobra, fraseTela, SaberMais, Toque } from '@/componentes/Dobra'
+import { Folha, Palco } from '@/componentes/Palco'
 import { eDF, estadualUm, estaduais, lugarTxt, type Chefe, type LugarEstado } from '@/lib/estado'
 import { num, partido } from '@/lib/formato'
 import { campo, t } from '@/lib/idioma'
@@ -33,9 +34,11 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
   return (
     <>
       <Palco className="pt-3 pb-4 md:pt-4">
-        <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <h2 className={cn(fraseTela, 'max-w-3xl')}>{df ? t('O governador cuida do Distrito Federal. A Câmara Legislativa faz as leis.', 'The governor runs the Federal District. The Legislative Chamber makes the laws.') : t('O governador cuida do estado. A Assembleia faz as leis.', 'The governor runs the state. The State Assembly makes the laws.')}</h2>
+        <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <section aria-labelledby="cuida" className="max-lg:order-2">
-            <h2 id="cuida" className="text-lg leading-tight font-extrabold md:text-xl">{df ? t('Quem cuida de quê no Distrito Federal?', 'Who takes care of what in the Federal District?') : t('Quem cuida de quê no estado?', 'Who takes care of what in the state?')}</h2>
+            <h3 id="cuida" className="sr-only">{df ? t('Quem cuida de quê no Distrito Federal?', 'Who takes care of what in the Federal District?') : t('Quem cuida de quê no estado?', 'Who takes care of what in the state?')}</h3>
+            <Toque>{t('Toque num bloco para ver quem cuida dele.', 'Tap a block to see who takes care of it.')}</Toque>
             <CenaEstado
               uf={d.uf} className="mt-1"
               mais={{
@@ -44,7 +47,7 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
                 cidades: !df && <Link to={para('cidade')} className="font-bold underline underline-offset-3">{t('Escolher a cidade', 'Choose a city')}</Link>,
               }}
             />
-            <p className="text-sm text-palco-suave">{t('Toque num bloco. Azul é com o estado; cinza é com outros. O desenho é igual para todos os estados.', 'Tap a block. Blue is up to the state; gray is up to others. The drawing is the same for every state.')}</p>
+            <p className="text-sm text-palco-suave">{t('Azul é com o estado; cinza é com outros. O desenho é igual para todos os estados.', 'Blue is up to the state; gray is up to others. The drawing is the same for every state.')}</p>
           </section>
           <div className="min-w-0">
             {x2.length === 0 ? <div className="text-foreground"><JaTomaram hoje={para('governo', true)} /></div> : (
@@ -99,14 +102,15 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
           </p>
           <Fonte de={[...fontes, df ? constituicao('arts. 28 e 32', 'o governador e o vice do Distrito Federal', 'the governor and vice governor of the Federal District') : constituicao('art. 28', 'o governador e o vice, por 4 anos', 'the governor and the vice governor, for 4 years')]} atualizado={d.quando === 'agora' ? d.hoje?.atualizado : d.quando === 'futuro' ? d.eleitos?.atualizado : undefined} className="mt-1 block text-sm" />
         </section>
-        {extras?.executivo && (
-          <section className="text-[0.9375rem]">
-            <h2 className={cn(h2de3, 'mb-3')}>{t('Leis e vetos do governador', 'The governor’s laws and vetoes')}</h2>
-            <LeisAssinadas p={{ ...gov, ...extras, tipo: 'gov', uf: d.uf } as Perfil} />
-          </section>
-        )}
-        <OndeVerEstado d={d} />
         {d.quando === 'agora' && d.hoje?.aviso && <Aviso><p>{campo(d.hoje.aviso, d.hoje.aviso_en)}</p></Aviso>}
+        <SaberMais>
+          {extras?.executivo && (
+            <Dobra titulo={t('Leis e vetos do governador', 'The governor’s laws and vetoes')} dica={t('Vetar é dizer “não” a uma lei, inteira ou em parte.', 'To veto is to say “no” to a law, in whole or in part.')}>
+              <LeisAssinadas p={{ ...gov, ...extras, tipo: 'gov', uf: d.uf } as Perfil} />
+            </Dobra>
+          )}
+          <OndeVerEstado d={d} />
+        </SaberMais>
       </Folha>
     </>
   )

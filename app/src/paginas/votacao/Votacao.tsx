@@ -7,6 +7,7 @@ import { idioma, t } from '@/lib/idioma'
 import type { Votacao as TVotacao } from '@/lib/tipos'
 import { useTrilha } from '@/lib/trilha'
 import { url } from '@/lib/urls'
+import { nomeDaVotacao, qualProposta } from '@/lib/votada'
 import { casaCurta, type Casa } from '@/lib/votos'
 import { cabeca } from './cabeca'
 
@@ -17,7 +18,7 @@ export default function Votacao() {
   const id = q.get('id') ?? ''
   const vale = /^(camara|senado)$/.test(casa ?? '') && /^[\w-]+$/.test(id)
   const [d, setD] = useState<TVotacao | null>(null)
-  const sobre = d && (d.proposta?.sigla ?? t('Votação no Plenário', 'Vote in the full house'))
+  const sobre = d && (nomeDaVotacao(qualProposta(d), d.categoria) ?? t('Votação no Plenário', 'Vote in the full house'))
   const senado = casa === 'senado'
   useCabeca(
     d ? t(`Votação ${sobre} (${data(d.data)}, ${casaCurta(casa)})`, `Vote on ${sobre} (${data(d.data)}, ${casaCurta(casa)})`) : cabeca.titulo[+idioma.en],

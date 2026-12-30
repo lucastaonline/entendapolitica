@@ -1,11 +1,12 @@
 import { lazy, Suspense, useMemo } from 'react'
 import { cn } from 'cn'
 import { Aviso, Carregando, Falhou, Fonte, Foto, LinkPessoa, Selo2026 } from '@/componentes/basico'
+import { fraseTela, Toque } from '@/componentes/Dobra'
 import { CampoTexto } from '@/componentes/Filtro'
 import { JaTomaram } from '@/componentes/Termo'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { dataLonga, norm, partido, quantos } from '@/lib/formato'
-import type { Brasil } from '@/lib/gente'
+import { rotulo, type Brasil } from '@/lib/gente'
 import { campo, t } from '@/lib/idioma'
 import { useDesce } from '@/lib/urls'
 import type { Ministerio } from '@/lib/tipos'
@@ -27,7 +28,12 @@ export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
   return (
     <>
       <Palco className="pt-3 pb-2 md:pt-4">
-        <h2 className="sr-only">{t('Quem escolhe quem', 'Who chooses whom')}</h2>
+        <h2 className={cn(fraseTela, 'mb-4 max-w-4xl')}>
+          {d.quando === 'passado' && d.termo ? t(`Quem governou o Brasil de ${rotulo(d.termo)}`, `Who governed Brazil in ${rotulo(d.termo)}`)
+            : d.quando === 'futuro' ? t(`Quem vai governar o Brasil a partir de ${d.termo?.id}`, `Who will govern Brazil from ${d.termo?.id}`)
+              : t('O presidente governa o Brasil. Os ministros ajudam, cada um em um assunto.', 'The president governs Brazil. The ministers help, each with one subject.')}{' '}
+          {d.quando === 'agora' && <Fonte de={[constituicao('art. 76', 'o presidente governa, com a ajuda dos ministros', 'the president governs, with the help of the ministers')]} className="text-base font-normal tracking-normal text-palco-suave" />}
+        </h2>
         <div className="grid items-center gap-x-3 gap-y-1 lg:grid-cols-[11.5rem_auto_1fr]">
           <div className="grid grid-cols-[120px_1fr] items-center gap-x-4 lg:block lg:text-center">
             <Iso svg={eleitores} caixa="-46 -14 92 73" className="sobe" />
@@ -101,7 +107,7 @@ const curto = (m: Ministerio) => {
 }
 
 function Ministerios({ desde }: { desde?: string }) {
-  const { l, erro, q, setQ, total, atualizado, deQuando } = useMinisterios()
+  const { l, erro, q, setQ, atualizado, deQuando } = useMinisterios()
   const [modo, muda] = useModo()
   const todos = useMinisteriosAz()
   useDesce(!!todos)
@@ -112,7 +118,7 @@ function Ministerios({ desde }: { desde?: string }) {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
           <h2 id="ministerios" className={h2de3}>{t('Cada ministro cuida de um assunto', 'Each minister takes care of one subject')}</h2>
-          <p className="text-sm text-muted-foreground">{t(`${total ?? ''} blocos, de A a Z. Toque num para ver quem comanda.`, `${total ?? ''} blocks, A to Z. Tap one to see who heads it.`)}</p>
+          <Toque className="mt-2">{t('Toque num assunto para ver quem comanda.', 'Tap a subject to see who heads it.')}</Toque>
         </div>
         <div className="flex flex-1 items-center gap-2 sm:justify-end">
           <CampoTexto className="min-w-0 sm:max-w-60" valor={q} muda={setQ} rotulo={modo === 'lista' ? buscaMin() : t('Buscar', 'Search')} />

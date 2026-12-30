@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Aviso, Externo, Fonte } from '@/componentes/basico'
+import { Dobra } from '@/componentes/Dobra'
 import { ComVotos } from '@/componentes/votacao/ListaLocal'
 import { leiDeAcesso } from '@/diagramas/leis'
 import { acha } from '@/lib/acha'
@@ -116,7 +117,7 @@ export function avisoCidade(c: Cidade) {
 }
 
 type Lugar = { nome: string; href?: string; nota?: string }
-export function OndeConferir({ c, titulo }: { c: Cidade; titulo: string }) {
+export function OndeConferir({ c }: { c: Cidade }) {
   const p = c.onde?.prefeitura ?? {}
   const cm = c.onde?.camara ?? {}
   const lei = t('Lei de Acesso à Informação', 'Access to Information Law')
@@ -136,9 +137,8 @@ export function OndeConferir({ c, titulo }: { c: Cidade; titulo: string }) {
   const cheios = grupos.map(([g, l]) => [g, l.filter((x) => x.href)] as const).filter(([, l]) => l.length)
   if (!cheios.length) return null
   return (
-    <section aria-labelledby="onde">
-      <h2 id="onde" className={titulo}>{t('Onde conferir', 'Where to check')}</h2>
-      <div className="mt-3 grid gap-x-12 gap-y-6 text-[0.9375rem] sm:grid-cols-2">
+    <Dobra id="onde" titulo={t('Onde conferir', 'Where to check')} dica={t('Os sites oficiais da cidade.', 'The city’s official websites.')}>
+      <div className="grid gap-x-12 gap-y-6 text-[0.9375rem] sm:grid-cols-2">
         {cheios.map(([g, l]) => (
           <div key={g}>
             <h3 className="text-sm text-muted-foreground">{g}</h3>
@@ -153,7 +153,7 @@ export function OndeConferir({ c, titulo }: { c: Cidade; titulo: string }) {
           </div>
         ))}
       </div>
-    </section>
+    </Dobra>
   )
 }
 

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { cn } from 'cn'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Aviso, Carregando, Falhou } from '@/componentes/basico'
+import { Toque } from '@/componentes/Dobra'
 import { CampoTexto } from '@/componentes/Filtro'
 import { h2de3 } from '@/componentes/Palco'
 import { dataLonga, norm, quantos } from '@/lib/formato'
@@ -30,7 +31,7 @@ export default function MinistrosAntes4({ mandato }: { mandato: string }) {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
           <h2 id="ministerios" className={h2de3}>{t('Cada ministro cuidava de um assunto', 'Each minister took care of one subject')}</h2>
-          <p className="text-sm text-muted-foreground">{t('De A a Z. Toque num bloco para ver quem chefiou e quando.', 'A to Z. Tap a block to see who headed it and when.')}</p>
+          <Toque className="mt-2">{t('Toque num assunto para ver quem chefiou e quando.', 'Tap a subject to see who headed it and when.')}</Toque>
         </div>
         <div className="flex flex-1 items-center gap-2 sm:justify-end">
           <CampoTexto className="min-w-0 sm:max-w-60" valor={q} muda={setQ} rotulo={modo === 'lista' ? t('Ministério ou nome', 'Ministry or name') : t('Buscar', 'Search')} />

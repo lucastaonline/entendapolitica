@@ -8,7 +8,7 @@ import { Explica } from '@/diagramas/pecas'
 import { Colunas, Plenario, Torres } from '@/diagramas/Votacao4'
 import { useDados } from '@/lib/dados'
 import { dataLonga, num } from '@/lib/formato'
-import { fraseLocal, semObs } from '@/lib/fraseVoto'
+import { fraseLocal, nomeCurto, semObs } from '@/lib/fraseVoto'
 import { campo, oficial, t } from '@/lib/idioma'
 import { motivo } from '@/lib/motivos'
 import type { VotacoesCidade } from '@/lib/tipos'
@@ -136,9 +136,4 @@ export default function Local({ id }: { id: string }) {
       </SaberMais>
     </div>
   )
-}
-/** Como a Casa se chama na frase. Algumas Câmaras Municipais se chamam Câmara de Vereadores. */
-function nomeCurto(casa: string, cidade: boolean, uf?: string) {
-  if (!cidade) return uf === 'DF' ? { nome: 'A Câmara Legislativa', en: 'The Legislative Chamber' } : { nome: 'A Assembleia', en: 'The State Assembly' }
-  return { nome: /de vereadores/i.test(casa) ? 'A Câmara de Vereadores' : 'A Câmara Municipal', en: 'The City Council' }
 }

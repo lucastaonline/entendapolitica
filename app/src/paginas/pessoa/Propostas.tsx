@@ -3,10 +3,11 @@ import { useSearchParams } from 'react-router'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Externo, Fonte, Ir, Mais } from '@/componentes/basico'
-import { CampoTexto } from '@/componentes/Filtro'
+import { Dobra, fraseTela, SaberMais } from '@/componentes/Dobra'
+import { CampoTexto, Filtrar } from '@/componentes/Filtro'
 import { Pilula } from '@/componentes/Rotulo'
 import { Ele, ele, Mai, poderes } from '@/lib/cargos'
-import { data, dataLonga, norm, num } from '@/lib/formato'
+import { data, dataLonga, norm, num, quantos } from '@/lib/formato'
 import { campo, idioma, situacaoProposta, t, tema } from '@/lib/idioma'
 import { listaFontes } from '@/lib/gente'
 import { STATUS } from '@/lib/propostas'
@@ -83,6 +84,7 @@ export function Propostas({ p, periodo }: { p: Perfil; periodo?: string }) {
       (!st || chaveSt(x.status) === st) && (!tm || x.temas?.includes(tm)) &&
       norm(`${x.sigla} ${x.ementa} ${(x.temas ?? []).map((k) => `${k} ${tema(k)}`).join(' ')}`).includes(norm(q.trim())),
   )
+  const viraram = pr.resumo?.lei ?? 0
   const antiga = lista.reduce((a, x) => (x.data && x.data < a ? x.data : a), '9')
   const escopo =
     ((idioma.en && !pr.escopo_en ? ESCOPO_EN[p.tipo] : campo(pr.escopo, pr.escopo_en)) ?? '').replace(/\.$/, '') +
@@ -129,7 +131,8 @@ export function Propostas({ p, periodo }: { p: Perfil; periodo?: string }) {
     )
   return (
     <div>
-      {escopo && <p className="max-w-prose text-muted-foreground">{escopo}.</p>}
+      <p className={fraseTela}>{quantos(pr.resumo?.total ?? lista.length, 'proposta apresentada', 'propostas apresentadas', 'proposal filed', 'proposals filed')}{!!viraram && t(`; ${num(viraram)} ${viraram === 1 ? 'virou' : 'viraram'} lei`, `; ${num(viraram)} became law`)}.</p>
+      <p className="mt-1.5 max-w-prose text-base text-muted-foreground">{t('Quantidade não mede qualidade: uma proposta pode mudar uma palavra ou uma lei inteira.', 'Quantity is not quality: one proposal may change a single word or a whole law.')}</p>
       {temOsDois && (
         <>
           <ToggleGroup
@@ -149,18 +152,22 @@ export function Propostas({ p, periodo }: { p: Perfil; periodo?: string }) {
           )}
         </>
       )}
-      <div role="group" aria-label={t('Filtrar pela situação', 'Filter by status')} className="mt-4 flex flex-wrap gap-1.5">
-        {conta.map((x) => (
-          <Pilula key={x.k} ligada={st === x.k} clica={() => muda({ 'prop-status': st === x.k ? '' : x.k })}>{nomeSt(x.k, true)} <span className="tabular-nums">{num(x.n)}</span></Pilula>
-        ))}
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <CampoTexto className="w-full sm:w-64" valor={q} muda={(v) => muda({ 'prop-q': v })} rotulo={t('Palavra ou número', 'Word or number')} />
-        {temas.length > 1 && (
-          <NativeSelect className="w-full sm:w-auto" aria-label={t('Assunto', 'Topic')} value={tm} onChange={(e) => muda({ 'prop-tema': e.target.value })}>
-            <NativeSelectOption value="">{t('Todos os assuntos', 'All topics')}</NativeSelectOption>
-            {temas.map(([k, v]) => <NativeSelectOption key={k} value={k}>{tema(k)} ({v})</NativeSelectOption>)}
-          </NativeSelect>
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <CampoTexto className="min-w-48 flex-1 sm:max-w-72" valor={q} muda={(v) => muda({ 'prop-q': v })} rotulo={t('Palavra ou número', 'Word or number')} />
+        {(conta.length > 1 || temas.length > 1) && (
+          <Filtrar sempre ativos={(st ? 1 : 0) + (tm ? 1 : 0)} className="basis-full space-y-3">
+            <div role="group" aria-label={t('Filtrar pela situação', 'Filter by status')} className="flex flex-wrap gap-1.5">
+              {conta.map((x) => (
+                <Pilula key={x.k} ligada={st === x.k} clica={() => muda({ 'prop-status': st === x.k ? '' : x.k })}>{nomeSt(x.k, true)} <span className="tabular-nums">{num(x.n)}</span></Pilula>
+              ))}
+            </div>
+            {temas.length > 1 && (
+              <NativeSelect className="w-full sm:w-auto" aria-label={t('Assunto', 'Topic')} value={tm} onChange={(e) => muda({ 'prop-tema': e.target.value })}>
+                <NativeSelectOption value="">{t('Todos os assuntos', 'All topics')}</NativeSelectOption>
+                {temas.map(([k, v]) => <NativeSelectOption key={k} value={k}>{tema(k)} ({v})</NativeSelectOption>)}
+              </NativeSelect>
+            )}
+          </Filtrar>
         )}
         <p role="status" className="text-sm text-muted-foreground">{num(achadas.length)} {achadas.length === 1 ? t('proposta', 'proposal') : t('propostas', 'proposals')}</p>
       </div>
@@ -168,12 +175,11 @@ export function Propostas({ p, periodo }: { p: Perfil; periodo?: string }) {
         {achadas.slice(0, n).map((x) => (
           <li key={x.id} className="py-4">
             <p className="flex flex-wrap items-baseline gap-x-3">
-              <span className="font-semibold">{x.sigla}</span>
-              <span className="text-sm text-muted-foreground">{data(x.data)}</span>
-              <span className="text-sm font-medium">{situacaoProposta(x) || nomeSt(x.status)}</span>
+              <span className="text-lg font-extrabold">{situacaoProposta(x) || nomeSt(x.status)}</span>
+              <span className="text-sm text-muted-foreground"><span className="font-semibold">{x.sigla}</span> · {data(x.data)}</span>
               {temOsDois && papel === 'todas' && <span className="text-sm text-muted-foreground">{x.papel === 'autor' ? t('autoria principal', 'main author') : t('assinou junto', 'co-signed')}</span>}
             </p>
-            <p lang="pt-BR" className="mt-1 max-w-prose text-pretty">{x.ementa}</p>
+            <p lang="pt-BR" className="mt-1 max-w-prose text-base text-pretty">{x.ementa}</p>
             <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
               {!!x.temas?.length && <span>{x.temas.map(tema).join(' · ')}</span>}
               {x.url && <Externo href={x.url}>{ondeLer(p, x)}<span className="sr-only"> ({x.sigla})</span></Externo>}
@@ -184,15 +190,20 @@ export function Propostas({ p, periodo }: { p: Perfil; periodo?: string }) {
         {!achadas.length && <li className="py-8 text-muted-foreground">{t('Nenhuma proposta com esses filtros.', 'No proposals match these filters.')}</li>}
       </ul>
       <div className="mt-4"><Mais resta={achadas.length - n} passo={20} mais={() => setN(n + 20)} /></div>
-      <div className="mt-5 max-w-prose space-y-2 text-sm text-muted-foreground">
+      <SaberMais>
+      <Dobra titulo={t('Como ler esta lista?', 'How to read this list')} dica={t('O que entra aqui, o que fica de fora e de onde vem.', 'What is here, what is left out and where it comes from.')}>
+      <div className="max-w-prose space-y-3">
+        {escopo && <p>{escopo}.</p>}
         <p>
-          {t('Quantidade não mede qualidade: um projeto pode ser bem simples ou muito grande. E o caminho até virar lei é longo, com muitas votações.', 'Quantity is not quality: a bill can be very simple or very big. And the path to becoming law is long, with many votes.')}{' '}
+          {t('O caminho até virar lei é longo, com muitas votações.', 'The path to becoming law is long, with many votes.')}{' '}
           <Ir para={para.entenda + '#parte-6'} className="underline underline-offset-3">{t('Veja como nasce uma lei', 'See how a law is made')}</Ir>
         </p>
         {lista.some((x) => x.status === 'lei') && <p>{t('“Virou lei” inclui também decretos legislativos e resoluções, que são outras normas.', '“Became law” also includes legislative decrees and resolutions, which are other kinds of legal rules.')}</p>}
         <p>{t('Cada proposta aparece com o texto oficial (a ementa), do jeito que a Casa publicou, e o link para a página dela.', 'Each proposal appears with its official summary, in Portuguese, exactly as the legislature published it, and a link to its page.')}</p>
         {rodape}
       </div>
+      </Dobra>
+      </SaberMais>
     </div>
   )
 }
@@ -222,8 +233,8 @@ export function LeisAssinadas({ p }: { p: Perfil }) {
       <ul className="flex flex-wrap gap-x-10 gap-y-3">
         {partes.map((x) => (
           <li key={x.nome}>
-            <span className="block text-3xl font-semibold tabular-nums">{num(x.n)}</span>
-            {x.nome}
+            <span className="block text-4xl leading-tight font-extrabold tabular-nums">{num(x.n)}</span>
+            <span className="text-lg font-semibold">{x.nome}</span>
             {x.nota && <span className="block text-sm text-muted-foreground">{x.nota}</span>}
           </li>
         ))}
@@ -231,14 +242,16 @@ export function LeisAssinadas({ p }: { p: Perfil }) {
       <p className="mt-2 text-sm text-muted-foreground">
         {t('Desde', 'Since')} {desde}.{e.periodo?.ultimaLei && t(` A lei mais recente na fonte é de ${dataLonga(e.periodo.ultimaLei)}.`, ` The most recent law in the source is from ${dataLonga(e.periodo.ultimaLei)}.`)}
       </p>
-      <div className="mt-3 max-w-prose space-y-2">
-        <p>{t(`${Mai(c.casa)} aprova as leis; ${c.chefe} assina (sanciona) ou recusa (veta), no todo ou em parte. ${Mai(c.casa)} pode derrubar o veto.`, `${Mai(c.casa)} passes laws; ${c.chefe} signs or vetoes them, in whole or in part. ${Mai(c.casa)} can override the veto.`)}</p>
+      <p className="mt-2 max-w-prose text-base">{t(`${Mai(c.casa)} aprova as leis; ${c.chefe} assina (sanciona) ou recusa (veta), no todo ou em parte. ${Mai(c.casa)} pode derrubar o veto.`, `${Mai(c.casa)} passes laws; ${c.chefe} signs or vetoes them, in whole or in part. ${Mai(c.casa)} can override the veto.`)}</p>
+      <Fonte de={e.fontes ? [...listaFontes(e.fontes)] : e.fonte} atualizado={p.atualizado} className="mt-2 block" />
+      <Dobra titulo={t('O que esses números mostram?', 'What do these numbers show?')} H="h3" className="mt-4 border-y">
+      <div className="max-w-prose space-y-3">
         <p>{t(`Quase todo projeto aprovado ${por(c.casa)} passa ${por(c.chefe)}, venha de quem vier. Por isso, este número mostra o que ${c.casa} aprovou e ${c.chefe} assinou, e não o que ${c.chefe} propôs.`, `Almost every bill passed by ${c.casa} goes to ${c.chefe}, no matter who proposed it. So this number shows what ${c.casa} passed and ${c.chefe} signed, not what ${c.chefe} proposed.`)}</p>
         <p>{t(`Vetar também é uma tarefa prevista ${c.regra}: o número, sozinho, não diz se as decisões foram boas ou ruins.`, `Vetoing is also a task set by ${c.regra}: the number alone does not say whether the decisions were good or bad.`)}</p>
         {!!pr && <p>{t(`${Mai(c.casa)} promulga a própria lei quando derruba um veto ou quando ${c.chefe} não sanciona nem veta no prazo.`, `${Mai(c.casa)} promulgates a law itself when it overrides a veto or when ${c.chefe} neither signs nor vetoes it in time.`)}</p>}
         {como && <p className="text-sm text-muted-foreground"><b>{t('Como contamos:', 'How we count:')}</b> <span lang={idioma.en && !e.nota_en && !e.obs_en ? 'pt-BR' : undefined}>{como}</span></p>}
       </div>
-      <Fonte de={e.fontes ? [...listaFontes(e.fontes)] : e.fonte} atualizado={p.atualizado} className="mt-2 block" />
+      </Dobra>
     </div>
   )
 }

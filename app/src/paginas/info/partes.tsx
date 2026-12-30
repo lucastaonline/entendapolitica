@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from 'cn'
 import { ChevronDown } from 'lucide-react'
 import { Ir } from '@/componentes/basico'
+import { Dobra } from '@/componentes/Dobra'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { laje } from '@/diagramas/iso'
 import { Iso } from '@/diagramas/pecas'
@@ -22,14 +23,6 @@ export function Topo({ p, children, resumo = true }: { p: Pagina; children?: Rea
     </Palco>
   )
 }
-/** Os atalhos para as partes da página. */
-export const NestaPagina = ({ l }: { l: Secao[] }) => (
-  <nav aria-label={t('Nesta página', 'On this page')} className="mt-4">
-    <ul className="flex flex-wrap gap-2">
-      {l.map((s) => <li key={s.id}><a href={'#' + s.id} className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 py-1.5 text-sm font-bold outline-none hover:bg-palco-2 focus-visible:ring-3 focus-visible:ring-destaque">{nosso(s.titulo)}</a></li>)}
-    </ul>
-  </nav>
-)
 export function Parte({ s, children, className }: { s: Secao; children?: ReactNode; className?: string }) {
   return (
     <section id={s.id} className={cn('mt-12 scroll-mt-4 first:mt-0', className)}>
@@ -40,6 +33,14 @@ export function Parte({ s, children, className }: { s: Secao; children?: ReactNo
     </section>
   )
 }
+/** A mesma parte guardada atrás do título: a página mostra o principal, e o resto quem quiser abre. */
+export const Guardada = ({ s, dica, children }: { s: Secao; dica?: string; children?: ReactNode }) => (
+  <Dobra id={s.id} titulo={nosso(s.titulo)} dica={dica}>
+    {s.intro && <div className="max-w-3xl space-y-2"><Blocos de={s.intro} /></div>}
+    {children}
+    {s.resto && <div className="mt-4 max-w-3xl space-y-3"><Blocos de={s.resto} /></div>}
+  </Dobra>
+)
 /** Uma ideia por linha: o desenho, o nome e o texto. */
 export const ComDesenho = ({ i, de, children, Titulo = 'h3' }: { i: Item; de: () => string; children?: ReactNode; Titulo?: 'h3' | 'div' }) => (
   <li className="grid grid-cols-[4.5rem_1fr] gap-x-4 border-t py-4 sm:grid-cols-[6rem_1fr]">

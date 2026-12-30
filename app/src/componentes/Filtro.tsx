@@ -1,6 +1,6 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useId, useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
-import { Search, X } from 'lucide-react'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
@@ -91,5 +91,19 @@ export function Contagem({ f, className }: { f: Filtro; className?: string }) {
       </p>
       {f.ativo && <Button variant="ghost" size="sm" onClick={f.limpa}><X aria-hidden="true" />{t('Limpar', 'Clear')}</Button>}
     </div>
+  )
+}
+
+/** Os filtros que quase ninguém usa ficam atrás de um botão. Se o endereço já vem com algum, abre sozinho. */
+export function Filtrar({ ativos, sempre, className, children }: { /** quantos estão valendo */ ativos: number; /** também no computador */ sempre?: boolean; className?: string; children: ReactNode }) {
+  const id = useId()
+  const [aberto, setAberto] = useState(ativos > 0)
+  return (
+    <>
+      <Button type="button" variant="outline" aria-expanded={aberto} aria-controls={id} onClick={() => setAberto(!aberto)} className={cn('h-10 gap-2 px-4 font-semibold pointer-coarse:h-11', !sempre && 'md:hidden')}>
+        <SlidersHorizontal aria-hidden="true" />{t('Filtrar', 'Filter')}{ativos > 0 && <span className="rounded-full bg-destaque px-2 text-sm text-destaque-texto">{ativos}<span className="sr-only"> {t(ativos === 1 ? 'filtro ligado' : 'filtros ligados', ativos === 1 ? 'filter on' : 'filters on')}</span></span>}
+      </Button>
+      <div id={id} className={cn(className, !aberto && (sempre ? 'hidden' : 'max-md:hidden'))}>{children}</div>
+    </>
   )
 }

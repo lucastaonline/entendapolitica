@@ -3,14 +3,12 @@ import { useNavigate } from 'react-router'
 import { Map, MapPin } from 'lucide-react'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { useSite } from '@/lib/contexto'
 import { acha } from '@/lib/acha'
 import { useDados } from '@/lib/dados'
 import { nomeUf, norm, partido, UFS } from '@/lib/formato'
 import { campo, t } from '@/lib/idioma'
-import { noSiteAtual, url, useMonta, useVer } from '@/lib/urls'
+import { url, useMonta, useVer } from '@/lib/urls'
 import { destinos } from './Moldura'
-import { SeloSiteAtual } from './basico'
 
 type Linha = [string, string, string, string, string, string | null, string?]
 type Cid = [string | number, string, string]
@@ -18,7 +16,6 @@ type Cid = [string | number, string, string]
 const estados = Object.keys(UFS).map((x) => ({ x, n: norm(`${UFS[x]} ${x}`) }))
 
 export default function Busca({ aberta, troca }: { aberta: boolean; troca(v: boolean): void }) {
-  const { en } = useSite()
   const [q, setQ] = useState('')
   const lenta = useDeferredValue(q)
   const { dado: gente } = useDados<Linha[]>('busca.json')
@@ -49,8 +46,8 @@ export default function Busca({ aberta, troca }: { aberta: boolean; troca(v: boo
             {!q.trim() && (
               <CommandGroup heading={t('Ir para', 'Go to')}>
                 {destinos().map((d) => (
-                  <CommandItem key={d.para} value={d.para} className="py-2.5" onSelect={escolhe(() => (d.pronto ? navega(monta(d.para)) : window.open(noSiteAtual(d.para, en), '_blank', 'noopener')))}>
-                    <d.Icone aria-hidden="true" /> {d.nome} {!d.pronto && <SeloSiteAtual />}
+                  <CommandItem key={d.para} value={d.para} className="py-2.5" onSelect={escolhe(() => navega(monta(d.para)))}>
+                    <d.Icone aria-hidden="true" /> {d.nome}
                   </CommandItem>
                 ))}
               </CommandGroup>

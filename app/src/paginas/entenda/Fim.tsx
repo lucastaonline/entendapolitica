@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { ArrowRight, Map as MapaIcone, RotateCcw } from 'lucide-react'
-import { Ir, NoSiteAtual, SeloSiteAtual } from '@/componentes/basico'
+import { Ir } from '@/componentes/basico'
 import { Palco } from '@/componentes/Palco'
 import { Button } from '@/components/ui/button'
 import { roda } from '@/diagramas/entenda/pecasEntenda'
@@ -67,10 +67,10 @@ export function Portas() {
     }
   }
   const porta = 'group flex h-full w-full items-center gap-4 rounded-2xl border bg-card p-4 text-left outline-none hover:border-[#e0a800] focus-visible:ring-3 focus-visible:ring-ring/60'
-  const dentro = (d: () => string, titulo: string, txt: string, selo?: ReactNode) => (
+  const dentro = (d: () => string, titulo: string, txt: string) => (
     <>
       <Iso svg={laje() + d()} caixa="-37 -44 74 92" className="w-24 shrink-0" />
-      <span className="min-w-0 flex-1"><b className="block text-lg leading-tight font-extrabold group-hover:underline">{titulo}</b><span className="mt-1 block leading-snug text-muted-foreground">{txt}</span>{selo}</span>
+      <span className="min-w-0 flex-1"><b className="block text-lg leading-tight font-extrabold group-hover:underline">{titulo}</b><span className="mt-1 block leading-snug text-muted-foreground">{txt}</span></span>
     </>
   )
   return (
@@ -80,7 +80,7 @@ export function Portas() {
       <p className="mt-5 text-xl font-extrabold">{t('E agora, o que você quer fazer?', 'What would you like to do next?')}</p>
       <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
         <li><Ir para="brasil.html" className={porta}>{dentro(congresso, t('Ver quem está no poder no Brasil', 'See who is in power in Brazil'), t('Presidente, ministros, senadores e deputados federais, com o que cada um propôs.', 'The President, ministers, senators and federal deputies, with what each one proposed.'))}</Ir></li>
-        <li><NoSiteAtual caminho="/estado.html" selo={false} className={porta}>{dentro(palacioEstado, t('Ver a política do meu estado', 'See the politics of my state'), t('Governador, deputados estaduais e, na sua cidade, prefeito e vereadores.', 'The governor, state deputies and, in your city, the mayor and city councilors.'), <SeloSiteAtual />)}</NoSiteAtual></li>
+        <li><Ir para="/estado.html" className={porta}>{dentro(palacioEstado, t('Ver a política do meu estado', 'See the politics of my state'), t('Governador, deputados estaduais e, na sua cidade, prefeito e vereadores.', 'The governor, state deputies and, in your city, the mayor and city councilors.'))}</Ir></li>
         <li><button type="button" onClick={() => void manda()} className={porta}>{dentro(roda, copiou ? t('Endereço copiado!', 'Address copied!') : t('Compartilhar o site', 'Share the site'), t('Ajude mais gente a entender a política também.', 'Help more people understand politics too.'))}</button></li>
       </ul>
       <p role="status" className="sr-only">{copiou && t('Endereço copiado', 'Address copied')}</p>

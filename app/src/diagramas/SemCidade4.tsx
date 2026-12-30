@@ -50,7 +50,7 @@ export function SemPrefeito4({ df, nome, uf, txt, fonte }: { df: boolean; nome: 
           <p className="mt-2 text-sm"><Fonte de={fonte} />, <span className="text-xs text-palco-suave">{fonte.titulo}</span></p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Ir para={url.estado(uf)} className="font-medium underline underline-offset-3">{t(`Ver quem governa: ${nomeUf(uf)}`, `See who governs: ${nomeUf(uf)}`)}</Ir>
-            <TrocarCidade className="rounded-full border-white/30 bg-palco-2 text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto dark:bg-palco-2" />
+            <TrocarCidade className="rounded-full border-white/30 bg-palco-2 text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto aria-expanded:bg-assento-2/60 aria-expanded:text-palco-texto dark:bg-palco-2" />
           </div>
         </div>
       </div>

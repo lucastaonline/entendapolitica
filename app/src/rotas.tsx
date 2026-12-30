@@ -32,7 +32,6 @@ export function Rotas() {
       <Route path="/pessoa.html" element={<Pessoa />} />
       <Route path="/votacao.html" element={<AbreVotacao />} />
       <Route path="/entenda.html" element={<Entenda />} />
-      <Route path="/entenda" element={<Atalho para={() => url.entenda} />} />
       <Route path="*" element={<AindaNao />} />
     </Routes>
   )

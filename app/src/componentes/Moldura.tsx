@@ -7,17 +7,17 @@ import { lembra, useSite } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
 import { useTema } from '@/lib/tema'
 import { url } from '@/lib/urls'
-import { Ir, NoSiteAtual, SeloSiteAtual } from './basico'
+import { Ir, NoSiteAtual } from './basico'
 
 const Busca = lazy(() => import('./Busca'))
 export const abreBusca = () => window.dispatchEvent(new Event('ep-busca'))
 
-type Destino = { nome: string; para: string; Icone: LucideIcon; pronto: boolean; caminhos: string[] }
+type Destino = { nome: string; para: string; Icone: LucideIcon; caminhos: string[] }
 export const destinos = (): Destino[] => [
-  { nome: t('Entenda', 'Learn'), para: url.entenda, Icone: Compass, pronto: false, caminhos: [] },
-  { nome: t('Brasil', 'Brazil'), para: url.brasil(), Icone: Landmark, pronto: true, caminhos: ['/brasil.html'] },
-  { nome: t('Estado', 'State'), para: url.estado(), Icone: Map, pronto: true, caminhos: ['/estado.html'] },
-  { nome: t('Cidade', 'City'), para: url.cidade(lembra('ep-cidade') ?? undefined), Icone: MapPin, pronto: true, caminhos: ['/cidade.html'] },
+  { nome: t('Entenda', 'Learn'), para: url.entenda, Icone: Compass, caminhos: ['/entenda.html'] },
+  { nome: t('Brasil', 'Brazil'), para: url.brasil(), Icone: Landmark, caminhos: ['/brasil.html'] },
+  { nome: t('Estado', 'State'), para: url.estado(), Icone: Map, caminhos: ['/estado.html'] },
+  { nome: t('Cidade', 'City'), para: url.cidade(lembra('ep-cidade') ?? undefined), Icone: MapPin, caminhos: ['/cidade.html'] },
 ]
 
 export function Moldura({ children }: { children: ReactNode }) {
@@ -100,10 +100,8 @@ export function CampoBusca({ className, grande }: { className?: string; grande?:
   )
 }
 
-/** Um destino do menu: os que ainda não foram migrados dizem isso e abrem o site atual. */
 function LinkDestino({ d, className, ativo, children }: { d: Destino; className: string; ativo: string; children: ReactNode }) {
   const { pathname } = useLocation()
-  if (!d.pronto) return <NoSiteAtual caminho={d.para} selo={false} className={className}>{children}</NoSiteAtual>
   const aqui = d.caminhos.includes(pathname)
   return <Ir para={d.para} aria-current={aqui ? 'page' : undefined} className={cn(className, aqui && ativo)}>{children}</Ir>
 }
@@ -136,15 +134,14 @@ function Tela({ children }: { children: ReactNode }) {
             <LinkDestino key={d.para} d={d} ativo="bg-destaque! text-destaque-texto!" className="flex w-full flex-col items-center gap-0.5 rounded-2xl px-1 py-2.5 text-center text-sm font-bold text-palco-texto outline-none hover:bg-palco-2 focus-visible:ring-3 focus-visible:ring-destaque">
               <d.Icone aria-hidden="true" className="size-6" />
               {d.nome}
-              {!d.pronto && <SeloSiteAtual />}
             </LinkDestino>
           ))}
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="bg-palco text-palco-texto">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 px-4 md:h-16 md:px-6">
-            <Marca className="text-lg font-extrabold [&_img]:rounded-lg [&_img]:bg-white [&_img]:p-0.5 md:[&_img]:hidden" />
+          <div className="mx-auto flex h-14 max-w-6xl items-center px-4 max-[22.4rem]:pr-1 max-[22.4rem]:pl-3 sm:gap-1 md:h-16 md:px-6">
+            <Marca className="text-lg font-extrabold max-[22.4rem]:gap-1.5 max-[22.4rem]:text-base [&_img]:rounded-lg [&_img]:bg-white [&_img]:p-0.5 md:[&_img]:hidden" />
             <CampoBusca className={cn('ml-auto hidden w-72 rounded-full border-white/25 text-palco-suave hover:bg-palco-2 md:flex [&_kbd]:border-white/25 [&_kbd]:bg-transparent', semBusca && 'md:invisible')} />
             <Button variant="ghost" size="icon" className={cn('ml-auto text-palco-texto hover:bg-palco-2 hover:text-palco-texto md:hidden', semBusca && 'invisible')} onClick={abreBusca} aria-label={t('Procurar', 'Search')}><Search aria-hidden="true" /></Button>
             <Ajustes className="text-palco-texto hover:bg-palco-2 hover:text-palco-texto dark:hover:bg-palco-2" />
@@ -169,7 +166,6 @@ function BarraDeBaixo() {
         >
           <d.Icone aria-hidden="true" className="size-5" />
           {d.nome}
-          {!d.pronto && <SeloSiteAtual />}
         </LinkDestino>
       ))}
     </nav>

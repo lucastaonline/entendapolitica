@@ -1,12 +1,12 @@
 import { ArrowRight } from 'lucide-react'
-import { Foto, Ir, LinkPessoa, SeloSiteAtual } from '@/componentes/basico'
+import { Foto, Ir, LinkPessoa } from '@/componentes/basico'
 import { CampoBusca, destinos } from '@/componentes/Moldura'
 import { Folha, Palco } from '@/componentes/Palco'
 import { lembra } from '@/lib/contexto'
 import { useBrasil } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import { url } from '@/lib/urls'
-import { paraQue, promessa, titulo, UltimasVotacoes, Vai } from '@/paginas/inicio/Inicio'
+import { paraQue, promessa, titulo, UltimasVotacoes } from '@/paginas/inicio/Inicio'
 import { camara, prefeitura } from './modelosCidade'
 import { congresso, palacioEstado, palacioPlanalto, stf, tribunal, votantes } from './modelosPoderes'
 import { constituicao } from './pecas'
@@ -113,28 +113,28 @@ export default function Inicio4() {
             <h1 className="text-[1.75rem] leading-[1.08] font-extrabold md:text-[2.75rem]">{titulo()}</h1>
             <CampoBusca grande className="mt-3 w-full max-w-lg border-white/30 bg-palco-2 text-palco-texto hover:bg-assento-2/60 focus-visible:ring-destaque max-md:h-12 md:mt-4 [&_kbd]:border-white/25 [&_kbd]:bg-transparent" />
           </div>
-          <Vai d={entenda} className="group flex items-center gap-3 rounded-xl bg-destaque px-4 py-2.5 text-destaque-texto outline-none transition-colors hover:bg-destaque/90 focus-visible:ring-3 focus-visible:ring-white md:py-3.5">
+          <Ir para={entenda.para} className="group flex items-center gap-3 rounded-xl bg-destaque px-4 py-2.5 text-destaque-texto outline-none transition-colors hover:bg-destaque/90 focus-visible:ring-3 focus-visible:ring-white md:py-3.5">
             <span aria-hidden="true" className="text-3xl leading-none font-extrabold md:text-4xl">1</span>
             <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-baseline gap-x-2 text-lg leading-tight font-extrabold">{t('Comece por aqui: entenda', 'Start here: learn')} <SeloSiteAtual /></span>
+              <span className="flex flex-wrap items-baseline gap-x-2 text-lg leading-tight font-extrabold">{t('Comece por aqui: entenda', 'Start here: learn')}</span>
               <span className="block leading-snug max-md:hidden">{txt[0]}</span>
             </span>
             <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-          </Vai>
+          </Ir>
         </div>
         <h2 className="mt-4 text-lg font-extrabold md:mt-6 md:text-xl">{t('Quem governa, quem faz as leis e quem julga?', 'Who governs, who makes the laws and who judges?')}</h2>
         <ol className="mt-1 grid gap-x-8 gap-y-1 md:grid-cols-3">
           {andares.map((d, i) => (
             <li key={d.para} className="grid items-center gap-x-3 max-md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
               <Quarteirao n={2} lotes={niveis[i]} rotulo={d.nome} />
-              <Vai d={d} className="group flex items-center gap-2.5 self-stretch rounded-xl px-2 py-2 outline-none transition-colors hover:bg-palco-2 focus-visible:ring-3 focus-visible:ring-destaque max-md:-mr-2 max-md:flex-col max-md:items-start max-md:justify-center max-md:gap-0.5 md:mt-1 md:bg-palco-2/60 md:px-4 md:py-3">
+              <Ir para={d.para} className="group flex items-center gap-2.5 self-stretch rounded-xl px-2 py-2 outline-none transition-colors hover:bg-palco-2 focus-visible:ring-3 focus-visible:ring-destaque max-md:-mr-2 max-md:flex-col max-md:items-start max-md:justify-center max-md:gap-0.5 md:mt-1 md:bg-palco-2/60 md:px-4 md:py-3">
                 <span aria-hidden="true" className="text-3xl leading-none font-extrabold text-palco-suave tabular-nums md:text-4xl">{i + 2}</span>
                 <span className="min-w-0 md:flex-1">
-                  <span className="flex flex-wrap items-center gap-x-2 text-xl leading-tight font-extrabold md:items-baseline">{d.nome} <ArrowRight aria-hidden="true" className="size-5 text-palco-suave md:hidden" /> {!d.pronto && <SeloSiteAtual />}</span>
+                  <span className="flex flex-wrap items-center gap-x-2 text-xl leading-tight font-extrabold md:items-baseline">{d.nome} <ArrowRight aria-hidden="true" className="size-5 text-palco-suave md:hidden" /></span>
                   <span className="block text-[0.9375rem] leading-snug text-palco-suave max-md:hidden">{txt[i + 1]}</span>
                 </span>
                 <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-palco-suave transition-transform group-hover:translate-x-1 max-md:hidden" />
-              </Vai>
+              </Ir>
             </li>
           ))}
         </ol>

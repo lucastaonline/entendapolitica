@@ -1,7 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Carregando, Falhou, Fonte,  Ir,  NoSiteAtual } from '@/componentes/basico'
-import { destinos } from '@/componentes/Moldura'
+import { Carregando, Falhou, Fonte, Ir } from '@/componentes/basico'
 import { h2de3, Palco } from '@/componentes/Palco'
 import { LinhaVotacao, useRecentes } from '@/componentes/Votacoes'
 import { t } from '@/lib/idioma'
@@ -17,10 +16,6 @@ export const paraQue = () => [
   t('O governador e os deputados do seu estado.', 'The governor and the deputies of your state.'),
   t('O prefeito e os vereadores da sua cidade.', 'The mayor and the city councilors of your city.'),
 ]
-type D = ReturnType<typeof destinos>[number]
-export function Vai({ d, className, children }: { d: D; className?: string; children: ReactNode }) {
-  return d.pronto ? <Ir para={d.para} className={className}>{children}</Ir> : <NoSiteAtual caminho={d.para} selo={false} className={className}>{children}</NoSiteAtual>
-}
 
 export default function Inicio() {
   useTitulo('')

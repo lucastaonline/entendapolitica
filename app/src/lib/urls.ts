@@ -12,9 +12,9 @@ export const url = {
   brasil: (secao?: string) => '/brasil.html' + (secao ? '#' + secao : ''),
   cidade: (ibge?: string) => '/cidade.html' + (ibge ? '?ibge=' + ibge : ''),
   pessoa: (id: string) => '/pessoa.html?id=' + encodeURIComponent(id),
-  // ainda no site atual
   entenda: '/entenda.html',
   estado: (uf?: string) => '/estado.html' + (uf ? '?uf=' + uf : ''),
+  // ainda no site atual
   votacoes: '/votacoes.html',
   imparcialidade: '/imparcialidade.html',
 }
@@ -24,13 +24,15 @@ export const noSiteAtual = (caminho: string, en: boolean) => {
   return u.href
 }
 
-/** Mantém o idioma ao navegar. */
+/** Mantém o idioma ao navegar (e o ?teste= das paradas de teste da Entenda). */
 export function useMonta() {
   const { en } = useSite()
   return useCallback(
     (caminho: string) => {
       const u = new URL(caminho, 'http://x')
       if (en) u.searchParams.set('lang', 'en')
+      const teste = new URLSearchParams(location.search).get('teste')
+      if (teste && !u.searchParams.has('teste')) u.searchParams.set('teste', teste)
       return u.pathname + u.search + u.hash
     },
     [en],

@@ -166,7 +166,7 @@ export function NoSiteAtual({ caminho, children, className, selo = true }: { cam
   )
 }
 export const SeloSiteAtual = () => (
-  <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[0.6875rem] font-normal opacity-80">
+  <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[0.6875rem] font-normal">
     {t('site atual', 'current site')}
     <ArrowUpRight aria-hidden="true" className="size-3" />
   </span>

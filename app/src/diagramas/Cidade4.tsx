@@ -15,7 +15,7 @@ import { agenciaPrefeitos, CenaCidade } from './CenaCidade'
 import { constituicao, Seta } from './pecas'
 import { Plenario4 } from './Plenario4'
 
-const trocar4 = 'h-9 rounded-full border-white/30 bg-palco-2 font-bold text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto max-sm:flex-1 dark:bg-palco-2'
+const trocar4 = 'h-9 rounded-full border-white/30 bg-palco-2 font-bold text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto aria-expanded:bg-assento-2/60 aria-expanded:text-palco-texto max-sm:flex-1 dark:bg-palco-2'
 
 /** "Quem cuida de quê na cidade?": a cidade em blocos de um lado; do outro, quem governa e quem faz as leis, e o que um pede ao outro. */
 export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {

@@ -101,7 +101,7 @@ function ComUf({ uf }: { uf: string }) {
       <Palco className="pb-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <h1 className="mr-auto text-2xl leading-tight font-extrabold max-sm:w-full md:text-3xl">{nomeUf(uf)}</h1>
-          <TrocarEstado className="h-9 rounded-full border-white/30 bg-palco-2 font-bold text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto max-sm:px-6 dark:bg-palco-2" />
+          <TrocarEstado className="h-9 rounded-full border-white/30 bg-palco-2 font-bold text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto aria-expanded:bg-assento-2/60 aria-expanded:text-palco-texto max-sm:px-6 dark:bg-palco-2" />
           <SeletorMandato termos={d.termos} termo={d.termo} guardaUf className={cn('shrink-0', seletorNoPalco)} />
         </div>
         <FaixaTermo d={d} hoje={para(hash.slice(1) || 'governo', true)} />

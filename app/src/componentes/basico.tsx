@@ -36,6 +36,11 @@ export function Ir({ para, ...r }: Omit<ComponentProps<typeof Link>, 'to'> & { p
   return <Link to={monta(para)} state={{ topo: true }} {...r} />
 }
 
+/** Link de texto para outra página do site. */
+export const Elo = ({ className, ...r }: ComponentProps<typeof Ir>) => (
+  <Ir className={cn('inline-flex items-center rounded-sm font-bold underline decoration-current/40 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60 pointer-coarse:min-h-11', className)} {...r} />
+)
+
 /** Nome que abre a gaveta. É um link de verdade para o perfil: abrir em outra aba também funciona. */
 export function LinkPessoa({ p, className, children, ...r }: { p: Gente; className?: string; children?: ReactNode } & Omit<ComponentProps<'a'>, 'href'>) {
   const { abre } = useVer()
@@ -73,8 +78,8 @@ export function Externo({ href, children, className }: { href: string; children:
 
 export function GatilhoFontes({ n, ...r }: { n: number } & ComponentProps<'button'>) {
   return (
-    <button type="button" aria-haspopup="dialog" {...r} className="relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.5 inline-flex items-center gap-1 rounded-sm underline decoration-current/30 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60">
-      <FileText aria-hidden="true" className="size-3.5" />
+    <button type="button" aria-haspopup="dialog" {...r} className="relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.5 inline-flex items-baseline gap-1 rounded-sm underline decoration-current/30 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60">
+      <FileText aria-hidden="true" className="size-3.5 self-center" />
       {quantos(n, 'fonte', 'fontes', 'source', 'sources')}
     </button>
   )

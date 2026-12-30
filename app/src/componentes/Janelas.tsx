@@ -13,6 +13,8 @@ const carregaGaveta = () => import('./Gaveta')
 const carregaVotacao = () => import('./ModalVotacao')
 const Gaveta = lazy(() => carregaGaveta().then((m) => ({ default: m.Gaveta })))
 const ModalVotacao = lazy(() => carregaVotacao().then((m) => ({ default: m.ModalVotacao })))
+const GavetaVaga = lazy(() => import('./GavetaVaga'))
+const GavetaMinisterio = lazy(() => import('./GavetaMinisterio'))
 const Local = lazy(() => import('./votacao/Local'))
 /** Quando a pessoa começa a mexer na página: adianta as duas mais usadas, para o primeiro toque ser imediato. */
 export const adianta = () => void Promise.all([carregaGaveta(), carregaVotacao()]).catch(() => {})
@@ -37,7 +39,7 @@ export default function Janelas() {
         <SheetContent showCloseButton={false} aria-describedby={undefined} onCloseAutoFocus={devolveFoco} className="gap-0 overflow-y-auto text-[0.9375rem] data-[side=right]:w-full data-[side=right]:sm:max-w-md">
           <SheetClose asChild><Fechar /></SheetClose>
           <Suspense fallback={<div className="p-6"><SheetTitle className="mb-6 pr-12 text-lg">{t('Carregando', 'Loading')}</SheetTitle><Carregando /></div>}>
-            {pessoa && <Gaveta key={pessoa} id={pessoa} />}
+            {/^vaga-\d+$/.test(pessoa) ? <GavetaVaga n={+pessoa.slice(5)} /> : /^minh:/.test(pessoa) ? <GavetaMinisterio ver={pessoa} /> : pessoa && <Gaveta key={pessoa} id={pessoa} />}
           </Suspense>
         </SheetContent>
       </Sheet>

@@ -4,6 +4,7 @@ import { Map as Mapinha, UsersRound, Vote } from 'lucide-react'
 import { Carregando, Falhou, Fonte } from '@/componentes/basico'
 import { useFiltro } from '@/componentes/Filtro'
 import { Folha, Palco } from '@/componentes/Palco'
+import { Contagem2027, JaTomaram, junta } from '@/componentes/Termo'
 import { TabelaPessoas } from '@/componentes/Tabela'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useDados } from '@/lib/dados'
@@ -13,16 +14,15 @@ import { t } from '@/lib/idioma'
 import type { Fonte as TipoFonte } from '@/lib/tipos'
 import { useTrocaParams } from '@/lib/urls'
 import { fontesQuorum, TOTAL, type Casa } from '@/lib/votos'
-import { Origem } from '@/paginas/brasil/Brasil'
+import { lc78, Origem } from '@/paginas/brasil/Brasil'
 import type { Arranjo, Mapa } from './arranjos'
 import { constituicao } from './pecas'
 import { Plenario4 } from './Plenario4'
 
-const lc78 = (): TipoFonte => ({ veiculo: 'Lei Complementar 78', titulo: t('Lei Complementar 78, de 1993: número de deputados por estado', 'Complementary Law 78, of 1993: number of deputies per state (in Portuguese)'), url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp78.htm' })
 type Botao = { id: Arranjo; curto: string; longo: string; Icone: typeof Vote }
 
 /** Layout 4: as mesmas pessoas em três desenhos, cada um responde a uma pergunta. A tabela, com a busca, vem logo embaixo. */
-export default function Casa4({ casa, d }: { casa: Casa; d: Brasil }) {
+export default function Casa4({ casa, d, hoje }: { casa: Casa; d: Brasil; hoje: string }) {
   const l = d[casa]
   const f = useFiltro(l.lista)
   const [q] = useSearchParams()
@@ -34,6 +34,7 @@ export default function Casa4({ casa, d }: { casa: Casa; d: Brasil }) {
   const [lei, setLei] = useState<Lei>('comum')
   const acesos = useMemo(() => (f.ativo ? new Set(f.achadas) : null), [f.ativo, f.achadas])
   if (l.erro) return <Folha><Falhou erro={l.erro} /></Folha>
+  if (d.eleitos && !l.lista) return <Folha><JaTomaram hoje={hoje} /></Folha>
 
   const total = TOTAL[casa]
   const meta = { n: lei === 'pec' ? Math.ceil((total * 3) / 5) : Math.floor(total / 2) + 1, soPresentes: lei === 'comum' }
@@ -90,8 +91,10 @@ export default function Casa4({ casa, d }: { casa: Casa; d: Brasil }) {
         </div>
       </Palco>
       <Folha className="pt-4 md:pt-5">
+        <Contagem2027 c={l} />
+        {d.eleitos && <QuemEntra casa={casa} d={d} />}
         {l.lista ? <TabelaPessoas f={f} titulo={titulo} buscaRotulo={sen ? t('Nome do senador', 'Senator’s name') : t('Nome do deputado', 'Deputy’s name')} /> : <Carregando />}
-        <Origem l={l} />
+        <Origem d={d} de={casa} />
       </Folha>
     </>
   )
@@ -119,6 +122,31 @@ function Regra({ casa, lei, n, total, plural }: { casa: Casa; lei: Lei; n: numbe
       <p className="text-2xl leading-tight font-extrabold">{a}</p>
       <p className="mt-0.5 text-palco-suave">{b}</p>
       <Fonte de={fontesQuorum(casa)[lei]} className="mt-1 block" />
+    </div>
+  )
+}
+
+/** Próximo mandato: quem entra, quem continua e o que acontece com a vaga de quem foi eleito para outro cargo. */
+function QuemEntra({ casa, d }: { casa: Casa; d: Brasil }) {
+  const s = d.eleitos!.senado
+  const ne = s?.eleitos.length ?? 0, nc = s?.continuam.length ?? 0
+  const saem = (s?.continuam ?? []).filter((m) => m.eleito2026 && m.assume)
+  const nomes = junta(saem.map((m) => m.nome))
+  return (
+    <div className="mb-6 max-w-3xl space-y-2 text-[0.9375rem]">
+      {casa === 'senado' ? (
+        <>
+          <p>{t(`Em 2026 foram eleitos ${ne} senadores (2 por estado e 2 pelo Distrito Federal), para 8 anos. Os outros ${nc}, eleitos em 2022, continuam até 2031.`, `In 2026, ${ne} senators were elected (2 per state and 2 for the Federal District), for 8-year terms. The other ${nc}, elected in 2022, stay until 2031.`)}</p>
+          {saem.length > 0 && (
+            <p>
+              {saem.length === 1
+                ? t(`${nomes} foi eleito para outro cargo em 2026: na posse, deixa o Senado, e quem assume é o 1º suplente da chapa`, `${nomes} was elected to another office in 2026: on taking it, leaves the Senate, and the seat goes to the 1st alternate on the ticket`)
+                : t(`${nomes} foram eleitos para outro cargo em 2026: na posse, deixam o Senado, e quem assume é o 1º suplente da chapa`, `${nomes} were elected to another office in 2026: on taking it, they leave the Senate, and the seat goes to the 1st alternate on the ticket`)}
+              {t(' (Constituição, art. 56).', ' (Constitution, art. 56).')}
+            </p>
+          )}
+        </>
+      ) : <p>{t('Quem for eleito e virar ministro ou secretário deixa a vaga para um suplente (Constituição, art. 56).', 'Anyone elected who becomes a minister or a state secretary leaves the seat to an alternate (Constitution, art. 56).')}</p>}
     </div>
   )
 }

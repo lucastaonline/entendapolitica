@@ -1,28 +1,43 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Fonte, Foto, LinkPessoa } from '@/componentes/basico'
+import { Externo, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
 import { data, dataLonga, num } from '@/lib/formato'
 import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import type { MinistroStf, Stf, Vaga } from '@/lib/tipos'
 
 export const papel = (m: MinistroStf, d: Stf) =>
-  m.id === d.presidencia.presidente ? t('Presidente do STF', 'Chief Justice') : m.id === d.presidencia.vice ? t('Vice-presidente do STF', 'Deputy Chief Justice') : ''
+  m.id === d.presidencia.presidente ? t('Presidente do STF', 'President of the STF')
+    : m.id === d.presidencia.vice ? t('Vice-presidente do STF', 'Vice President of the STF')
+      : m.decano ? t(m.genero === 'F' ? 'Decana: há mais tempo no STF' : 'Decano: há mais tempo no STF', 'Dean: longest-serving') : ''
 export const posse = (m: MinistroStf) => (typeof m.posse === 'string' ? m.posse : m.posse?.data) ?? ''
 
-export function CadeiraVazia({ v, d }: { v: Vaga; d: Stf }) {
-  const i = v.indicacoes[0]
+type Placar = { sim?: number; nao?: number; abstencao?: number | null }
+/** "34 Sim, 42 Não e 1 Abstenção" */
+export const placar = (p: Placar) => {
+  const l = [[p.sim, t('Sim', 'Yes')], [p.nao, t('Não', 'No')], [p.abstencao || undefined, t('Abstenção', p.abstencao === 1 ? 'Abstention' : 'Abstentions')]].filter((x) => x[0] != null).map(([n, x]) => `${num(n as number)} ${x}`)
+  return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + t(' e ', ' and ') + l.at(-1)
+}
+export function CadeiraVazia({ v, d, semTitulo }: { v: Vaga; d: Stf; semTitulo?: boolean }) {
+  const morreu = v.motivo === 'falecimento'
   return (
     <>
-      <p className="font-medium">{t(`Cadeira vazia: era de ${v.de}`, `Vacant seat: it was ${v.de}’s`)}</p>
-      <p className="text-sm text-muted-foreground">
-        {v.motivo === 'aposentadoria' ? t(`Ele se aposentou em ${dataLonga(v.desde)}.`, `He retired on ${dataLonga(v.desde)}.`) : dataLonga(v.desde)}{' '}
-        {i?.plenario && t(
-          `A Presidência da República indicou ${i.nome}. Em ${dataLonga(i.plenario.data)}, o Senado ${i.plenario.resultado === 'rejeitada' ? 'rejeitou' : 'votou'} a indicação: ${num(i.plenario.sim)} Sim e ${num(i.plenario.nao)} Não.`,
-          `The Presidency nominated ${i.nome}. On ${dataLonga(i.plenario.data)}, the Senate ${i.plenario.resultado === 'rejeitada' ? 'rejected' : 'voted on'} the nomination: ${num(i.plenario.sim)} Yes and ${num(i.plenario.nao)} No.`,
-        )}{' '}
-        {!v.pendente && t(`Até ${data(d.conferido)}, o Senado não tinha outra indicação para esta vaga.`, `As of ${data(d.conferido)}, the Senate had no other nomination for this seat.`)}
-      </p>
-      <Fonte de={[...listaFontes(v.fontes), ...listaFontes(i?.fontes)]} />
+      {!semTitulo && <p className="font-medium">{t('Cadeira vazia', 'Empty seat')}</p>}
+      <div className="space-y-1.5 text-[0.9375rem]">
+        <p>{t(`Era de ${v.de}, que ${morreu ? 'morreu' : 'se aposentou'} em ${dataLonga(v.desde)}.`, `It belonged to ${v.de}, who ${morreu ? 'died' : 'retired'} on ${dataLonga(v.desde)}.`)}</p>
+        {v.indicacoes.map((i) => {
+          const p = i.plenario
+          return (
+            <p key={i.materia ?? i.nome}>
+              {!p ? t(`A Presidência da República indicou ${i.nome}.`, `The President nominated ${i.nome}.`) + (i.tramitando && i.chegou ? t(` A indicação chegou ao Senado em ${dataLonga(i.chegou)} e está em análise.`, ` The nomination reached the Senate on ${dataLonga(i.chegou)} and is under review.`) : '')
+                : p.resultado === 'rejeitada' ? t(`A Presidência da República indicou ${i.nome}. Em ${dataLonga(p.data)}, o Senado rejeitou a indicação: ${placar(p)}.`, `The President nominated ${i.nome}. On ${dataLonga(p.data)}, the Senate rejected the nomination: ${placar(p)}.`)
+                  : t(`O Senado aprovou a indicação de ${i.nome} em ${dataLonga(p.data)} (${placar(p)}). Falta a posse.`, `The Senate approved the nomination of ${i.nome} on ${dataLonga(p.data)} (${placar(p)}). The swearing-in has not happened.`)}
+              {i.url && <> <Externo href={i.url}>{t(`${i.materia ?? 'Indicação'} no Senado`, `${i.materia ?? 'Nomination'} at the Senate`)}</Externo></>}
+            </p>
+          )
+        })}
+        {!v.pendente && <p>{t(`Até ${data(d.conferido)}, o Senado não tinha outra indicação para esta vaga.`, `As of ${data(d.conferido)}, the Senate had no other nomination for this seat.`)}</p>}
+      </div>
+      <Fonte de={[...listaFontes(v.fontes), ...v.indicacoes.flatMap((i) => listaFontes(i.fontes))]} />
     </>
   )
 }

@@ -95,13 +95,14 @@ export type Numero = { secao: Secao; valor: string; nome: string }
 /** Os números que abrem cada parte do perfil. */
 export function numeros(p: Perfil): Numero[] {
   const l: Numero[] = []
+  const nome = (n: number, um: string, varios: string, one: string, many: string) => (n === 1 ? t(um, one) : t(varios, many))
   if (p.propostas) {
-    l.push({ secao: 'propostas', valor: num(p.propostas.resumo.total ?? 0), nome: t('propostas', 'proposals') })
-    l.push({ secao: 'propostas', valor: num(p.propostas.resumo.lei ?? 0), nome: t('viraram lei', 'became law') })
+    l.push({ secao: 'propostas', valor: num(p.propostas.resumo.total ?? 0), nome: nome(p.propostas.resumo.total ?? 0, 'proposta', 'propostas', 'proposal', 'proposals') })
+    l.push({ secao: 'propostas', valor: num(p.propostas.resumo.lei ?? 0), nome: nome(p.propostas.resumo.lei ?? 0, 'virou lei', 'viraram lei', 'became law', 'became law') })
   }
-  if (p.executivo?.leisSancionadas != null) l.push({ secao: 'propostas', valor: num(p.executivo.leisSancionadas), nome: t('leis assinadas', 'laws signed') })
-  if (p.executivo?.vetos != null) l.push({ secao: 'propostas', valor: num(p.executivo.vetos), nome: t('vetos', 'vetoes') })
-  if (p.votacoes?.resumo) l.push({ secao: 'votacoes', valor: num(p.votacoes.resumo.total ?? 0), nome: t('votações', 'votes') })
+  if (p.executivo?.leisSancionadas != null) l.push({ secao: 'propostas', valor: num(p.executivo.leisSancionadas), nome: nome(p.executivo.leisSancionadas, 'lei assinada', 'leis assinadas', 'law signed', 'laws signed') })
+  if (p.executivo?.vetos != null) l.push({ secao: 'propostas', valor: num(p.executivo.vetos), nome: nome(p.executivo.vetos, 'veto', 'vetos', 'veto', 'vetoes') })
+  if (p.votacoes?.resumo) l.push({ secao: 'votacoes', valor: num(p.votacoes.resumo.total ?? 0), nome: nome(p.votacoes.resumo.total ?? 0, 'votação', 'votações', 'vote', 'votes') })
   if (p.gastos) l.push({ secao: 'gastos', valor: gastosEmConferencia(p.gastos) ? t('Conferindo', 'Checking') : dinheiroCurto(p.gastos.total), nome: t(`gastos em ${p.gastos.ano}`, `spending in ${p.gastos.ano}`) })
   return l
 }

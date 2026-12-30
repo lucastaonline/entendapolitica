@@ -1,11 +1,13 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { cn } from 'cn'
 import { Aviso, Carregando, Falhou, Fonte, Foto, LinkPessoa, Selo2026 } from '@/componentes/basico'
 import { CampoTexto } from '@/componentes/Filtro'
+import { JaTomaram } from '@/componentes/Termo'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { dataLonga, norm, partido, quantos } from '@/lib/formato'
 import type { Brasil } from '@/lib/gente'
 import { campo, t } from '@/lib/idioma'
+import { useDesce } from '@/lib/urls'
 import type { Ministerio } from '@/lib/tipos'
 import { Origem } from '@/paginas/brasil/Brasil'
 import { buscaMin, depois, TabelaMinisterios, useMinisterios } from '@/paginas/brasil/Governo'
@@ -13,10 +15,15 @@ import { laje } from './iso'
 import { eleitores, MINISTERIOS, planalto } from './modelos'
 import { constituicao, DesenhoOuLista, Explica, Iso, Seta, useModo } from './pecas'
 
+const MinistrosAntes4 = lazy(() => import('./MinistrosAntes4'))
+const Mudancas4 = lazy(() => import('./Mudancas4'))
+const Posses4 = lazy(() => import('./Posses4'))
+
 /** "Quem manda no quê?": quem vota escolhe o presidente e o vice; o presidente escolhe quem comanda cada ministério. */
-export default function Governo4({ d }: { d: Brasil }) {
+export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
   const { lista, erro } = d.governo
   if (erro) return <Folha><Falhou erro={erro} /></Folha>
+  const jaTomaram = d.quando === 'futuro' && d.eleitos && !lista
   return (
     <>
       <Palco className="pt-3 pb-2 md:pt-4">
@@ -32,7 +39,7 @@ export default function Governo4({ d }: { d: Brasil }) {
           <SetaVoto className="max-lg:hidden" />
           <div className="grid items-center gap-x-6 lg:grid-cols-[17rem_1fr]">
             <Iso svg={planalto} caixa="-47 -26 128 105" className="sobe max-lg:hidden" style={{ animationDelay: '120ms' }} />
-            <ul className="grid min-h-48 grid-cols-2 gap-4">
+            {jaTomaram ? <div className="text-foreground"><JaTomaram hoje={hoje} /></div> : <ul className="grid min-h-48 grid-cols-2 gap-4">
               {(lista ?? []).map((p, i) => (
                 <li key={p.nome} className="sobe group relative flex flex-col gap-x-4 gap-y-2 md:flex-row md:items-center" style={{ animationDelay: `${200 + i * 80}ms` }}>
                   <Foto p={p} className="aspect-[4/3] w-full max-w-44 rounded-xl bg-palco-2 text-palco-texto transition-[scale] duration-200 group-hover:scale-[1.03] md:aspect-square md:w-28" />
@@ -45,8 +52,8 @@ export default function Governo4({ d }: { d: Brasil }) {
                   </div>
                 </li>
               ))}
-            </ul>
-        {!d.passado && (
+            </ul>}
+        {d.quando !== 'futuro' && (
           <div className="mt-1 max-sm:-ml-2 lg:col-start-2 lg:pl-5">
             <Seta
               para="baixo"
@@ -62,8 +69,15 @@ export default function Governo4({ d }: { d: Brasil }) {
         </div>
       </Palco>
       <Folha className="pt-4 md:pt-5">
-        {!d.passado && <Ministerios />}
-        <Origem l={d.governo} className="mt-5" />
+        {!d.passado && <Ministerios desde={d.termo?.inicio} />}
+        {d.quando === 'passado' && d.termo && (
+          <Suspense fallback={<Carregando />}>
+            {!!d.mudancas?.length && <Mudancas4 l={d.mudancas} />}
+            <MinistrosAntes4 mandato={d.termo.id} />
+          </Suspense>
+        )}
+        {d.quando === 'futuro' && <Suspense fallback={<Carregando />}><Posses4 d={d} hoje={hoje} /></Suspense>}
+        <Origem d={d} de="executivo" className="mt-5" />
       </Folha>
     </>
   )
@@ -86,14 +100,15 @@ const curto = (m: Ministerio) => {
   return n ? t(...n) : campo(m.ministerio, m.ministerio_en)
 }
 
-function Ministerios() {
-  const { l, erro, q, setQ, total, atualizado } = useMinisterios()
+function Ministerios({ desde }: { desde?: string }) {
+  const { l, erro, q, setQ, total, atualizado, deQuando } = useMinisterios()
   const [modo, muda] = useModo()
   const todos = useMinisteriosAz()
+  useDesce(!!todos)
   const achados = useMemo(() => new Set(l?.map((m) => m.id)), [l])
   if (erro) return <Falhou erro={erro} />
   return (
-    <section aria-labelledby="ministerios">
+    <section id="os-ministros" aria-labelledby="ministerios">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
           <h2 id="ministerios" className={h2de3}>{t('Cada ministro cuida de um assunto', 'Each minister takes care of one subject')}</h2>
@@ -104,6 +119,11 @@ function Ministerios() {
           <DesenhoOuLista modo={modo} muda={muda} className="shrink-0" />
         </div>
       </div>
+      {deQuando && desde && desde > deQuando && (
+        <Aviso className="mt-3 max-w-3xl">
+          <p>{t(`Um novo mandato de presidente começou em ${dataLonga(desde)}. Esta lista de ministros é do mandato anterior e está sendo atualizada: alguns ministros podem ter mudado.`, `A new presidential term began on ${dataLonga(desde)}. This list of ministers is from the previous term and is being updated: some ministers may have changed.`)}</p>
+        </Aviso>
+      )}
       {modo === 'lista' ? <div className="mt-3"><TabelaMinisterios l={l} q={q} atualizado={atualizado} /></div> : !todos ? <Carregando className="mt-6" /> : (
         <>
           <p role="status" className="sr-only">{q && quantos(achados.size, 'encontrado', 'encontrados', 'found', 'found')}</p>

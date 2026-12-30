@@ -71,3 +71,17 @@ export const constituicaoLivro = () => {
   for (const z of [3, 4.6, 6.2]) s += e(8, z, 24, 0.5, 33.1, '#a9bcd8') + d(7, z, 26, 0.5, 32.1, '#8fa5c6')
   return s + caixa(7, 6, 8.6, 26, 28, 1.6, C.marinho) + t(12, 12, 16, 2, 10.2, '#ffd84d') + t(14, 16, 12, 2, 10.2, '#ffd84d')
 }
+/** A sabatina: quem foi indicado, de um lado da mesa; os senadores, do outro. */
+export const sabatina = () => {
+  let s = ''
+  for (const [i, x] of [7, 16, 25, 34].entries()) s += gente(x, 7, 0, [C.marinho, C.lilas, C.folha, C.azul][i], PELE[(i * 2) % 5], 0.9)
+  s += caixa(3, 12, 0, 34, 7, 8, C.madeira)
+  for (const x of [7, 16, 25, 34]) s += t(x - 2, 14, 4, 3, 8, '#fff')
+  return s + caixa(15, 30, 0, 9, 4, 6, C.madeira) + gente(19.5, 27, 0, C.ouro, PELE[3], 1)
+}
+/** A nomeação publicada: a folha assinada. */
+export const nomeacao = () => {
+  let s = caixa(7, 6, 0, 26, 28, 2, C.branco) + t(11, 9, 18, 3, 2, C.marinho[0])
+  for (const [y, w] of [[15, 18], [18.5, 18], [22, 12]]) s += t(11, y, w, 1.4, 2, '#7f95b8')
+  return s + lin([[15, 29, 2], [18, 26.5, 2], [20, 30, 2], [23, 27, 2], [28, 28.5, 2]], C.azul[2], 1.4)
+}

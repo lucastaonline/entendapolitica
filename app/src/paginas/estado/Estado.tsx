@@ -8,8 +8,9 @@ import { SeletorMandato } from '@/componentes/SeletorMandato'
 import { useDados } from '@/lib/dados'
 import { eDF, nomeCasa, REGIOES, ufValida, useEstado, type LugarEstado } from '@/lib/estado'
 import { doEstado, nomeUf, num } from '@/lib/formato'
+import { faltaPosse } from '@/lib/gente'
 import { campo, t } from '@/lib/idioma'
-import { url, useMonta, useTitulo } from '@/lib/urls'
+import { doHashAntigo, url, useMonta, useTitulo } from '@/lib/urls'
 import { EscolheCidade } from '@/paginas/cidade/partes'
 import { EscolheEstado, FaixaTermo, OndeVerEstado, tituloEstado, TrocarEstado, VotosDaAssembleia } from './partes'
 
@@ -21,10 +22,8 @@ const MapaEstados = lazy(() => import('@/diagramas/MapaEstados').then((m) => ({ 
 
 type Aba = 'governo' | 'estaduais' | 'senadores' | 'votacoes' | 'cidade'
 // os endereços de hoje, e os antigos (#qa-…), continuam abrindo a parte certa
-const DE_HASH: Record<string, Aba> = {
-  '#governo': 'governo', '#qa-governo': 'governo', '#quem-assume': 'governo', '#estaduais': 'estaduais', '#qa-assembleia': 'estaduais', '#qa-casa-est': 'estaduais',
-  '#senadores': 'senadores', '#federais': 'senadores', '#qa-casa-fed': 'senadores', '#votacoes': 'votacoes', '#cidade': 'cidade',
-}
+const DE_HASH: Record<string, Aba> = { '#governo': 'governo', '#estaduais': 'estaduais', '#senadores': 'senadores', '#federais': 'senadores', '#votacoes': 'votacoes', '#cidade': 'cidade' }
+const DE_ANTES = { 'qa-governo': 'governo', 'qa-senado': 'senadores', 'qa-camara': 'federais', 'qa-casa-fed': 'federais', 'qa-assembleia': 'estaduais', 'qa-casa-est': 'estaduais' }
 
 export default function Estado() {
   const [q] = useSearchParams()
@@ -88,6 +87,8 @@ function ComUf({ uf }: { uf: string }) {
   useEffect(() => {
     if (hash === '#federais' && pronto) document.getElementById('federais')?.scrollIntoView()
   }, [hash, pronto])
+  const antes = doHashAntigo(hash, q, DE_ANTES)
+  if (antes) return <Navigate replace to={antes} />
   if (d.acabou) return <Navigate replace to={para(hash.slice(1) || 'governo', true)} />
   const abas = [
     { id: 'governo' as Aba, nome: t('Governo', 'Executive'), Icone: IconePalacio },
@@ -102,7 +103,7 @@ function ComUf({ uf }: { uf: string }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <h1 className="mr-auto text-2xl leading-tight font-extrabold max-sm:w-full md:text-3xl">{nomeUf(uf)}</h1>
           <TrocarEstado className="h-9 rounded-full border-white/30 bg-palco-2 font-bold text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto aria-expanded:bg-assento-2/60 aria-expanded:text-palco-texto max-sm:px-6 dark:bg-palco-2" />
-          <SeletorMandato termos={d.termos} termo={d.termo} guardaUf className={cn('shrink-0', seletorNoPalco)} />
+          <SeletorMandato termos={d.termos} termo={d.termo} modo={d.quando} guardaUf className={cn('shrink-0', seletorNoPalco)} />
         </div>
         <FaixaTermo d={d} hoje={para(hash.slice(1) || 'governo', true)} />
         <nav aria-label={t(`Partes da política ${doEstado(uf)}`, `Parts of politics ${doEstado(uf)}`)} className={cn('-mx-4 mt-2 grid border-b border-white/15 px-1 md:mx-0 md:mt-1 md:flex md:gap-2 md:px-0', df ? 'grid-cols-4' : 'grid-cols-5')}>
@@ -120,7 +121,7 @@ function ComUf({ uf }: { uf: string }) {
         </Suspense>
       )}
       <Folha className="pt-0 empty:hidden">
-        {d.quando === 'agora' && d.termos.some((x) => x.id === '2027') && <p className="border-t pt-4"><Ir para={`/estado.html?uf=${uf}&mandato=2027${hash}`}>{t('Quem assume em 2027', 'Who takes office in 2027')}</Ir></p>}
+        {d.quando === 'agora' && d.termos.some((x) => faltaPosse(x) && x.id === '2027') && <p className="border-t pt-4"><Ir para={`/estado.html?uf=${uf}&mandato=2027${hash}`}>{t('Quem assume em 2027', 'Who takes office in 2027')}</Ir></p>}
       </Folha>
     </>
   )

@@ -1,13 +1,15 @@
 import { useState } from 'react'
+import { ComoStf, TrabalhoStf, Turmas } from '@/paginas/brasil/StfPartes'
+import { useDesce } from '@/lib/urls'
 import { cn } from 'cn'
-import { Aviso, Carregando, Externo, Falhou, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
+import { Aviso, Carregando, Externo, Falhou, Fonte, Foto, Elo, LinkPessoa } from '@/componentes/basico'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { useDados } from '@/lib/dados'
 import { dataLonga, hoje, num } from '@/lib/formato'
 import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import type { MinistroStf, Stf, Vaga } from '@/lib/tipos'
-import { CadeiraVazia, papel, posse, TabelaStf } from '@/paginas/brasil/Stf'
+import { CadeiraVazia, papel, placar, posse, TabelaStf } from '@/paginas/brasil/Stf'
 import { Parada, Setas } from './Caminho'
 import { cadeira, casaSenado, palacioPlanalto, stf } from './modelosPoderes'
 import { constituicao, DesenhoOuLista, Iso, useModo } from './pecas'
@@ -21,6 +23,7 @@ export default function Stf4() {
   const { dado: d, erro } = useDados<Stf>('stf.json')
   const [qual, setQual] = useState('')
   const [modo, muda] = useModo()
+  useDesce(!!d)
   if (erro) return <Folha><Falhou erro={erro} /></Folha>
   if (!d) return <><Palco className="h-[34rem]"><span /></Palco><Folha><Carregando linhas={8} /></Folha></>
   const todos: Escolha[] = [...d.ministros.map((m) => ({ m })), ...d.vagas.map((v) => ({ v }))]
@@ -29,8 +32,9 @@ export default function Stf4() {
     <>
       <Palco className="pt-3 pb-5 md:pt-4">
         <h2 className="text-lg font-extrabold md:text-xl">{t('Como alguém chega ao STF?', 'How does someone get to the Supreme Court?')}</h2>
-        <p className="text-sm text-palco-suave">{t(`São ${d.cadeiras ?? todos.length} cadeiras. Toque numa para ver o caminho da pessoa.`, `There are ${d.cadeiras ?? todos.length} seats. Tap one to see that person’s path.`)}</p>
-        <ul className="mt-2 grid grid-cols-6 gap-1.5 md:grid-cols-11 md:gap-2">
+        <p className="max-w-prose text-pretty">{t('O STF é o tribunal mais alto do Brasil. A principal tarefa dele é proteger a Constituição, a lei maior do país. Os ministros do STF não são eleitos.', 'The STF is Brazil’s highest court. Its main job is to protect the Constitution, the country’s highest law. Its justices are not elected.')} <Fonte de={[constituicao('art. 102', 'o que o STF faz: guardar a Constituição', 'what the STF does: guard the Constitution'), constituicao('art. 101', 'quem escolhe os ministros do STF', 'who chooses the justices')]} className="text-palco-suave" /></p>
+        <p className="mt-1.5 text-sm text-palco-suave">{t(`São ${d.cadeiras ?? todos.length} cadeiras. Toque numa para ver o caminho da pessoa.`, `There are ${d.cadeiras ?? todos.length} seats. Tap one to see that person’s path.`)}</p>
+        <ul id="stf-ministros" className="mt-2 grid scroll-mt-24 grid-cols-6 gap-1.5 md:grid-cols-11 md:gap-2">
           {todos.map((x) => (
             <li key={chave(x)}>
               <button type="button" aria-pressed={x === e} aria-label={x.m ? x.m.nome : t(`Cadeira vazia, era de ${x.v!.de}`, `Vacant seat, it was ${x.v!.de}’s`)} onClick={() => setQual(chave(x))} className="group w-full rounded-xl text-center outline-none">
@@ -55,7 +59,15 @@ export default function Stf4() {
         </div>
         {modo === 'lista' ? <div className="mt-3"><TabelaStf d={d} /></div> : <Tempo d={d} />}
         {d.vagas.length > 0 && modo !== 'lista' && d.vagas.map((v) => <Aviso key={v.de} className="mt-5 max-w-3xl"><CadeiraVazia v={v} d={d} /></Aviso>)}
-        <Fonte de={d.fontes} atualizado={d.conferido} className="mt-5 block" />
+        <div className="mt-10 space-y-10">
+          <ComoStf d={d} />
+          <Turmas d={d} />
+          <TrabalhoStf d={d} />
+          <div className="max-w-3xl space-y-1 text-sm text-muted-foreground">
+            <p>{t('As cadeiras estão na ordem oficial do STF. Quem indicou cada um é só um dado: o site não agrupa ninguém por isso.', 'The seats are in the STF’s official order. Who nominated each one is just a fact: the site does not group anyone by it.')} <Elo para="/entenda.html#parte-8">{t('Quem julga e quem fiscaliza', 'Who judges and who oversees')}</Elo></p>
+            <Fonte de={d.fontes} atualizado={d.conferido} />
+          </div>
+        </div>
       </Folha>
     </>
   )
@@ -89,6 +101,9 @@ function Caminho({ e, d }: { e: Escolha; d: Stf }) {
         desenho={casaSenado} titulo={t('Senado', 'Senate')}
         torres={partes.length > 0 && <Pilhas partes={partes} total={81} minimo={min} largura="w-[3.9rem] md:w-[4.6rem]" className="flex-nowrap gap-x-1.5" />}
       >
+        {s?.ccj?.sim != null && (
+          <p className="mb-1.5 text-sm text-palco-suave">{t(`Antes, em ${dataLonga(s.ccj.data)}, uma comissão (a CCJ) ouviu a pessoa em público e votou em segredo: `, `Before that, on ${dataLonga(s.ccj.data)}, a committee (the CCJ) heard the nominee in public and voted by secret ballot: `)}<b className="text-palco-texto">{placar({ ...s.ccj, nao: s.ccj.unanimidade && !s.ccj.nao ? undefined : s.ccj.nao })}</b>{s.ccj.unanimidade && t(', sem nenhum voto contra', ', with no votes against')}.</p>
+        )}
         {pl ? (
           <>
             <p className="text-lg leading-tight font-extrabold">{nao ? t('Não aprovou', 'Did not approve') : t('Aprovou', 'Approved')} <span className="text-sm font-normal text-palco-suave">{t('em', 'on')} {dataLonga(pl.data)}</span></p>

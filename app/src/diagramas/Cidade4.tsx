@@ -1,9 +1,11 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { cn } from 'cn'
 import { Aviso, Carregando, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
 import { Folha, h2de3, Palco, seletorNoPalco } from '@/componentes/Palco'
+import { Perto } from '@/componentes/Perto'
 import { SeletorMandato } from '@/componentes/SeletorMandato'
 import { TabelaPessoas } from '@/componentes/Tabela'
+import { SobreCasa } from '@/componentes/Termo'
 import { nomeUf, num, partido } from '@/lib/formato'
 import type { LugarCidade } from '@/lib/gente'
 import { t } from '@/lib/idioma'
@@ -15,6 +17,9 @@ import { agenciaPrefeitos, CenaCidade } from './CenaCidade'
 import { constituicao, Seta } from './pecas'
 import { Plenario4 } from './Plenario4'
 
+const ProximaEleicao = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ default: m.ProximaEleicao })))
+const DepoisDele = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ default: m.DepoisDele })))
+const Papeis = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ default: m.Papeis })))
 const trocar4 = 'h-9 rounded-full border-white/30 bg-palco-2 font-bold text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto aria-expanded:bg-assento-2/60 aria-expanded:text-palco-texto max-sm:flex-1 dark:bg-palco-2'
 
 /** "Quem cuida de quê na cidade?": a cidade em blocos de um lado; do outro, quem governa e quem faz as leis, e o que um pede ao outro. */
@@ -28,6 +33,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
   const contam = x2.filter((x) => x.como || x.txt)
   const conferindo = !d.passado && !!(c.prefeito?.aConfirmar || c.vice?.aConfirmar)
   const quadros = !d.passado && (contam.length > 0 || !!c.maisVotado2024 || conferindo)
+  const notas = d.antes ? [...d.antes.notas.cidade, ...d.antes.notas.governo] : []
   const gente = (k: number) => `${num(k)} ${k === 1 ? t('vereador', 'councilor') : t('vereadores', 'councilors')}`
   const quemE = (x: Quem) => x.p && <div key={x.cargo + x.vice} className="flex items-center gap-2.5"><Foto p={x.p} className="size-11 rounded-md" /><p className="min-w-0 leading-tight"><span className="block text-sm text-muted-foreground">{x.cargo}</span><LinkPessoa p={x.p} className="font-extrabold underline decoration-current/30 underline-offset-3 hover:decoration-current" /></p></div>
   return (
@@ -38,7 +44,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
             <span lang="pt-BR">{c.nome}</span> <span className="font-semibold text-palco-suave">{nomeUf(c.uf)}</span>
           </h1>
           <TrocarCidade className={trocar4} />
-          <SeletorMandato termos={d.termos} termo={d.termo} className={cn('shrink-0', seletorNoPalco)} />
+          <SeletorMandato termos={d.termos} termo={d.termo} modo={d.passado ? 'passado' : 'agora'} className={cn('shrink-0', seletorNoPalco)} />
         </div>
         {carregando ? <div className="h-96" /> : d.antes?.semDado ? <div className="mt-5 max-w-2xl"><SemDado d={d} c={c} /></div> : (
           <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -104,6 +110,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
                 <Eleicao2024 c={c} linha />
               </div>
             )}
+            {notas.length > 0 && <Aviso className="mb-7 max-w-3xl">{notas.map((x) => <p key={x}>{x}</p>)}</Aviso>}
             <section id="camara-mun" className="scroll-mt-6">
               <h2 className={cn(h2de3, 'mb-3')}>{t('Vereadores', 'City councilors')}</h2>
               <TabelaPessoas
@@ -112,6 +119,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
               />
               {n === 0 && <Aviso><p>{t('Não temos a lista de vereadores desta cidade.', 'We do not have the list of councilors for this city.')}</p></Aviso>}
               <OrigemCamara d={d} c={c} />
+              {!!d.antes?.notas.camara.length && <Aviso className="mt-3 max-w-3xl">{d.antes.notas.camara.map((x) => <p key={x}>{x}</p>)}</Aviso>}
               <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{avisoTermo(d) || (!d.passado && avisoCidade(c))} {!d.passado && <Fonte de={x2.flatMap((x) => x.fontes)} />}</p>
             </section>
             <section id="votacoes" className="scroll-mt-6 text-[0.9375rem]">
@@ -126,7 +134,11 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
             )}
           </>
         )}
+        {!d.passado && <SobreCasa i={c.vereadores.infoCasa} plural={t('vereadores', 'councilors')} />}
         <OndeConferir c={c} titulo={h2de3} />
+        <Perto altura={d.passado ? '34rem' : '60rem'} partes={['proxima-eleicao', 'papeis']}>
+          <Suspense fallback={<div className={d.passado ? 'h-[34rem]' : 'h-[60rem]'} />}>{d.passado ? <DepoisDele d={d} c={c} /> : <ProximaEleicao c={c} />}<Papeis /></Suspense>
+        </Perto>
         <Rumo c={c} />
       </Folha>
     </>

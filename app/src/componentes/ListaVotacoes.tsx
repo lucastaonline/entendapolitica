@@ -20,7 +20,7 @@ export function ListaVotacoes({ passo }: { passo: number }) {
           <ToggleGroupItem value="camara" className="px-3!">{t('Câmara', 'Chamber')}</ToggleGroupItem>
           <ToggleGroupItem value="senado" className="px-3!">{t('Senado', 'Senate')}</ToggleGroupItem>
         </ToggleGroup>
-        <p className="text-sm text-muted-foreground">{t('Votar Sim não é bom e votar Não não é ruim: depende do que estava em votação.', 'Voting Yes is not good and voting No is not bad: it depends on what was being voted on.')}</p>
+        <p className="max-w-prose text-sm text-muted-foreground">{t('Votar Sim não é bom e votar Não não é ruim: depende do que estava em votação. E não votar tem muitos motivos: a pessoa pode estar em missão oficial, de licença, presidindo a sessão ou ausente.', 'Voting Yes is not good and voting No is not bad: it depends on what was being voted on. And there are many reasons for not voting: the person may be on an official mission, on leave, presiding over the session or absent.')}</p>
       </div>
       <ul className="mt-3 divide-y border-y">
         {l.slice(0, n).map((v) => <LinhaVotacao key={v.casa + v.chave} v={v} />)}

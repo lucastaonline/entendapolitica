@@ -46,6 +46,7 @@ export function Gaveta({ id }: { id: string }) {
   const nums = perfil ? numeros(perfil) : []
   const linha = [m ? t('Comanda este ministério', 'Heads this ministry') : cargo(p.cargo), partido(p.partido), a.cidade ? `${a.cidade.nome} (${a.cidade.uf})` : nomeUf(p.uf)].filter(Boolean).join(' · ')
   const e26 = p.eleicao2026 && texto2026(p.eleicao2026, p.genero)
+  const mandato = (perfil ?? (p as Perfil)).mandato as { obs?: string; obs_en?: string } | undefined
   const fontes = [...listaFontes((perfil as Gente | undefined)?.fontes ?? p.fontes), ...(p.fontes || !perfil ? [] : listaFontes(perfil.fonte))]
   return (
     <>
@@ -73,6 +74,7 @@ export function Gaveta({ id }: { id: string }) {
             {m.nota && <p className="mt-2">{campo(m.nota, m.nota_en)}</p>}
           </Aviso>
         )}
+        {mandato?.obs && <Aviso className="mb-4"><p>{campo(mandato.obs, mandato.obs_en)}</p></Aviso>}
         <Fatos lista={lista} />
         {e26 && <p className="border-t py-2.5"><span lang={en && !p.eleicao2026?.txt_en ? 'pt-BR' : undefined}>{e26}</span> <Fonte de={p.eleicao2026?.fonte} className="block" /></p>}
         {vazio && <p>{vazio.txt} <Fonte de={vazio.fontes} className="block" /></p>}

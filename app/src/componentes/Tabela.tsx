@@ -5,6 +5,7 @@ import { nomeUf, num, partido } from '@/lib/formato'
 import { t } from '@/lib/idioma'
 import type { Gente } from '@/lib/tipos'
 import { CampoTexto, Contagem, EscolhaPartido, EscolhaUf, type Filtro } from './Filtro'
+import { Explica } from '@/diagramas/pecas'
 import { Foto, LinkPessoa, Mais, Selo2026 } from './basico'
 
 /** Pessoas em tabela. No celular, partido e estado descem para baixo do nome. */
@@ -26,7 +27,13 @@ export function TabelaPessoas({ f, titulo, buscaRotulo, passo = 40, coluna }: {
           <EscolhaPartido f={f} className={cn('w-full sm:w-auto lg:hidden', !temUf && 'col-span-2')} />
           <EscolhaUf f={f} className="w-full sm:w-auto" />
         </div>
-        <Contagem f={f} className="mt-1" />
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
+          <Contagem f={f} />
+          <Explica titulo={t('O que é um partido?', 'What is a party?')} gatilho={<button type="button" className="min-h-9 rounded-sm text-sm text-muted-foreground underline decoration-dotted underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-sm:min-h-11">{t('O que é um partido?', 'What is a party?')}</button>}>
+            <p>{t('É um grupo de pessoas que se juntam para disputar eleições e defender ideias parecidas.', 'It is a group of people who join together to run in elections and defend similar ideas.')}</p>
+            <p>{t('Aqui, nenhum partido tem cor própria, de propósito: no desenho, os tons só separam um partido do outro.', 'Here, no party has its own color, on purpose: in the drawing, the shades only separate one party from the next.')}</p>
+          </Explica>
+        </div>
         {f.achadas.length === 0 ? (
           <p className="border-t py-8 text-muted-foreground">{t('Ninguém com esses filtros.', 'No one matches these filters.')}</p>
         ) : (

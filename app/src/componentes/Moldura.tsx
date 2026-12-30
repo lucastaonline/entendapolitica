@@ -10,7 +10,12 @@ import { url } from '@/lib/urls'
 import { Ir, NoSiteAtual } from './basico'
 
 const Busca = lazy(() => import('./Busca'))
-export const abreBusca = () => window.dispatchEvent(new Event('ep-busca'))
+// uma página aberta direto em #procurar pede a busca antes de a moldura começar a ouvir
+let pedida = false
+export const abreBusca = () => {
+  pedida = true
+  window.dispatchEvent(new Event('ep-busca'))
+}
 
 type Destino = { nome: string; para: string; Icone: LucideIcon; caminhos: string[] }
 export const destinos = (): Destino[] => [
@@ -23,7 +28,10 @@ export const destinos = (): Destino[] => [
 export function Moldura({ children }: { children: ReactNode }) {
   const [busca, setBusca] = useState<boolean | null>(null)
   useEffect(() => {
-    const abre = () => setBusca(true)
+    const abre = () => {
+      pedida = false
+      setBusca(true)
+    }
     const tecla = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -32,6 +40,7 @@ export function Moldura({ children }: { children: ReactNode }) {
     }
     addEventListener('ep-busca', abre)
     addEventListener('keydown', tecla)
+    if (pedida) abre()
     return () => {
       removeEventListener('ep-busca', abre)
       removeEventListener('keydown', tecla)

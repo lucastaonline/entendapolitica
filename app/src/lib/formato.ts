@@ -71,3 +71,5 @@ export const corta = (s: string, n: number) => (s.length > n ? s.slice(0, n - 10
 /** "no Acre", "na Bahia", "em Alagoas"; "do Acre", "da Bahia", "de Alagoas". */
 export const noEstado = (uf: string) => (idioma.en ? (uf === 'DF' ? 'in the ' : 'in ') : /^(AL|GO|MG|MT|MS|PE|RO|RR|SC|SP|SE)$/.test(uf) ? 'em ' : /^(BA|PB)$/.test(uf) ? 'na ' : 'no ') + nomeUf(uf)
 export const doEstado = (uf: string) => (idioma.en ? noEstado(uf).replace(/^in/, 'of') : noEstado(uf).replace(/^(no|na|em) /, (m) => ({ 'no ': 'do ', 'na ': 'da ', 'em ': 'de ' })[m]!))
+/** A véspera: os mandatos trazem o dia em que o seguinte começa. */
+export const diaAntes = (d: string) => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10)

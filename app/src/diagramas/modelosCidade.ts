@@ -50,3 +50,5 @@ export const policia = () => caixa(6, 4, 0, 28, 15, 15, C.cinza) + [9, 24].map((
 
 /** Uma ilha com a água em volta (Fernando de Noronha). */
 export const ilha = () => t(0, 0, 40, 40, 0.1, C.agua[0]) + [[3, 5], [28, 4], [4, 35], [27, 36]].map(([x, y]) => lin([[x, y, 0.2], [x + 3, y + 1.2, 0.2], [x + 6, y, 0.2]], B, 1.1)).join('') + cil(20, 21, 0, 13, 1.6, C.areia) + cil(20, 20, 1.6, 9.5, 2, C.folha) + cil(17, 16, 3.4, 4.4, 17, C.terra, 1.7) + arvore(26, 20, 3.4, 0.75) + arvore(21, 26, 3, 0.7)
+/** Dois eleitos juntos, na mesma chapa: prefeito e vice. */
+export const chapa = () => caixa(6, 11, 0, 28, 20, 4, C.madeira) + gente(14, 20, 4, C.azul, PELE[1], 1.7) + gente(26, 22, 4, C.lilas, PELE[3], 1.7)

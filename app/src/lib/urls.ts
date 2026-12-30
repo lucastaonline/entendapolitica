@@ -99,6 +99,21 @@ export function useTrocaParams() {
   )
 }
 
+/** #quem-assume, #qa-… e #proximos-… são os endereços antigos de "Quem assume em 2027": viram ?mandato=2027 e a aba de hoje. */
+export function doHashAntigo(hash: string, q: URLSearchParams, abas: Record<string, string>) {
+  if (!/^#(quem-assume|qa-[\w-]+|proximos-(brasil|estado))$/.test(hash)) return null
+  const n = new URLSearchParams(q)
+  if (!n.get('mandato')) n.set('mandato', '2027')
+  return { search: '?' + n, hash: '#' + (abas[hash.slice(1)] ?? Object.values(abas)[0]) }
+}
+/** Desce até a parte do endereço (#stf-turmas) quando ela já está na tela. */
+export function useDesce(pronto: boolean) {
+  const { hash, key } = useLocation()
+  useEffect(() => {
+    if (pronto && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [pronto, hash, key])
+}
+
 export function useTitulo(titulo: string) {
   useEffect(() => {
     document.title = titulo ? `${titulo} · Entenda Política` : 'Entenda Política'

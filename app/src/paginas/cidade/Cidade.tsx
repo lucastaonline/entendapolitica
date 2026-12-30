@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
-import { Aviso, Carregando, Externo, Falhou, Fonte, Ir, NoSiteAtual } from '@/componentes/basico'
+import { Aviso, Carregando, Externo, Falhou, Elo, Fonte } from '@/componentes/basico'
 import { useFiltro } from '@/componentes/Filtro'
 import { Palco } from '@/componentes/Palco'
 import { guarda } from '@/lib/contexto'
@@ -51,7 +51,7 @@ export function quem(d: LugarCidade, c: TCidade, vice: boolean): Quem {
   return {
     p, pref, vice, vago: !!pref?.vago, naoConferido: !!pref && !pref.nome && !pref.vago && !!pref.deixou,
     cargo: pref && !pref.genero ? (vice ? t('Vice-prefeito(a)', 'Vice Mayor') : t('Prefeito(a)', 'Mayor')) : cargoPrefeito((pref ?? p)?.genero, vice, interino),
-    detalhe: d.passado ? '' : pref?.desde ? t(`no cargo desde ${dataLonga(pref.desde)}`, `in office since ${dataLonga(pref.desde)}`) : votos || frase('situacao', pref?.situacao),
+    detalhe: d.passado ? (p as Gente | undefined)?.nota ?? '' : pref?.desde ? t(`no cargo desde ${dataLonga(pref.desde)}`, `in office since ${dataLonga(pref.desde)}`) : votos || frase('situacao', pref?.situacao),
     como: campo(pref?.comoAssumiu, pref?.comoAssumiu_en),
     txt: campo(pref?.txt, pref?.txt_en) || campo(pref?.deixou?.txt, pref?.deixou?.txt_en),
     fontes: [...listaFontes(pref?.fontes), ...listaFontes(pref?.deixou?.fontes)],
@@ -119,10 +119,7 @@ export function VotosAntes({ c }: { c: TCidade }) {
 }
 export function Rumo({ c }: { c: TCidade }) {
   return (
-    <p className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
-      <Ir para={url.estado(c.uf)} className="underline decoration-current/30 underline-offset-3 hover:decoration-current">{t(`Ver a política do estado: ${nomeUf(c.uf)}`, `See the state’s politics: ${nomeUf(c.uf)}`)}</Ir>
-      <NoSiteAtual caminho={url.cidade(c.ibge) + '#proxima-eleicao'} className="inline-flex items-center gap-1.5 underline decoration-current/30 underline-offset-3 hover:decoration-current">{t('A próxima eleição e quem faz o quê', 'The next election and who does what')}</NoSiteAtual>
-    </p>
+    <p><Elo para={url.estado(c.uf)}>{t(`Ver a política do estado: ${nomeUf(c.uf)}`, `See the state’s politics: ${nomeUf(c.uf)}`)}</Elo></p>
   )
 }
 export const avisoTermo = (d: LugarCidade) => (d.passado ? d.antes?.aviso : '')

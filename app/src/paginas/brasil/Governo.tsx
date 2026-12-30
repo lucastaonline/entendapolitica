@@ -14,7 +14,7 @@ export function useMinisterios() {
   const { dado, erro } = useDados<Ministros>('manual/ministros.json')
   const [q, setQ] = useState('')
   const l = dado?.ministerios.filter((m) => norm(`${m.ministerio} ${m.ministerio_en ?? ''} ${m.nome ?? ''}`).includes(norm(q.trim())))
-  return { l, erro, q, setQ, total: dado?.ministerios.length, atualizado: dado?.atualizado }
+  return { l, erro, q, setQ, total: dado?.ministerios.length, atualizado: dado?.atualizado, deQuando: dado?.mandatoInicio }
 }
 export const comoGente = (m: Ministerio): Gente => ({ id: m.id, nome: m.nome || t('Cargo vago', 'Vacant'), partido: m.partido })
 export const buscaMin = () => t('Ministério ou nome', 'Ministry or name')

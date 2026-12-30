@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { t } from '@/lib/idioma'
 import type { Fonte as TipoFonte } from '@/lib/tipos'
+import { lei, lei11445, lei6766 } from './leis'
 import { camara, escola, lixo, onibus, policia, posto, praca, prefeitura, rua } from './modelosCidade'
 import { constituicao } from './pecas'
 import { Quarteirao } from './Quarteirao'
@@ -8,7 +9,6 @@ import { Quarteirao } from './Quarteirao'
 type Dono = 'cidade' | 'estado' | 'juntos'
 export type Parte = { id: string; nome: string; titulo: string; dono: Dono; txt: string; fontes: TipoFonte[]; desenho(): string }
 
-const lei = (nome: string, url: string, titulo: string): TipoFonte => ({ veiculo: nome, url, titulo })
 const cf30 = () => constituicao('art. 30', 'do que a cidade cuida', 'what the city takes care of')
 const cf211 = () => constituicao('art. 211', 'quem cuida de cada parte da educação', 'who takes care of each part of education')
 export const agenciaPrefeitos = (): TipoFonte => ({
@@ -42,7 +42,7 @@ export const partesDaCidade = (): Parte[] => [
   {
     id: 'praca', nome: t('Praça', 'Square'), titulo: t('Praças', 'Squares'), dono: 'cidade', desenho: praca,
     txt: t('As praças são da cidade. Quem cuida é a prefeitura.', 'Squares belong to the city. The city government takes care of them.'),
-    fontes: [lei('Lei 6.766', 'https://www.planalto.gov.br/ccivil_03/leis/l6766.htm', 'Lei nº 6.766/1979, art. 22 (ruas e praças passam a ser do município)')],
+    fontes: [lei6766()],
   },
   {
     id: 'posto', nome: t('Posto de saúde', 'Clinic'), titulo: t('Posto de saúde do bairro', 'Neighborhood health clinic'), dono: 'juntos', desenho: posto,
@@ -52,7 +52,7 @@ export const partesDaCidade = (): Parte[] => [
   {
     id: 'lixo', nome: t('Lixo', 'Garbage'), titulo: t('Coleta de lixo', 'Garbage collection'), dono: 'cidade', desenho: lixo,
     txt: t('Recolher o lixo das casas e limpar as ruas é tarefa da cidade.', 'Collecting garbage from homes and cleaning the streets is the city’s job.'),
-    fontes: [lei('Lei 11.445', 'https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/lei/l11445.htm', 'Lei nº 11.445/2007 (saneamento básico), arts. 3º e 8º')],
+    fontes: [lei11445()],
   },
   {
     id: 'onibus', nome: t('Ônibus', 'Bus'), titulo: t('Ônibus dentro da cidade', 'Buses inside the city'), dono: 'cidade', desenho: onibus,
@@ -62,7 +62,7 @@ export const partesDaCidade = (): Parte[] => [
   {
     id: 'rua', nome: t('Rua e luz', 'Streets, lights'), titulo: t('Ruas e luz dos postes', 'Streets and streetlights'), dono: 'cidade', desenho: rua,
     txt: t('Buraco na rua do bairro? Poste apagado? Quem conserta é a prefeitura.', 'A pothole in your street? A streetlight out? The city government fixes them.'),
-    fontes: [lei('Lei 6.766', 'https://www.planalto.gov.br/ccivil_03/leis/l6766.htm', 'Lei nº 6.766/1979, art. 22 (ruas e praças passam a ser do município)'), constituicao('art. 149-A', 'a luz dos postes', 'street lighting')],
+    fontes: [lei6766(), constituicao('art. 149-A', 'a luz dos postes', 'street lighting')],
   },
 ]
 /** Onde cada parte fica no quarteirão de 3 × 3. */

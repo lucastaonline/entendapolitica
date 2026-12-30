@@ -1,5 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { Fonte, Ir } from '@/componentes/basico'
-import { Palco } from '@/componentes/Palco'
+import { Folha, Palco } from '@/componentes/Palco'
 import { nomeUf } from '@/lib/formato'
 import { t } from '@/lib/idioma'
 import type { Fonte as TipoFonte } from '@/lib/tipos'
@@ -10,9 +11,12 @@ import { ilha, camara } from './modelosCidade'
 import { palacioEstado } from './modelosPoderes'
 import { Quarteirao } from './Quarteirao'
 
+const Papeis = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ default: m.Papeis })))
+
 /** Ainda sem cidade: a busca primeiro, e a cidade em blocos já mostra do que a página fala. */
 export function SemCidade4({ titulo, txt, alerta }: { titulo: string; txt: string; alerta?: boolean }) {
   return (
+    <>
     <Palco className="min-h-[70dvh] pt-2">
       <div className="grid items-center gap-x-10 gap-y-5 lg:grid-cols-[1fr_1.25fr]">
         <div>
@@ -26,12 +30,15 @@ export function SemCidade4({ titulo, txt, alerta }: { titulo: string; txt: strin
         </section>
       </div>
     </Palco>
+    <Folha><Suspense fallback={<div className="h-96" />}><Papeis /></Suspense></Folha>
+    </>
   )
 }
 
 /** Brasília e Fernando de Noronha: o terreno da prefeitura vazio e, ao lado, quem faz esse trabalho. */
 export function SemPrefeito4({ df, nome, uf, txt, fonte }: { df: boolean; nome: string; uf: string; txt: string; fonte: TipoFonte }) {
   return (
+    <>
     <Palco className="pt-3 pb-12">
       <div className="grid items-center gap-x-12 gap-y-4 lg:grid-cols-[1.2fr_1fr]">
         <h1 className="text-3xl font-extrabold md:text-5xl lg:col-start-2 lg:self-end">{nome}</h1>
@@ -55,5 +62,7 @@ export function SemPrefeito4({ df, nome, uf, txt, fonte }: { df: boolean; nome: 
         </div>
       </div>
     </Palco>
+    <Folha><Suspense fallback={<div className="h-96" />}><Papeis /></Suspense></Folha>
+    </>
   )
 }

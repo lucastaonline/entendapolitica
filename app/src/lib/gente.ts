@@ -1,7 +1,7 @@
 import { campo, idioma, t } from './idioma'
-import { hoje, ufDoIbge } from './formato'
+import { data, hoje, ufDoIbge } from './formato'
 import { useDados } from './dados'
-import type { Cidade, Eleicao2026, Estado, Executivo, Fonte, Fontes, Gente, ListaCasa, Ministerio, Ministros, Perfil, Prefeitura, Stf, Termo } from './tipos'
+import type { Cidade, Conta, Eleicao2026, EleitosBr, Estado, Executivo, Fonte, Fontes, Gente, ListaCasa, Ministerio, Ministros, Perfil, Prefeitura, Stf, Termo } from './tipos'
 
 export const listaFontes = (f: Fontes): Fonte[] => (!f ? [] : Array.isArray(f) ? f : [f])
 
@@ -44,30 +44,46 @@ export const cargoPrefeito = (g?: string, vice = false, interino = false) =>
 
 export type EleitoBr = { nome: string; nomeCivil?: string; partido: string; genero?: 'M' | 'F'; uf?: string; eleito?: number; situacao?: string; situacao_en?: string; fontes?: Fonte[] }
 export type HistBr = {
-  presidente: EleitoBr; vice: EleitoBr
-  senado: { total: number; membros: EleitoBr[]; aviso?: string; aviso_en?: string; fontes?: Fonte[] }
+  presidente: EleitoBr; vice: EleitoBr; nota?: string; nota_en?: string; mudancas?: Mudanca[]
+  senado: { total: number; membros: EleitoBr[]; suplementar?: { uf: string; txt: string; txt_en?: string }[]; aviso?: string; aviso_en?: string; fontes?: Fonte[] }
   camara: { total: number; membros: EleitoBr[]; aviso?: string; aviso_en?: string; fonte?: Fonte }
 }
+/** O que mudou durante um mandato que já acabou (por exemplo, o vice que assumiu). */
+export type Mudanca = { data: string; txt: string; txt_en?: string; fontes: Fonte[] }
+type Chefe = [nome: string, nomeCivil: string | null, partido: string, genero: 'M' | 'F' | null, turno?: number]
 type HistCidades = {
-  fonte: Fonte; aviso?: string; aviso_en?: string; depois?: Record<string, number>
-  cidades: Record<string, { p?: [string, string, string, 'M' | 'F']; v?: [string, string, string, 'M' | 'F']; ver?: [string, string, 'M' | 'F'][] } | undefined>
+  eleicao: number; fonte: Fonte; aviso?: string; aviso_en?: string; depois?: Record<string, number>
+  avisoVice?: string; avisoVice_en?: string; avisoPartidoVice?: string; avisoPartidoVice_en?: string
+  cidades: Record<string, {
+    p?: Chefe; v?: Chefe; ver?: [string, string, 'M' | 'F'][]
+    /** o nome que a cidade tinha */ nm?: string; /** cadeiras, quando faltam nomes */ vagas?: number; /** eleitos com candidatura negada */ exc?: number
+    /** eleições suplementares */ supP?: string[]; supV?: string[]
+  } | undefined>
 }
 
-export type Lado = { lista?: Gente[]; total?: number; fontes: Fonte[]; atualizado?: string; aviso?: string; erro?: Error }
-export type Brasil = { termo?: Termo; termos: Termo[]; passado: boolean; governo: Lado; senado: Lado; camara: Lado }
+export type Lado = { lista?: Gente[]; total?: number; fontes: Fonte[]; atualizado?: string; aviso?: string; erro?: Error; /** só no próximo mandato */ conta?: Conta; posse?: string }
+export type Brasil = { termo?: Termo; termos: Termo[]; /** não é o mandato de hoje */ passado: boolean; quando: Quando; governo: Lado; senado: Lado; camara: Lado; /** só no próximo mandato */ eleitos?: EleitosBr; /** só nos mandatos que já acabaram */ mudancas?: Mudanca[] }
 
 export const atual = (ts: Termo[]) => ts.find((x) => x.inicio <= hoje() && hoje() < x.fim)
-export const quando = (x: Termo) => (x.inicio > hoje() ? 'futuro' : hoje() >= x.fim ? 'passado' : 'agora')
+export type Quando = 'agora' | 'passado' | 'futuro'
+export const quando = (x: Termo): Quando => (x.inicio > hoje() ? 'futuro' : hoje() >= x.fim ? 'passado' : 'agora')
+/** Ainda há eleito sem posse? O presidente toma posse em janeiro, e o Congresso, em fevereiro. */
+export const faltaPosse = (x: Termo) => (x.congresso?.inicio ?? x.inicio) > hoje()
+/** O mandato pedido no endereço. Entre a posse do presidente e a do Congresso, ?mandato= do mandato de hoje mostra quem ainda vai assumir. */
+export function doMandato(termos: Termo[], id: string): { termo?: Termo; quando: Quando } {
+  const pedido = termos.find((x) => x.id === id)
+  const q = pedido && (faltaPosse(pedido) ? 'futuro' : quando(pedido))
+  return q && q !== 'agora' ? { termo: pedido, quando: q } : { termo: atual(termos), quando: 'agora' }
+}
 export const rotulo = (x: Termo) => campo(x.rotulo, x.rotulo_en)
 
 /** Quem está no cargo hoje ou, noutro mandato, quem foi eleito segundo o TSE: sempre no mesmo formato. */
 export function useBrasil(mandato: string, precisa: { senado?: boolean; camara?: boolean } = {}): Brasil {
   const { dado: indice } = useDados<{ brasil: Termo[] }>('historico/indice.json')
   const termos = indice?.brasil ?? []
-  const agora = atual(termos)
-  const termo = termos.find((x) => x.id === mandato) ?? agora
-  const passado = !!mandato && !!termo && termo !== agora
-  const hist = useDados<HistBr>(passado ? `historico/brasil/${termo.id}.json` : null)
+  const { termo, quando: q } = doMandato(termos, mandato)
+  const passado = q !== 'agora'
+  const hist = useDados<HistBr>(q === 'passado' ? `historico/brasil/${termo!.id}.json` : null)
   const exec = useDados<Executivo>(passado ? null : 'executivo.json')
   const sen = useDados<ListaCasa>(!passado && precisa.senado ? 'senado.json' : null)
   const cam = useDados<ListaCasa>(!passado && precisa.camara ? 'camara.json' : null)
@@ -77,23 +93,24 @@ export function useBrasil(mandato: string, precisa: { senado?: boolean; camara?:
     const eleito = (cargo: (g?: string) => string) => (x: EleitoBr): Gente => ({
       ...x, cargo: cargo(x.genero), nota: x.eleito ? t(`Eleit${x.genero === 'F' ? 'a' : 'o'} em ${x.eleito}`, `Elected in ${x.eleito}`) : undefined,
     })
+    const sup = (h?.senado.suplementar ?? []).map((x) => campo(x.txt, x.txt_en))
     return {
-      termo, termos, passado,
+      termo, termos, passado, quando: q, mudancas: h?.mudancas,
       governo: {
-        erro: hist.erro,
+        erro: hist.erro, aviso: campo(h?.nota, h?.nota_en),
         lista: h && [
           { ...h.presidente, cargo: h.presidente.genero === 'F' ? t('Presidenta', 'President') : t('Presidente', 'President'), nota: campo(h.presidente.situacao, h.presidente.situacao_en) },
           { ...h.vice, cargo: t('Vice-presidente', 'Vice President'), nota: campo(h.vice.situacao, h.vice.situacao_en) },
         ],
         fontes: h ? [...listaFontes(h.presidente.fontes), ...listaFontes(h.vice.fontes)] : [],
       },
-      senado: { erro: hist.erro, lista: h?.senado.membros.map(eleito(cargoSenador)), total: h?.senado.total, fontes: listaFontes(h?.senado.fontes), aviso: campo(h?.senado.aviso, h?.senado.aviso_en) },
+      senado: { erro: hist.erro, lista: h?.senado.membros.map(eleito(cargoSenador)), total: h?.senado.total, fontes: listaFontes(h?.senado.fontes), aviso: [campo(h?.senado.aviso, h?.senado.aviso_en), ...sup].filter(Boolean).join(' ') },
       camara: { erro: hist.erro, lista: h?.camara.membros.map(eleito(cargoDeputado)), total: h?.camara.total, fontes: listaFontes(h?.camara.fonte), aviso: campo(h?.camara.aviso, h?.camara.aviso_en) },
     }
   }
   const e = exec.dado
   return {
-    termo, termos, passado,
+    termo, termos, passado, quando: q,
     governo: {
       erro: exec.erro,
       lista: e && [
@@ -107,7 +124,32 @@ export function useBrasil(mandato: string, precisa: { senado?: boolean; camara?:
   }
 }
 
-export type LugarCidade = { termo?: Termo; termos: Termo[]; passado: boolean; cidade?: Cidade; erro?: Error; antes?: { semDado: boolean; primeira?: number; prefeito?: Gente; vice?: Gente; vereadores: Gente[]; aviso: string; fontes: Fonte[] } }
+const suplementar = (datas: string[] | undefined, pt: string, en: string) =>
+  (datas ?? []).map((d) => t(`Houve eleição suplementar para ${pt} em ${data(d)}: quem foi eleito nela não aparece aqui.`, `There was a special election for ${en} on ${data(d)}: whoever was elected in it is not shown here.`))
+function notasAntes(h: HistCidades, x: HistCidades['cidades'][string]): Record<'cidade' | 'governo' | 'camara', string[]> {
+  if (!x) return { cidade: [], governo: [], camara: [] }
+  const n = x.ver?.length ?? 0
+  return {
+    cidade: x.nm ? [t(`Nesta eleição, o TSE chamava a cidade de “${x.nm}”.`, `In this election, the TSE listed the city as “${x.nm}”.`)] : [],
+    governo: [
+      !x.p && t('O TSE não mostra prefeito eleito nesta eleição: ela pode ter sido anulada.', 'The TSE does not show an elected mayor in this election: it may have been annulled.'),
+      x.p && !x.v && (campo(h.avisoVice, h.avisoVice_en) || t('Nos dados do TSE, o vice desta chapa não aparece.', 'In the TSE data, the vice mayor of this ticket does not appear.')),
+      x.v && !x.v[2] && campo(h.avisoPartidoVice, h.avisoPartidoVice_en),
+      ...suplementar(x.supP, 'prefeito', 'mayor'),
+    ].filter((y): y is string => !!y),
+    camara: [
+      x.vagas && (n
+        ? t(`O TSE lista ${n} vereadores eleitos, mas a Câmara tinha ${x.vagas} cadeiras: faltam nomes nos dados abertos.`, `The TSE lists ${n} elected city councilors, but the council had ${x.vagas} seats: some names are missing from the open data.`)
+        : t(`O TSE não mostra os vereadores eleitos nesta eleição (a Câmara tinha ${x.vagas} cadeiras).`, `The TSE does not show the city councilors elected in this election (the council had ${x.vagas} seats).`)),
+      ...suplementar(x.supV, 'vereador', 'city councilor'),
+      x.exc && (x.exc === 1
+        ? t('Nos dados do TSE, 1 pessoa aparece como eleita, mas com a candidatura marcada como renúncia, falecimento ou registro negado: ela não entra na lista.', 'In the TSE data, 1 person appears as elected, but with the candidacy marked as withdrawn, deceased or rejected: this person is not on the list.')
+        : t(`Nos dados do TSE, ${x.exc} pessoas aparecem como eleitas, mas com a candidatura marcada como renúncia, falecimento ou registro negado: elas não entram na lista.`, `In the TSE data, ${x.exc} people appear as elected, but with the candidacy marked as withdrawn, deceased or rejected: they are not on the list.`)),
+    ].filter((y): y is string => !!y),
+  }
+}
+
+export type LugarCidade = { termo?: Termo; termos: Termo[]; passado: boolean; cidade?: Cidade; erro?: Error; antes?: { semDado: boolean; primeira?: number; prefeito?: Gente; vice?: Gente; vereadores: Gente[]; aviso: string; /** o que falta ou mudou: na cidade, em quem governa e na Câmara */ notas: Record<'cidade' | 'governo' | 'camara', string[]>; fontes: Fonte[] } }
 export function useCidade(ibge: string, mandato: string): LugarCidade {
   const uf = ufDoIbge(ibge)
   const { dado: indice } = useDados<{ cidades: Termo[] }>('historico/indice.json')
@@ -118,15 +160,24 @@ export function useCidade(ibge: string, mandato: string): LugarCidade {
   const c = useDados<Cidade>(uf ? `cidades/${uf}/${ibge}.json` : null)
   const h = useDados<HistCidades>(passado ? `historico/cidades/${uf}/${termo.id}.json` : null)
   const x = h.dado?.cidades[ibge]
-  const pessoa = (p: [string, string, string, 'M' | 'F'] | undefined, vice: boolean): Gente | undefined =>
-    p && { nome: p[0], nomeCivil: p[1], partido: p[2], genero: p[3], cargo: cargoPrefeito(p[3], vice) }
+  const pessoa = (p: Chefe | undefined, vice: boolean): Gente | undefined => {
+    if (!p) return undefined
+    const [nome, civil, partido, g, turno] = p
+    const eleito = `Eleit${g === 'F' ? 'a' : 'o'}`
+    return {
+      nome, nomeCivil: civil ?? undefined, partido, genero: g ?? undefined, cargo: cargoPrefeito(g ?? undefined, vice),
+      nota: vice
+        ? x?.p && t(`${eleito} na chapa de ${x.p[0]}`, `Elected on ${x.p[0]}’s ticket`)
+        : turno ? t(`${eleito} no ${turno}º turno`, turno > 1 ? 'Elected in the runoff' : 'Elected in the first round') : undefined,
+    }
+  }
   return {
     termo, termos, passado, cidade: c.dado, erro: c.erro ?? h.erro ?? (uf ? undefined : new Error('404')),
     antes: passado && h.dado
       ? {
           semDado: !x, primeira: h.dado.depois?.[ibge], prefeito: pessoa(x?.p, false), vice: pessoa(x?.v, true),
           vereadores: (x?.ver ?? []).map((v) => ({ nome: v[0], partido: v[1], genero: v[2], cargo: cargoVereador(v[2]) })),
-          aviso: campo(h.dado.aviso, h.dado.aviso_en), fontes: [h.dado.fonte],
+          aviso: campo(h.dado.aviso, h.dado.aviso_en), notas: notasAntes(h.dado, x), fontes: [h.dado.fonte],
         }
       : undefined,
   }

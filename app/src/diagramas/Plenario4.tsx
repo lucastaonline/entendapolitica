@@ -261,12 +261,13 @@ export function Plenario4({ pessoas, vagas, acesos, arranjo, malha, rostos, dent
     }).map((x) => {
       const w = (partido(x.nome).length + 1 + String(x.n).length) * 6.9 + 14
       const top = Math.max(13, x.y)
-      const left = Math.max(0, Math.min(W - w, x.x - w * (0.5 - 0.5 * Math.max(-1, Math.min(1, x.lado * 1.7)))))
-      return { ...x, w, top, left }
+      const quer = x.x - w * (0.5 - 0.5 * Math.max(-1, Math.min(1, x.lado * 1.7)))
+      const left = Math.max(0, Math.min(W - w, quer))
+      return { ...x, w, top, left, cobre: Math.abs(left - quer) > 10 }
     })
     // entram todos os nomes que cabem sem encostar em outro; quem ficou de fora aparece ao apontar e na faixa de A a Z
     const postos: typeof todos = []
-    for (const x of todos.sort((a, b) => b.n - a.n)) if (!postos.some((o) => Math.abs(o.top - x.top) < 23 && x.left < o.left + o.w + 2 && o.left < x.left + x.w + 2)) postos.push(x)
+    for (const x of todos.sort((a, b) => b.n - a.n)) if (!x.cobre && !postos.some((o) => Math.abs(o.top - x.top) < 23 && x.left < o.left + o.w + 2 && o.left < x.left + x.w + 2)) postos.push(x)
     return postos.sort((a, b) => az(a.nome, b.nome))
   }, [g, largo, cadeiras, W])
   const faixa = useMemo(() => {

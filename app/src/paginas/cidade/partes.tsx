@@ -7,6 +7,7 @@ import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Aviso, Externo, Fonte } from '@/componentes/basico'
 import { ComVotos } from '@/componentes/votacao/ListaLocal'
+import { leiDeAcesso } from '@/diagramas/leis'
 import { acha } from '@/lib/acha'
 import { useDados } from '@/lib/dados'
 import { nomeUf, norm } from '@/lib/formato'
@@ -123,7 +124,7 @@ export function OndeConferir({ c, titulo }: { c: Cidade; titulo: string }) {
     [t('Prefeitura', 'City government'), [
       { nome: t('Site da prefeitura', 'City government website'), href: p.site },
       { nome: t('Portal da transparência', 'Transparency portal'), href: p.transparencia },
-      { nome: t('Diário Oficial', 'Official Gazette'), href: p.diarioOficial?.url },
+      { nome: t('Diário Oficial', 'Official Gazette'), href: p.diarioOficial?.url, nota: p.diarioOficial?.nome },
       { nome: t('Pedir uma informação à prefeitura', 'Ask the city government for information'), href: p.sic, nota: lei },
     ]],
     [t('Câmara Municipal', 'City Council'), [
@@ -174,6 +175,10 @@ export function VotosDaCamara({ c }: { c: Cidade }) {
       )}
       {notas.map((x) => <p key={x}>{x}</p>)}
       {motivoCamara && <p>{motivoCamara}</p>}
+      <p>{t(
+        'Muitas Casas votam de forma simbólica (sem registrar o voto de cada um) ou publicam o resultado só em PDF ou em vídeo. Qualquer pessoa pode pedir esses dados à Casa pela Lei de Acesso à Informação, de graça e sem dizer por quê.',
+        'Many houses vote symbolically (without recording each person’s vote) or publish the result only as a PDF or on video. Anyone can ask the house for this data under the Access to Information Law, for free and without saying why.',
+      )} <Fonte de={[leiDeAcesso()]} /></p>
       {site && <p><Externo href={site}>{t('Ver no site da Câmara', 'See on the council’s website')}</Externo></p>}
     </div>
   )

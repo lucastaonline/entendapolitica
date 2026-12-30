@@ -7,7 +7,7 @@ import type { Gente } from '@/lib/tipos'
 import { CampoTexto, Contagem, EscolhaPartido, EscolhaUf, type Filtro } from './Filtro'
 import { Foto, LinkPessoa, Mais, Selo2026 } from './basico'
 
-/** Layout 1: pessoas em tabela. No celular, partido e estado descem para baixo do nome. */
+/** Pessoas em tabela. No celular, partido e estado descem para baixo do nome. */
 export function TabelaPessoas({ f, titulo, buscaRotulo, passo = 40, coluna }: {
   f: Filtro; titulo: string; buscaRotulo: string; passo?: number
   coluna?: { nome: string; valor(p: Gente): React.ReactNode }
@@ -15,6 +15,8 @@ export function TabelaPessoas({ f, titulo, buscaRotulo, passo = 40, coluna }: {
   const [n, setN] = useState(passo)
   const lista = f.achadas.slice(0, n)
   const temUf = f.ufs.length > 1
+  const conta = (g: string) => f.todas.filter((x) => x.genero === g).length
+  const [mulheres, homens] = [conta('F'), conta('M')]
   const tem2026 = f.todas.some((x) => x.eleicao2026)
   return (
     <div className="grid items-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
@@ -62,6 +64,7 @@ export function TabelaPessoas({ f, titulo, buscaRotulo, passo = 40, coluna }: {
           </Table>
         )}
         <div className="mt-4"><Mais resta={f.achadas.length - n} passo={passo} mais={() => setN(n + passo)} todos={() => setN(1e4)} /></div>
+        {mulheres + homens > 0 && <p className="mt-3 text-[0.9375rem]">{t(`Nesta lista há ${num(mulheres)} ${mulheres === 1 ? 'mulher' : 'mulheres'} e ${num(homens)} ${homens === 1 ? 'homem' : 'homens'}.`, `This list has ${num(mulheres)} ${mulheres === 1 ? 'woman' : 'women'} and ${num(homens)} ${homens === 1 ? 'man' : 'men'}.`)}</p>}
       </div>
       <Partidos f={f} />
     </div>
@@ -72,7 +75,7 @@ export function TabelaPessoas({ f, titulo, buscaRotulo, passo = 40, coluna }: {
 function Partidos({ f }: { f: Filtro }) {
   const maior = Math.max(...f.partidos.map((x) => x.n), 1)
   return (
-    <section aria-labelledby="partidos" className="sticky top-20 [[data-layout='3']_&]:top-4 max-h-[calc(100dvh-6rem)] overflow-y-auto max-lg:hidden">
+    <section aria-labelledby="partidos" className="sticky top-4 max-h-[calc(100dvh-6rem)] overflow-y-auto max-lg:hidden">
       <h2 id="partidos" className="mb-2 h-10 content-center text-sm font-medium">{t('Partidos', 'Parties')} <span className="font-normal text-muted-foreground">{t('de A a Z', 'A to Z')}</span></h2>
       <ul>
         {f.partidos.map((x) => {

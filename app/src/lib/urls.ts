@@ -24,17 +24,16 @@ export const noSiteAtual = (caminho: string, en: boolean) => {
   return u.href
 }
 
-/** Mantém layout e idioma ao navegar dentro do protótipo. */
+/** Mantém o idioma ao navegar. */
 export function useMonta() {
-  const { versao, en } = useSite()
+  const { en } = useSite()
   return useCallback(
     (caminho: string) => {
       const u = new URL(caminho, 'http://x')
-      u.searchParams.set('layout', String(versao))
       if (en) u.searchParams.set('lang', 'en')
       return u.pathname + u.search + u.hash
     },
-    [versao, en],
+    [en],
   )
 }
 

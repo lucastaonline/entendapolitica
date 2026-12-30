@@ -8,15 +8,8 @@
     <meta name="robots" content="noindex" />
     <title>Entenda Política</title>
     <script>
-      // antes da primeira pintura: layout e tema, para a tela não piscar
-      ;(function () {
-        var h = document.documentElement
-        var le = function (k) { try { return localStorage.getItem(k) } catch (e) { return null } }
-        var l = new URLSearchParams(location.search).get('layout') || le('ep-layout4')
-        h.dataset.layout = l === '1' || l === '2' ? l : '3'
-        var tema = le('ep-tema')
-        if (tema === 'escuro') h.classList.add('dark')
-      })()
+      // antes da primeira pintura: o tema, para a tela não piscar
+      try { if (localStorage.getItem('ep-tema') === 'escuro') document.documentElement.classList.add('dark') } catch (e) {}
     </script>
   </head>
   <body>

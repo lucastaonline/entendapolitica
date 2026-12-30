@@ -3,7 +3,6 @@ import { useLocation, useSearchParams } from 'react-router'
 import { Carregando, Falhou } from '@/componentes/basico'
 import { Moldura } from '@/componentes/Moldura'
 import { Rolagem } from '@/componentes/Rolagem'
-import { TrocaLayout } from '@/componentes/TrocaLayout'
 import { inglesDe, ProvedorContexto, useSite } from '@/lib/contexto'
 import { carregaIngles } from '@/lib/idioma'
 import { Rotas } from './rotas'
@@ -68,7 +67,6 @@ function Site() {
         </Suspense>
       </Moldura>
       <Amparo lugar={pathname + search}><Suspense><JanelasQuandoPrecisa ver={ver} /></Suspense></Amparo>
-      <TrocaLayout />
     </>
   )
 }

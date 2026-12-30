@@ -21,15 +21,16 @@ function Contagem({ d, casa, pessoas, cor, cat, escolhe }: PropsContagem) {
   const min = d.quorum?.minimoSim
   const faltou = TOTAL[casa] - d.placar.total
   const partes = useMemo(() => partesPlacar(d.placar), [d.placar])
+  const toque = t('Toque num ponto para ver quem é.', 'Tap a dot to see who it is.')
   return (
     <section className="-mx-5 mt-5 bg-secondary px-4 pt-4 pb-5 sm:-mx-8 sm:px-8">
       <h3 className="text-lg font-extrabold">{t('Quantos votos teve?', 'How many votes were there?')}</h3>
-      <p className="text-sm text-muted-foreground">{t('Cada cubo é um voto. Cada ponto é uma pessoa. Toque para ver de quem é.', 'Each cube is one vote. Each dot is a person. Tap to see whose it is.')}</p>
+      <p className="text-sm text-muted-foreground">{t('Cada cubo é um voto. Cada ponto é uma pessoa.', 'Each cube is one vote. Each dot is a person.')} <span className="max-sm:hidden">{toque}</span></p>
       <div className="mt-2 grid items-end gap-x-6 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)] [--palco-2:var(--muted)] [--palco-suave:var(--muted-foreground)] [--palco-texto:var(--foreground)]">
         <Pilhas partes={partes} total={TOTAL[casa]} minimo={min} toca={escolhe} ligado={cat} largura="w-[4.6rem]" className="gap-x-1 sm:max-w-80" />
-        <Hemiciclo className="mx-auto w-full max-w-md min-w-0" pessoas={pessoas} cor={cor} rotulo={t('Voto de cada pessoa', 'Each person’s vote')} centro={null} />
+        <Hemiciclo className="mx-auto w-full max-w-md min-w-0" pessoas={pessoas} cor={cor} rotulo={t('Voto de cada pessoa', 'Each person’s vote')} centro={<p className="text-sm text-muted-foreground sm:hidden">{toque}</p>} />
       </div>
-      <div className="mt-4 space-y-1 text-sm">
+      <div className="mt-2 space-y-1 text-sm sm:mt-4">
         {min && <p className="font-bold">{legendaMinimo(min)}</p>}
         <p className="max-w-prose text-muted-foreground">
           {q ? q.txt : t('Os dados oficiais não dizem quantos votos “Sim” esta votação precisava.', 'The official data does not say how many “Yes” votes this one needed.')}{' '}

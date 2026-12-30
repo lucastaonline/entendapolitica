@@ -2,9 +2,7 @@ import { createContext, use, useCallback, useEffect, useMemo, type ReactNode } f
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { idioma } from './idioma'
 
-export type Layout = 1 | 2 | 3 | 4
-/** `layout` é a base (o 4 usa a navegação, as cores e o cabeçalho do 3); `quatro` diz se o conteúdo vira diagrama. */
-type Ctx = { layout: 1 | 2 | 3; versao: Layout; quatro: boolean; en: boolean; trocaLayout(l: Layout): void; trocaIdioma(en: boolean): void }
+type Ctx = { en: boolean; trocaIdioma(en: boolean): void }
 const Contexto = createContext<Ctx | null>(null)
 
 export const guarda = (k: string, v: string) => {
@@ -22,19 +20,12 @@ export const lembra = (k: string) => {
   }
 }
 
-/** O 4 é o padrão. A chave muda de nome a cada versão, para quem já tinha escolhido outra começar pela nova. */
-export const layoutDe = (q: URLSearchParams): Layout => {
-  const v = q.get('layout') ?? lembra('ep-layout4')
-  return v === '1' ? 1 : v === '2' ? 2 : v === '3' ? 3 : 4
-}
 export const inglesDe = (q: URLSearchParams) => (q.get('lang') ?? lembra('ep-lang')) === 'en'
 
 export function ProvedorContexto({ children }: { children: ReactNode }) {
   const [q] = useSearchParams()
   const loc = useLocation()
   const navega = useNavigate()
-  const versao = layoutDe(q)
-  const layout = versao === 4 ? 3 : versao
   const en = inglesDe(q)
   idioma.en = en
 
@@ -48,29 +39,11 @@ export function ProvedorContexto({ children }: { children: ReactNode }) {
   )
 
   useEffect(() => {
-    guarda('ep-layout4', String(versao))
-    document.documentElement.dataset.layout = String(layout)
-  }, [layout, versao])
-  useEffect(() => {
     guarda('ep-lang', en ? 'en' : 'pt')
     document.documentElement.lang = en ? 'en' : 'pt-BR'
   }, [en])
-  // o layout fica sempre no endereço: assim o link copiado abre a mesma versão
-  useEffect(() => {
-    if (!q.get('layout')) troca((n) => n.set('layout', String(versao)))
-  }, [q, versao, troca])
 
-  const valor = useMemo<Ctx>(
-    () => ({
-      layout,
-      versao,
-      quatro: versao === 4,
-      en,
-      trocaLayout: (l) => troca((n) => n.set('layout', String(l))),
-      trocaIdioma: (v) => troca((n) => (v ? n.set('lang', 'en') : n.set('lang', 'pt'))),
-    }),
-    [layout, versao, en, troca],
-  )
+  const valor = useMemo<Ctx>(() => ({ en, trocaIdioma: (v) => troca((n) => n.set('lang', v ? 'en' : 'pt')) }), [en, troca])
   return <Contexto value={valor}>{children}</Contexto>
 }
 export function useSite() {

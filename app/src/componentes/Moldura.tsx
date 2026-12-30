@@ -16,12 +16,11 @@ type Destino = { nome: string; para: string; Icone: LucideIcon; pronto: boolean;
 export const destinos = (): Destino[] => [
   { nome: t('Entenda', 'Learn'), para: url.entenda, Icone: Compass, pronto: false, caminhos: [] },
   { nome: t('Brasil', 'Brazil'), para: url.brasil(), Icone: Landmark, pronto: true, caminhos: ['/brasil.html'] },
-  { nome: t('Estado', 'State'), para: url.estado(), Icone: Map, pronto: false, caminhos: [] },
+  { nome: t('Estado', 'State'), para: url.estado(), Icone: Map, pronto: true, caminhos: ['/estado.html'] },
   { nome: t('Cidade', 'City'), para: url.cidade(lembra('ep-cidade') ?? undefined), Icone: MapPin, pronto: true, caminhos: ['/cidade.html'] },
 ]
 
 export function Moldura({ children }: { children: ReactNode }) {
-  const { layout } = useSite()
   const [busca, setBusca] = useState<boolean | null>(null)
   useEffect(() => {
     const abre = () => setBusca(true)
@@ -43,7 +42,7 @@ export function Moldura({ children }: { children: ReactNode }) {
       <a href="#conteudo" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         {t('Pular para o conteúdo', 'Skip to content')}
       </a>
-      {layout === 1 ? <Limpo>{children}</Limpo> : <Ludico>{children}</Ludico>}
+      <Tela>{children}</Tela>
       <BarraDeBaixo />
       {busca !== null && (
         <Suspense>
@@ -122,36 +121,10 @@ function Rodape({ className }: { className?: string }) {
   )
 }
 
-function Limpo({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b bg-background">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 px-4 md:px-6">
-          <Marca className="mr-4" />
-          <nav aria-label={t('Principal', 'Main')} className="hidden items-center gap-1 text-sm md:flex">
-            {destinos().map((d) => (
-              <LinkDestino key={d.para} d={d} ativo="bg-secondary text-foreground" className="flex h-9 items-center gap-1.5 rounded-md px-3 font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">
-                {d.nome}
-                {!d.pronto && <SeloSiteAtual />}
-              </LinkDestino>
-            ))}
-          </nav>
-          <CampoBusca className="ml-auto hidden w-44 md:flex lg:w-60" />
-          <Button variant="ghost" size="icon" className="ml-auto md:hidden" onClick={abreBusca} aria-label={t('Procurar', 'Search')}><Search aria-hidden="true" /></Button>
-          <Ajustes />
-        </div>
-      </header>
-      <Conteudo>{children}</Conteudo>
-      <Rodape />
-    </div>
-  )
-}
-
-function Ludico({ children }: { children: ReactNode }) {
-  /** No layout 3, o começo já tem o campo grande de busca: não precisa de dois na mesma tela. */
+function Tela({ children }: { children: ReactNode }) {
+  // o começo já tem o campo grande de busca: não precisa de dois na mesma tela
   const { pathname } = useLocation()
-  const { layout } = useSite()
-  const semBusca = layout === 3 && pathname === url.inicio
+  const semBusca = pathname === url.inicio
   return (
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-[5.5rem] shrink-0 flex-col items-center gap-1 bg-palco py-4 text-palco-texto md:flex">
@@ -185,16 +158,14 @@ function Ludico({ children }: { children: ReactNode }) {
 }
 
 function BarraDeBaixo() {
-  const { layout } = useSite()
-  const l2 = layout !== 1
   return (
-    <nav aria-label={t('Principal', 'Main')} className={cn('fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] md:hidden', l2 ? 'border-white/15 bg-palco text-palco-texto' : 'bg-background')}>
+    <nav aria-label={t('Principal', 'Main')} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/15 bg-palco pb-[env(safe-area-inset-bottom)] text-palco-texto md:hidden">
       {destinos().map((d) => (
         <LinkDestino
           key={d.para}
           d={d}
-          ativo={l2 ? 'text-destaque! font-bold' : 'text-primary! font-semibold'}
-          className={cn('flex h-16 flex-col items-center justify-center gap-0.5 text-xs', l2 ? 'text-palco-texto' : 'text-muted-foreground')}
+          ativo="text-destaque! font-bold"
+          className="flex h-16 flex-col items-center justify-center gap-0.5 text-xs text-palco-texto"
         >
           <d.Icone aria-hidden="true" className="size-5" />
           {d.nome}

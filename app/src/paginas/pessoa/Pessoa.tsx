@@ -1,324 +1,310 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { lazy, Suspense, useEffect } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { FileText, History, UserRound, Vote, Wallet } from 'lucide-react'
 import { cn } from 'cn'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Carregando, Externo, Falhou, Fonte, Foto, Ir, NoSiteAtual } from '@/componentes/basico'
-import { Fatos, fatosCidade, fatosEstado, fatosStf } from '@/componentes/Gaveta'
-import { aba3, abas3, Folha, h2de3, Palco } from '@/componentes/Palco'
-import { useSite } from '@/lib/contexto'
-import { useDados } from '@/lib/dados'
-import { fatos, numeros, type Secao } from '@/lib/fatos'
-import { nomeUf, partido } from '@/lib/formato'
-import { listaFontes, texto2026, useAchado, type Achado } from '@/lib/gente'
-import { cargo, t } from '@/lib/idioma'
-import type { Gente, MinistroStf, Perfil } from '@/lib/tipos'
-import { url, useTitulo } from '@/lib/urls'
-import { Comissoes, Gastos, Historico } from './Outros'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Aviso, Carregando, Externo, Falhou, Fonte, Ir } from '@/componentes/basico'
+import { Fatos } from '@/componentes/Gaveta'
+import { Folha, h2de3, Palco, seletorNoPalco } from '@/componentes/Palco'
+import { constituicao } from '@/diagramas/pecas'
+import { listaFontes } from '@/lib/gente'
+import type { Achado } from '@/lib/gente'
+import { campo, frase, t } from '@/lib/idioma'
+import { data, dataLonga, hoje, idade, nomeUf, num, partido } from '@/lib/formato'
+import { oQueFazCargo } from '@/lib/cargos'
+import { fatos, type Fato, type Secao } from '@/lib/fatos'
+import { dentro, perfilDeHoje, resumoDe, todasAsFontes, usePessoa, useVista, type Vazio } from '@/lib/pessoa'
+import { cargoLugar, fontesItem, periodoT, resultadoT, rotuloT, useHistoria, type Historia, type MandatoT } from '@/lib/trajetoria'
+import { url, useMonta, useTitulo, useTrocaParams } from '@/lib/urls'
+import type { Perfil } from '@/lib/tipos'
+import { OndeVer, SemDados } from './OndeVer'
+import { Comissoes, Gastos } from './Outros'
 import { LeisAssinadas, Propostas } from './Propostas'
+import { Topo, TodasAsFontes } from './Topo'
+import { Trajetoria } from './Trajetoria'
 import { VotosDaPessoa } from './Votos'
-
 const Resumo4 = lazy(() => import('@/diagramas/Resumo4'))
-const Tempo4 = lazy(() => import('@/diagramas/Tempo4'))
-
-type Parte = { id: Secao; nome: string; ver(visual: boolean): ReactNode }
-
-function partes(p: Perfil, sit?: string, voto?: string): Parte[] {
-  const casa = p.tipo === 'gov' ? t('A Assembleia Legislativa', 'The state legislature') : t('O Congresso', 'Congress')
-  const l: Parte[] = []
-  if (p.propostas || p.executivo)
-    l.push({
-      id: 'propostas',
-      nome: p.executivo ? t('Leis e propostas', 'Laws and proposals') : t('Propostas', 'Proposals'),
-      ver: (v) => (
-        <div className="space-y-8">
-          {p.executivo && <LeisAssinadas e={p.executivo} casa={casa} />}
-          {p.propostas && <Propostas key={sit} p={p} visual={v} inicial={sit} />}
-        </div>
-      ),
-    })
-  if (p.votacoes) l.push({ id: 'votacoes', nome: t('Votações', 'Votes'), ver: (v) => <VotosDaPessoa key={voto} p={p} visual={v} inicial={voto} /> })
-  if (p.gastos) l.push({ id: 'gastos', nome: t('Gastos', 'Spending'), ver: (v) => <Gastos p={p} visual={v} /> })
-  l.push({ id: 'historico', nome: t('Histórico', 'History'), ver: (v) => <Historico id={p.id} genero={p.genero} anteriores={p.mandatosAnteriores} visual={v} /> })
-  return l
-}
+const Stf = lazy(() => import('./Stf'))
+const Eleito26 = lazy(() => import('./Eleito26'))
 
 export default function Pessoa() {
   const [q] = useSearchParams()
-  const id = useParams().id ?? q.get('id') ?? ''
-  const { layout } = useSite()
-  const a = useAchado(id)
-  useTitulo(a.gente?.nome ?? t('Pessoa', 'Person'))
-  if (!a.gente)
-    return (
-      <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6">
-        <h1 className="mb-5 text-2xl font-semibold">{a.erro ? t('Não encontramos esta pessoa', 'We could not find this person') : t('Carregando o perfil', 'Loading the profile')}</h1>
-        {a.erro ? <Falhou erro={a.erro} /> : <Carregando />}
-      </div>
-    )
-  if (!a.perfil) return <SemPerfil a={a} p={a.gente} />
-  return layout === 1 ? <Pessoa1 p={a.perfil} /> : layout === 2 ? <Pessoa2 p={a.perfil} /> : <Pessoa3 p={a.perfil} />
+  const id = q.get('id') ?? ''
+  if (id.startsWith('e26-')) return <Suspense fallback={<Esperando />}><Eleito26 key={id} id={id} /></Suspense>
+  return <Achada key={id} id={id} />
 }
-
-const subtitulo = (p: Gente) => [cargo(p.cargo), partido(p.partido), nomeUf(p.uf)].filter(Boolean).join(' · ')
-function Em2026({ p, className }: { p: Gente; className?: string }) {
-  const x = texto2026(p.eleicao2026, p.genero)
-  return x ? <p className={className}>{x}</p> : null
-}
-function Contato({ p, className }: { p: Perfil; className?: string }) {
-  const l = p.links ?? {}
-  return (
-    <p className={cn('flex flex-wrap gap-x-4 gap-y-1 text-sm', className)}>
-      {l.oficial && <Externo href={l.oficial}>{t('Página oficial', 'Official page')}</Externo>}
-      {l.email && <a className="underline decoration-current/30 underline-offset-3 hover:decoration-current" href={'mailto:' + l.email}>{t('E-mail', 'Email')}</a>}
-      {l.redes?.map((r) => {
-        const u = typeof r === 'string' ? r : r.url
-        return <Externo key={u} href={u}>{(typeof r === 'string' ? '' : r.nome) || new URL(u).hostname.replace(/^www\.|\.com$/g, '')}</Externo>
-      })}
-    </p>
-  )
-}
-const Creditos = ({ p }: { p: Perfil }) => (
-  <div className="space-y-1 text-xs text-muted-foreground">
-    <Fonte de={[...listaFontes((p as Gente).fontes), ...listaFontes(p.eleicao2026?.fonte)]} atualizado={p.atualizado} />
-    {p.fotoCredito && <p>{t('Foto:', 'Photo:')} <span lang="pt-BR">{p.fotoCredito}</span></p>}
+const Esperando = ({ erro }: { erro?: Error }) => (
+  <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6">
+    <h1 className="mb-5 text-2xl font-semibold">{erro ? t('Não encontramos esta pessoa', 'We could not find this person') : t('Carregando o perfil', 'Loading the profile')}</h1>
+    {erro ? <Falhou erro={erro} /> : <Carregando />}
   </div>
 )
 
-function useAba(l: Parte[]) {
+function Achada({ id }: { id: string }) {
+  const [q] = useSearchParams()
+  const { p, a, vazio, erro } = usePessoa(id)
+  useTitulo(p?.nome ?? vazio?.titulo ?? t('Pessoa', 'Person'))
+  if (vazio) return <CargoVago v={vazio} />
+  if (!p) return <Esperando erro={erro} />
+  if (p.tipo === 'stf' && a.stf && !q.get('mandato')) return <Suspense fallback={<Esperando />}><Stf p={p} d={a.stf} /></Suspense>
+  return <Completo base={p} a={a} />
+}
+
+/** Ninguém no cargo, ou quem governa hoje não foi conferido: a página diz por quê. */
+function CargoVago({ v }: { v: Vazio }) {
+  return (
+    <>
+      <Palco className="pt-2 pb-6"><h1 className="mx-auto max-w-3xl text-3xl font-extrabold">{v.titulo}</h1></Palco>
+      <div className="mx-auto max-w-3xl px-4 pt-6 md:px-6">
+        <p className="max-w-prose">{v.txt}</p>
+        <Fonte de={v.fontes} className="mt-3 block" />
+        {(v.cidade || v.uf) && (
+          <Button asChild className="mt-6"><Ir para={v.cidade ? url.cidade(v.cidade.ibge) : url.estado(v.uf)}>{t(`Ver a política de ${v.cidade?.nome ?? nomeUf(v.uf)}`, `See politics in ${v.cidade?.nome ?? nomeUf(v.uf)}`)}</Ir></Button>
+        )}
+      </div>
+    </>
+  )
+}
+
+type Aba = { id: Secao; nome: string; ver(): React.ReactNode }
+const EXEC = /^(pres|gov|pref)$/
+const LEGIS = /^(dep|sen|dest|ddist|ver)$/
+const ICONES = { sobre: UserRound, propostas: FileText, votacoes: Vote, gastos: Wallet, trajetoria: History }
+function abasDe(p: Perfil, md?: MandatoT): Aba[] {
+  const l: Aba[] = []
+  const leis = md ? EXEC.test(p.tipo) : EXEC.test(p.tipo) && !!p.executivo
+  const temProp = !!p.propostas
+  if (md ? !/^(stf|min)$/.test(p.tipo) : temProp || leis)
+    l.push({
+      id: 'propostas', nome: leis ? t('Leis e propostas', 'Laws and proposals') : t('Propostas', 'Proposals'),
+      ver: () => (
+        <>
+          {leis && <section id="leis" className="mb-10 scroll-mt-20">{md && !p.executivo ? <SemDados v={p} md={md} oque="leis" /> : <LeisAssinadas p={p} />}</section>}
+          {temProp ? <Propostas p={p} periodo={md && periodoT(md)} /> : md && <SemDados v={p} md={md} oque="propostas" />}
+        </>
+      ),
+    })
+  const temVoto = !!(p.votacoes?.lista?.length || p.votacoes?.votos?.length || p.votacoes?.arquivo)
+  if (temVoto || (md && LEGIS.test(p.tipo))) l.push({ id: 'votacoes', nome: t('Votações', 'Votes'), ver: () => (temVoto ? <VotosDaPessoa p={p} /> : <SemDados v={p} md={md!} oque="votacoes" />) })
+  if (p.gastos || (md && LEGIS.test(p.tipo))) l.push({ id: 'gastos', nome: t('Gastos', 'Spending'), ver: () => (p.gastos ? <Gastos p={p} /> : <SemDados v={p} md={md!} oque="gastos" />) })
+  return l
+}
+
+/** Os endereços de hoje (#leis, #fontes, #sobre…) levam para a aba certa e, se for o caso, até o pedaço dela. */
+const DENTRO: Record<string, Secao> = { leis: 'propostas', fontes: 'sobre', 'onde-ver': 'sobre', resumo: 'sobre', historico: 'trajetoria' }
+export function useRolaAte(alvo?: string) {
+  const { key } = useLocation()
+  useEffect(() => {
+    if (!alvo) return
+    let n = 0
+    const rola = () => { document.getElementById(alvo)?.scrollIntoView(); if (++n > 12) para() }
+    const i = setInterval(rola, 120)
+    const para = () => { clearInterval(i); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(e, para) }
+    for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, para, { passive: true })
+    return para
+  }, [alvo, key])
+}
+const FILTROS = ['prop-papel', 'prop-status', 'prop-tema', 'prop-q', 'voto-tipo', 'voto']
+function useAba(ids: string[]) {
   const loc = useLocation()
   const navega = useNavigate()
-  const aba = l.find((x) => '#' + x.id === loc.hash)?.id ?? 'resumo'
+  const h = loc.hash.slice(1)
+  const aba = ids.includes(h) ? h : ids.includes(DENTRO[h]) ? DENTRO[h] : 'sobre'
+  useRolaAte(h in DENTRO && DENTRO[h] === aba ? h : undefined)
   const vai = (v: string, filtro?: Record<string, string>, replace?: boolean) => {
     const q = new URLSearchParams(loc.search)
-    q.delete('sit')
-    q.delete('voto')
+    if (filtro) for (const k of FILTROS) if (k.startsWith(v === 'votacoes' ? 'voto' : 'prop')) q.delete(k)
     for (const [k, x] of Object.entries(filtro ?? {})) q.set(k, x)
-    void navega({ pathname: loc.pathname, search: q.toString(), hash: v === 'resumo' ? '' : '#' + v }, { replace })
+    void navega({ pathname: loc.pathname, search: q.toString(), hash: v === 'sobre' ? '' : '#' + v }, { replace })
   }
   // trocar de aba não enche o botão Voltar; ir de um desenho para a lista, sim
   return [aba, (v: string) => vai(v, undefined, true), vai] as const
 }
 
-/** Layout 1: ficha fixa ao lado, uma aba por assunto. A aba fica no endereço (#votacoes). */
-function Pessoa1({ p }: { p: Perfil }) {
-  const l = partes(p)
-  const [aba, troca] = useAba(l)
-  const guia = 'flex-none px-1.5 after:inset-x-1.5! after:bottom-0! after:bg-primary first:pl-0 first:after:left-0! sm:px-3 sm:text-[0.9375rem] sm:after:inset-x-3! sm:first:after:left-0!'
+function Contato({ p, className }: { p: Perfil; className?: string }) {
+  const l = p.links ?? {}
+  if (!l.oficial && !l.email && !l.redes?.length) return null
   return (
-    <div className="mx-auto grid max-w-6xl gap-x-12 px-4 pt-6 md:px-6 md:pt-9 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <div className="lg:sticky lg:top-22 lg:self-start">
-        <div className="flex items-center gap-4 lg:block">
-          <Foto p={p} className="size-24 rounded-xl lg:h-72 lg:w-60" />
-          <div className="min-w-0 lg:mt-4">
-            <h1 lang="pt-BR" className="text-2xl leading-tight font-semibold tracking-tight">{p.nome}</h1>
-            <p className="mt-1 text-muted-foreground">{subtitulo(p)}</p>
-            <Em2026 p={p} className="mt-1 text-sm" />
-          </div>
-        </div>
-        <Contato p={p} className="mt-3" />
-        <div className="mt-3 max-lg:hidden"><Creditos p={p} /></div>
-      </div>
-      <Tabs value={aba} onValueChange={troca} className="mt-5 min-w-0 lg:mt-0">
-        <TabsList variant="line" className="sem-barra h-11! w-full gap-0 sm:gap-1 justify-start overflow-x-auto overflow-y-hidden border-b p-0">
-          <TabsTrigger value="resumo" className={guia}>{t('Resumo', 'Summary')}</TabsTrigger>
-          {l.map((x) => <TabsTrigger key={x.id} value={x.id} className={guia}>{x.nome}</TabsTrigger>)}
-        </TabsList>
-        <TabsContent value="resumo" className="pt-5 text-[0.9375rem]">
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-            {numeros(p).map((x) => (
-              <li key={x.nome}>
-                <button type="button" onClick={() => troca(x.secao)} className="group w-full rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                  <span className="block text-2xl font-semibold tracking-tight tabular-nums">{x.valor}</span>
-                  <span className="text-sm text-muted-foreground underline decoration-current/30 underline-offset-3 group-hover:decoration-current">{x.nome}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Fatos lista={fatos(p)} className="mt-6 border-y" />
-          {!!p.comissoes?.length && (
-            <section className="mt-8">
-              <h2 className="mb-1 text-lg font-semibold tracking-tight">{t('Comissões', 'Committees')}</h2>
-              <Comissoes p={p} />
-            </section>
-          )}
-          <div className="mt-6 lg:hidden"><Creditos p={p} /></div>
-        </TabsContent>
-        {l.map((x) => (
-          <TabsContent key={x.id} value={x.id} className="pt-5 text-[0.9375rem]">
-            <h2 className="sr-only">{x.nome}</h2>
-            {x.ver(false)}
-          </TabsContent>
+    <p className={cn('flex flex-wrap items-center gap-x-4 text-sm [&_a]:min-h-11 [&_a]:content-center md:[&_a]:min-h-8', className)}>
+      {l.oficial && <Externo href={l.oficial}>{t('Página oficial', 'Official page')}</Externo>}
+      {l.email && <a className="break-all underline decoration-current/30 underline-offset-3 hover:decoration-current" href={'mailto:' + l.email}>{l.email}</a>}
+      {l.redes?.map((r) => {
+        const u = typeof r === 'string' ? r : r.url
+        return <Externo key={u} href={u}>{(typeof r === 'string' ? '' : r.nome) || (URL.canParse(u) ? new URL(u).hostname.replace(/^(www|m)\./, '') : u)}</Externo>
+      })}
+    </p>
+  )
+}
+
+/** Os fatos de um mandato que já acabou. */
+function fatosDoMandato(p: Perfil, md: MandatoT, h: Historia): Fato[] {
+  const it = md.it
+  const fontes = fontesItem(it, h.arq)
+  const l: Fato[] = [{ nome: t('Cargo', 'Office'), valor: cargoLugar(md, p.genero, h.arq), fontes }]
+  const legis = md.m && (md.m as { dl?: unknown }).dl
+  l.push(
+    md.m && !legis && md.f ? { nome: t('Período', 'Period'), valor: t(`de ${dataLonga(md.i)} a ${dataLonga(md.f)}`, `${dataLonga(md.i)} to ${dataLonga(md.f)}`) }
+      : legis ? { nome: t('Período', 'Period'), valor: t(`legislatura de ${periodoT(md)}`, `${periodoT(md)} legislature`), nota: t('A Câmara não publica o dia em que cada um entrou e saiu nessa legislatura.', 'The Chamber does not publish the day each member started and left in that legislature.') }
+        : !md.f ? { nome: t('Período', 'Period'), valor: t(`desde ${dataLonga(md.i)}`, `since ${dataLonga(md.i)}`) }
+          : { nome: t('Período', 'Period'), valor: periodoT(md), nota: t('O mandato para o qual foi eleito(a).', 'The term this person was elected for.') },
+  )
+  const como = md.como === 'suplente' || md.m?.como === 'suplente' ? t('Era suplente e assumiu a vaga.', 'Was an alternate and took over the seat.')
+    : it.k === 'c' ? `${resultadoT(it, p.genero)}${t(' na eleição de ', ' in the ')}${it.a}${t('', ' election')}` : it.k === 'a' ? campo(it.txt, it.txt_en) : ''
+  if (como) l.push({ nome: t('Como chegou ao cargo', 'How they took office'), valor: como, fontes })
+  if (it.v) l.push({ nome: t('Votos', 'Votes'), valor: num(it.v), fontes })
+  if (md.p) l.push({ nome: t('Partido na época', 'Party at the time'), valor: partido(md.p) })
+  const i = p.nascimento && idade(p.nascimento, md.i)
+  if (i) l.push({ nome: t('Idade no começo do mandato', 'Age when the term began'), valor: t(`${i} anos`, `${i} years old`) })
+  if (p.nomeCivil && p.nomeCivil !== p.nome) l.push({ nome: t('Nome completo', 'Full name'), valor: p.nomeCivil })
+  if (md.aprox) l.push({ nome: t('Datas aproximadas', 'Approximate dates'), valor: t('As datas são as do mandato para o qual a pessoa foi eleita. Ela pode ter saído antes do fim.', 'The dates are those of the term the person was elected for. They may have left before it ended.') })
+  return l
+}
+
+export function Mandatos({ h, md, p }: { h: Historia; md?: MandatoT; p: Perfil }) {
+  const troca = useTrocaParams()
+  if (h.mandatos.length < 2) return null
+  const agora = h.atual
+  return (
+    <div className={cn('mt-2.5 max-w-sm', seletorNoPalco)}>
+      <NativeSelect
+        className="w-full" aria-label={t('Escolha um mandato para ver só o que é daquele período', 'Pick a term to see only what belongs to that period')} value={md?.id ?? agora?.id ?? ''}
+        onChange={(e) => {
+          const x = h.mandatos.find((k) => k.id === e.target.value)
+          troca({ ...Object.fromEntries(FILTROS.map((k) => [k, ''])), mandato: !x || x.hoje || x.futuro ? '' : x.id })
+        }}
+      >
+        {!agora && <NativeSelectOption value="">{t('Hoje', 'Today')}</NativeSelectOption>}
+        {[...h.mandatos].filter((x) => !x.futuro).sort((a, b) => b.i.localeCompare(a.i)).map((x) => (
+          <NativeSelectOption key={x.id} value={x.id}>{rotuloT(x, p.genero, h.arq)}</NativeSelectOption>
         ))}
-      </Tabs>
+      </NativeSelect>
     </div>
   )
 }
 
-/** Layout 2: uma história só, de cima a baixo. Os números do palco levam a cada parte. */
-function Pessoa2({ p }: { p: Perfil }) {
-  const { hash, key } = useLocation()
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
-  }, [hash, key])
-  const titulo = 'mb-3 text-3xl font-extrabold'
-  return (
-    <>
-      <Palco className="grid gap-x-10 gap-y-5 pt-3 md:grid-cols-[17rem_1fr] md:items-end md:pt-5">
-        <Foto p={p} className="aspect-[4/5] w-44 rounded-[2rem] bg-palco-2 text-palco-texto max-md:mx-auto md:w-68" />
-        <div className="min-w-0 max-md:text-center">
-          <h1 lang="pt-BR" className="text-4xl leading-[1.05] font-extrabold md:text-6xl">{p.nome}</h1>
-          <p className="mt-2 text-lg text-palco-suave">{subtitulo(p)}</p>
-          <Em2026 p={p} className="mt-1 font-bold text-destaque" />
-          <ul className="mt-6 grid grid-cols-2 gap-2 lg:grid-cols-4">
-            {numeros(p).map((x) => (
-              <li key={x.nome}>
-                <Ir
-                  para={url.pessoa(p.id) + '#' + x.secao}
-                  className="block h-full rounded-2xl bg-palco-2 px-4 py-3 text-left outline-none transition-colors hover:bg-assento-2/70 focus-visible:ring-3 focus-visible:ring-destaque"
-                >
-                  <span className="block text-2xl leading-tight font-extrabold tabular-nums">{x.valor}</span>
-                  <span className="text-palco-suave">{x.nome}</span>
-                </Ir>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Palco>
-      <div className="mx-auto max-w-6xl space-y-14 px-4 pt-10 text-base md:px-6">
-        <section className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-          <div>
-            <h2 className={titulo}>{t('Quem é', 'Who they are')}</h2>
-            <Fatos lista={fatos(p)} />
-            <Contato p={p} className="mt-4" />
-          </div>
-          {!!p.comissoes?.length && (
-            <div>
-              <h2 className={titulo}>{t('Comissões', 'Committees')}</h2>
-              <Comissoes p={p} />
-            </div>
-          )}
-        </section>
-        {partes(p).map((x) => (
-          <section key={x.id} id={x.id} className="scroll-mt-20">
-            <h2 className={titulo}>{x.nome}</h2>
-            {x.ver(true)}
-          </section>
-        ))}
-        <Creditos p={p} />
-      </div>
-    </>
-  )
+function DadosDe({ p }: { p: Perfil }) {
+  const dia = p.infoCasa?.conferido
+  if (!dia || !(/^(dest|ddist|ver)$/.test(p.tipo) || (/^(gov|pref)$/.test(p.tipo) && (p.propostas || p.executivo)))) return null
+  const velho = Date.parse(hoje()) - Date.parse(dia) > 8 * 864e5
+  const casa = p.tipo === 'ver' || p.tipo === 'pref' ? t('da Câmara Municipal', 'City Council') : p.uf === 'DF' ? t('da Câmara Legislativa', 'Legislative Chamber') : t('da Assembleia', 'State Assembly')
+  return <p className="text-sm text-muted-foreground">{t(`Dados ${casa} atualizados em ${data(dia)}`, `${casa} data updated on ${data(dia)}`)}{velho && t(' (podem ter mudado desde então)', ' (may have changed since then)')}.</p>
 }
 
-/** Vereadores, prefeitos, STF e ministros: o perfil completo deles ainda está no site atual. */
-function SemPerfil({ a, p }: { a: Achado; p: Gente }) {
-  // o começo e o fim do mandato de vereadores ficam no arquivo da cidade, separado da lista
-  const extra = useDados<{ pessoas: Record<string, Partial<Perfil>> }>((p as { extras?: string }).extras === 'cidade' && a.cidade ? `camaras/extras/${a.cidade.ibge}.json` : null).dado?.pessoas[p.id!]
-  const mandato = extra?.mandato ? fatos({ genero: p.genero, mandato: extra.mandato } as Perfil) : []
-  const base = a.tipo === 'stf' ? fatosStf(p as MinistroStf) : a.tipo === 'cidade' ? fatosCidade(a, p) : a.tipo === 'estado' ? fatosEstado(a, p) : []
-  const lista = [...mandato, ...base.filter((x) => !mandato.some((m) => m.nome === x.nome))]
-  const lugar = a.cidade ? `${a.cidade.nome} (${a.cidade.uf})` : nomeUf(p.uf)
-  const l3 = useSite().layout === 3
-  const cabeca = (
-    <div className="mx-auto flex max-w-3xl items-center gap-5">
-      <Foto p={p} className={cn('size-28', l3 ? 'rounded-xl bg-palco-2 text-palco-texto' : 'rounded-2xl')} />
-      <div className="min-w-0">
-        <h1 lang="pt-BR" className={cn('text-3xl leading-tight tracking-tight', l3 ? 'font-extrabold' : 'font-semibold')}>{p.nome}</h1>
-        <p className={cn('mt-1', l3 ? 'text-palco-suave' : 'text-muted-foreground')}>{[cargo(p.cargo), partido(p.partido), lugar].filter(Boolean).join(' · ')}</p>
-        <Em2026 p={p} className="text-sm" />
-      </div>
-    </div>
-  )
-  return (
-    <>
-    {l3 && <Palco className="pt-2 pb-5">{cabeca}</Palco>}
-    <div className={cn('mx-auto max-w-3xl px-4 md:px-6', !l3 && 'pt-8')}>
-      {!l3 && cabeca}
-      <Fatos lista={lista} className="mt-6" />
-      <Fonte de={p.fontes ?? a.estado?.deputadosEstaduais?.fonte} className="mt-3 block" />
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Button asChild><NoSiteAtual caminho={url.pessoa(p.id!)}>{t('Ver o perfil completo', 'See the full profile')}</NoSiteAtual></Button>
-        {a.cidade && <Button asChild variant="outline"><Ir para={url.cidade(a.cidade.ibge)}>{t('Ver a cidade', 'See the city')}</Ir></Button>}
-      </div>
-      <section className="mt-10">
-        <h2 className="mb-2 text-xl font-semibold">{t('Histórico', 'History')}</h2>
-        <Historico id={p.id!} genero={p.genero} />
-      </section>
-    </div>
-    </>
-  )
-}
-
-const ICONES = { resumo: UserRound, propostas: FileText, votacoes: Vote, gastos: Wallet, historico: History }
-/** Layout 3: rosto, nome e números na faixa azul, com as abas na borda; embaixo, uma parte por vez, com a fonte em cada linha. */
-function Pessoa3({ p }: { p: Perfil }) {
-  const { quatro } = useSite()
+export function Completo({ base, a }: { base: Perfil; a: Achado }) {
   const [q] = useSearchParams()
-  const l = partes(p, q.get('sit') ?? undefined, q.get('voto') ?? undefined)
-  const [aba, troca, vai] = useAba(l)
-  const abas = [{ id: 'resumo' as Secao, nome: t('Resumo', 'Summary') }, ...l]
+  const troca = useTrocaParams()
+  const monta = useMonta()
+  const min = base.tipo === 'min'
+  const { h, erro } = useHistoria(base)
+  const pedido = q.get('mandato')
+  const achado = pedido ? h?.mandatos.find((x) => x.id === pedido) : undefined
+  const md = achado && !achado.hoje && !achado.futuro ? achado : undefined
+  useEffect(() => { if (pedido && h && !md) troca({ mandato: '' }) }, [pedido, h, md, troca])
+  const vista = useVista(base, md, h)
+  const deHoje = perfilDeHoje(base, h)
+  const comData = deHoje.mandato?.inicio || !h?.atual ? deHoje : { ...deHoje, mandato: { ...deHoje.mandato, inicio: h.atual.i, fim: deHoje.mandato?.fim ?? h.atual.f ?? undefined } }
+  const p = (md ? vista.p : comData) ?? base
+  const carregando = !!pedido && (!h || (!!md && !vista.p))
+  const l = [...abasDe(p, md), {
+    id: 'trajetoria' as Secao, nome: t('Histórico', 'History'),
+    ver: () => (
+      <Trajetoria
+        p={base} h={h} erro={erro} sel={md ?? h?.atual} para={(x) => monta(url.pessoa(base.id) + (x.hoje || x.futuro ? '' : '&mandato=' + encodeURIComponent(x.id)))}
+        conta={(x) => {
+          const todas = base.propostas?.lista
+          if (!x.m || x.m.pf !== base.id || !todas) return undefined
+          const r = resumoDe(todas.filter(dentro(x.fr)))
+          return { prop: r.total, lei: r.lei ?? 0 }
+        }}
+      />
+    ),
+  }]
+  const [aba, trocaAba, vai] = useAba(['sobre', ...l.map((x) => x.id)])
+  const abas = [{ id: 'sobre' as Secao, nome: t('Resumo', 'Summary') }, ...l].map((x) => ({ id: x.id, nome: x.nome, Icone: ICONES[x.id as keyof typeof ICONES] }))
+  const faz = oQueFazCargo(p)
+  const m = a.ministerio
+  const hojeNaoPassado = !md
   return (
-    <Tabs value={aba} onValueChange={troca} className="block">
-      <Palco className="pt-1 pb-0 md:pt-2">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 md:gap-x-7">
-          <Foto p={p} className="size-24 rounded-xl bg-palco-2 text-palco-texto md:row-span-2 md:h-48 md:w-40" />
-          <div className="min-w-0 md:self-end">
-            <h1 lang="pt-BR" className="text-2xl leading-[1.1] font-extrabold md:text-4xl">{p.nome}</h1>
-            <p className="mt-1 text-palco-suave md:text-lg">{subtitulo(p)}</p>
-            <Em2026 p={p} className="text-sm md:text-base" />
-          </div>
-          {quatro ? (
-            <div className="min-h-24 max-md:col-span-2 md:self-start md:pr-2"><Suspense><Tempo4 p={p} /></Suspense></div>
-          ) : <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 max-md:col-span-2 md:flex md:gap-x-10 md:self-start">
-            {numeros(p).map((x) => (
-              <li key={x.nome}>
-                <button type="button" onClick={() => troca(x.secao)} className="group rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-destaque">
-                  <span className="block text-xl leading-tight font-extrabold tabular-nums md:text-2xl">{x.valor}</span>
-                  <span className="text-sm text-palco-suave underline decoration-current/30 underline-offset-3 group-hover:decoration-current">{x.nome}</span>
-                </button>
-              </li>
-            ))}
-          </ul>}
+    <Tabs value={aba} onValueChange={trocaAba} className="block">
+      <Topo
+        p={p} abas={abas} tempo={!!p.mandato?.inicio}
+        sub={md && h ? [cargoLugar(md, p.genero, h.arq), md.p && partido(md.p), periodoT(md)].filter(Boolean).join(' · ') : undefined}
+        chips={hojeNaoPassado ? [
+          p.mandato?.como === 'suplente' && t('Era suplente e assumiu a vaga', 'Was an alternate and took over the seat'),
+          p.interino && !/interin/i.test(p.cargo ?? '') && t(p.genero === 'F' ? 'Interina' : 'Interino', 'Acting'),
+          campo(p.exercicio, p.exercicio_en),
+        ] : []}
+      >
+        {h && !min && <Mandatos h={h} md={md} p={base} />}
+      </Topo>
+      {md && h && (
+        <div role="status" className="border-b bg-secondary">
+          <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 py-1.5 text-sm md:px-6">
+            <span>{t('Você está vendo:', 'You are viewing:')} <b>{cargoLugar(md, p.genero, h.arq)}, {periodoT(md)}</b></span>
+            <button type="button" className="min-h-11 rounded-sm font-semibold underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-8" onClick={() => troca({ ...Object.fromEntries(FILTROS.map((k) => [k, ''])), mandato: '' })}>{t('Voltar para hoje', 'Back to today')}</button>
+          </p>
         </div>
-        <TabsList variant="line" className={cn(abas3, 'mt-3 h-14! w-auto items-stretch justify-start gap-0 overflow-y-hidden rounded-none p-0 px-1 md:mt-4 md:h-12! md:gap-2 md:px-0')}>
-          {abas.map((x) => {
-            const Icone = ICONES[x.id]
-            return (
-              <TabsTrigger key={x.id} value={x.id} className={cn(aba3, 'h-14 flex-[1_0_auto] flex-col gap-0.5! rounded-none border-0 px-1.5 text-[0.8125rem] font-bold md:h-12 md:flex-none md:flex-row md:gap-2! after:inset-x-1! after:bottom-0! after:h-[3px]! data-[state=active]:text-palco-texto! md:px-4 md:text-base md:first:pl-0 md:first:after:left-0!')}>
-                <Icone aria-hidden="true" className="size-5" />
-                {x.nome}
-              </TabsTrigger>
-            )
-          })}
-        </TabsList>
-      </Palco>
+      )}
       <Folha className="text-[0.9375rem]">
-        <TabsContent value="resumo" className="text-[0.9375rem]">
-          {quatro && <div className="mb-10"><Suspense fallback={<div className="h-96" />}><Resumo4 p={p} abre={vai} /></Suspense></div>}
-          <div className={cn('grid gap-x-14 gap-y-8', p.comissoes?.length ? 'lg:grid-cols-[1.15fr_1fr]' : 'max-w-3xl')}>
-            <section>
-              <h2 className={h2de3}>{t('Quem é', 'Who they are')}</h2>
-              <Fatos lista={quatro ? fatos(p).filter((x) => !x.tempo || x.nota) : fatos(p)} className="mt-1" />
-              <Contato p={p} className="mt-3 border-t pt-3.5" />
-            </section>
-            {!!p.comissoes?.length && (
-              <section>
-                <h2 className={h2de3}>{t('Comissões', 'Committees')}</h2>
-                <Comissoes p={p} />
-              </section>
-            )}
-          </div>
-          <div className="mt-8"><Creditos p={p} /></div>
-        </TabsContent>
-        {l.map((x) => (
-          <TabsContent key={x.id} value={x.id} className="text-[0.9375rem]">
-            <h2 className="sr-only">{x.nome}</h2>
-            {x.ver(false)}
-          </TabsContent>
-        ))}
+        {carregando ? (vista.erro ? <Falhou erro={vista.erro} /> : <Carregando />) : (
+          <>
+            <TabsContent value="sobre" className="text-[0.9375rem]">
+              {hojeNaoPassado && p.avisoLista && <Aviso className="mb-6">{frase('aviso', p.avisoLista, p.avisoLista_en)}</Aviso>}
+              {!min && <div className="mb-10 empty:hidden"><Suspense fallback={<div className="h-96" />}><Resumo4 p={p} abre={vai} /></Suspense></div>}
+              {min && m && (
+                <section className="mb-8 max-w-3xl">
+                  <h2 className={h2de3}>{t('O que o ministério faz', 'What the ministry does')}</h2>
+                  <p className="mt-1 max-w-prose text-base">{campo(m.oQueFaz, m.oQueFaz_en)}</p>
+                  {m.nota && <p className="mt-1 max-w-prose text-muted-foreground">{campo(m.nota, m.nota_en)}</p>}
+                </section>
+              )}
+              <div className={cn('grid gap-x-14 gap-y-8', p.comissoes?.length ? 'lg:grid-cols-[1.15fr_1fr]' : 'max-w-3xl')}>
+                <section>
+                  <h2 className={h2de3}>{md ? t('Este mandato', 'This term') : t('Quem é', 'Who they are')}</h2>
+                  <Fatos lista={md && h ? fatosDoMandato(p, md, h) : fatos(p).filter((x) => !x.tempo || x.nota || !p.mandato?.fim)} className="mt-1" />
+                  {hojeNaoPassado && <Contato p={p} className="mt-3 border-t pt-2" />}
+                </section>
+                {!!p.comissoes?.length && (
+                  <section>
+                    <h2 className={h2de3}>{t('Comissões', 'Committees')}</h2>
+                    <Comissoes p={p} />
+                  </section>
+                )}
+              </div>
+              {faz && (
+                <section className="mt-10 max-w-3xl">
+                  <h2 className={h2de3}>{faz.pergunta}</h2>
+                  <p className="mt-1 max-w-prose">{faz.txt}</p>
+                  <p className="mt-2 flex flex-wrap items-center gap-x-5 text-sm">
+                    <Ir para={url.entenda + '#parte-4'} className="min-h-11 content-center font-semibold underline underline-offset-3 md:min-h-8">{t('Entenda os cargos', 'Learn about the offices')}</Ir>
+                    <Fonte de={min ? constituicao('art. 84, I', 'o presidente escolhe os ministros', 'the president chooses the ministers') : constituicao(poderesArt(p), 'o que faz cada cargo', 'what each office does')} />
+                  </p>
+                </section>
+              )}
+              {hojeNaoPassado && <div className="mt-10 max-w-3xl"><OndeVer p={p} /></div>}
+              <TodasAsFontes
+                titulo={md ? t('Todas as fontes deste mandato', 'All the sources for this term') : undefined}
+                l={md && h ? todasAsFontes([fontesItem(md.it, h.arq), p.propostas?.fonte, p.votacoes?.fonte, p.gastos?.fonte]) : todasAsFontes([p, p.eleicao2026?.fonte && listaFontes(p.eleicao2026.fonte)])}
+              >
+                <div className="mt-3 space-y-1">
+                  {hojeNaoPassado && <DadosDe p={p} />}
+                  {p.atualizado && hojeNaoPassado && <p className="text-sm text-muted-foreground">{t('Perfil atualizado em', 'Profile updated on')} {data(p.atualizado)}.</p>}
+                  {p.fotoCredito && <p className="text-sm text-muted-foreground">{t('Foto:', 'Photo:')} <span lang="pt-BR">{p.fotoCredito}</span></p>}
+                </div>
+              </TodasAsFontes>
+            </TabsContent>
+            {l.map((x) => (
+              <TabsContent key={x.id} value={x.id} className="text-[0.9375rem]">
+                <h2 className="sr-only">{x.nome}</h2>
+                {x.ver()}
+              </TabsContent>
+            ))}
+          </>
+        )}
       </Folha>
     </Tabs>
   )
 }
+const poderesArt = (p: Perfil) => ({ pres: 'art. 84', vp: 'art. 79', sen: 'arts. 49 a 52', dep: 'arts. 49 a 51' })[p.tipo] ?? (/^v?pref$|^ver$/.test(p.tipo) ? 'arts. 29 a 31' : 'arts. 25 a 28')

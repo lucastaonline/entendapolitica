@@ -8,7 +8,6 @@ export default function AindaNao() {
   const { pathname, search } = useLocation()
   useTitulo(t('Ainda no site atual', 'Still on the current site'))
   const q = new URLSearchParams(search)
-  q.delete('layout')
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 md:px-6">
       <h1 className="text-3xl font-semibold tracking-tight">{t('Esta página ainda não veio para o protótipo', 'This page is not in the prototype yet')}</h1>

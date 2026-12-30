@@ -1,4 +1,4 @@
-import { Fonte, NoSiteAtual } from '@/componentes/basico'
+import { Fonte, Ir } from '@/componentes/basico'
 import { Palco } from '@/componentes/Palco'
 import { nomeUf } from '@/lib/formato'
 import { t } from '@/lib/idioma'
@@ -49,7 +49,7 @@ export function SemPrefeito4({ df, nome, uf, txt, fonte }: { df: boolean; nome: 
           <p className="text-lg text-pretty">{txt}</p>
           <p className="mt-2 text-sm"><Fonte de={fonte} />, <span className="text-xs text-palco-suave">{fonte.titulo}</span></p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <NoSiteAtual caminho={url.estado(uf)} className="inline-flex items-center gap-1.5 font-medium underline underline-offset-3">{t(`Ver quem governa: ${nomeUf(uf)}`, `See who governs: ${nomeUf(uf)}`)}</NoSiteAtual>
+            <Ir para={url.estado(uf)} className="font-medium underline underline-offset-3">{t(`Ver quem governa: ${nomeUf(uf)}`, `See who governs: ${nomeUf(uf)}`)}</Ir>
             <TrocarCidade className="rounded-full border-white/30 bg-palco-2 text-palco-texto hover:bg-assento-2/60 hover:text-palco-texto dark:bg-palco-2" />
           </div>
         </div>

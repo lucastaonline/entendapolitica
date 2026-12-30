@@ -7,7 +7,7 @@ import { TabelaPessoas } from '@/componentes/Tabela'
 import { nomeUf, num, partido } from '@/lib/formato'
 import type { LugarCidade } from '@/lib/gente'
 import { t } from '@/lib/idioma'
-import type { Cidade as TCidade } from '@/lib/tipos'
+import type { Cidade as TCidade, Perfil } from '@/lib/tipos'
 import { avisoTermo, camaraDe, Conferindo, nomeDe, OrigemCamara, quem, Rumo, SemDado, useVereadores, VotosAntes, type Quem } from '@/paginas/cidade/Cidade'
 import { avisoCidade, Eleicao2024, OndeConferir, TrocarCidade, VotosDaCamara } from '@/paginas/cidade/partes'
 import { LeisAssinadas } from '@/paginas/pessoa/Propostas'
@@ -56,7 +56,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
             <div className="min-w-0">
               <section id="governo-cidade" aria-label={t('Quem governa a cidade', 'Who governs the city')} className="grid scroll-mt-6 grid-cols-2 gap-x-4">
                 {x2.map((x) => (
-                  <div key={x.cargo + x.vice} className="group relative flex min-w-0 flex-col gap-x-3 gap-y-2 sm:flex-row sm:items-center">
+                  <div key={x.cargo + x.vice} className="group relative flex min-w-0 flex-col gap-x-3 gap-y-2 sm:flex-row">
                     <Foto p={x.p ?? { nome: '' }} vago={x.vago} className={cn('aspect-[6/5] w-full rounded-xl bg-palco-2 text-palco-texto sm:aspect-square sm:w-24', x.p && 'transition-[scale] duration-200 group-hover:scale-[1.03]')} />
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-palco-suave">{x.cargo}</p>
@@ -121,7 +121,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
             {!d.passado && c.prefeito?.executivo && (
               <section className="text-[0.9375rem]">
                 <h2 className={cn(h2de3, 'mb-3')}>{t('Leis que a prefeitura assinou', 'Laws the mayor signed')}</h2>
-                <LeisAssinadas e={c.prefeito.executivo} casa={t('A Câmara Municipal', 'The City Council')} />
+                <LeisAssinadas p={{ ...c.prefeito, tipo: 'pref' } as Perfil} />
               </section>
             )}
           </>

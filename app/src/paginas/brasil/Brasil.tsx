@@ -5,19 +5,14 @@ import { Aviso, Fonte } from '@/componentes/basico'
 import { SeletorMandato } from '@/componentes/SeletorMandato'
 import { aba3, Folha, Palco, seletorNoPalco } from '@/componentes/Palco'
 import { IconeCamara, IconePlanalto, IconeSenado, IconeStf, IconeVoto } from '@/componentes/Icones'
-import { useSite } from '@/lib/contexto'
 import { useBrasil, type Brasil as Dados, type Lado } from '@/lib/gente'
 import { data } from '@/lib/formato'
 import { t } from '@/lib/idioma'
 import { url, useTitulo } from '@/lib/urls'
 import { useSearchParams } from 'react-router'
-import { Governo1, Governo2, Governo3 } from './Governo'
-import { Casa1, Casa2, Casa3 } from './Casa'
-import { Stf1, Stf2, Stf3 } from './Stf'
-import { Votos1, Votos2, Votos3 } from './Votos'
 import { NoSiteAtual } from '@/componentes/basico'
 
-// Layout 4: o código de cada diagrama só é baixado na tela dele
+// o código de cada diagrama só é baixado na tela dele
 const Governo4 = lazy(() => import('@/diagramas/Governo4'))
 const Votos4 = lazy(() => import('@/diagramas/Votos4'))
 const Stf4 = lazy(() => import('@/diagramas/Stf4'))
@@ -33,15 +28,13 @@ const secoes = () => [
 ]
 
 export default function Brasil() {
-  const { layout } = useSite()
   const { hash } = useLocation()
   const [q] = useSearchParams()
   const l = secoes()
   const secao = (l.find((x) => '#' + x.id === hash) ?? l[0]).id
   const d = useBrasil(q.get('mandato') ?? '', { senado: secao === 'senado', camara: secao === 'camara' })
   useTitulo(`${t('Brasil', 'Brazil')}: ${l.find((x) => x.id === secao)!.nome}`)
-  const P = { d, secao }
-  return layout === 1 ? <Brasil1 {...P} /> : layout === 2 ? <Brasil2 {...P} /> : <Brasil3 {...P} />
+  return <Partes d={d} secao={secao} />
 }
 
 /** Trocar de parte limpa o filtro da anterior e guarda a parte no endereço (#senado), como no site atual. */
@@ -75,59 +68,7 @@ export function Origem({ l, className }: { l: Lado; className?: string }) {
 }
 export const periodo = (d: Dados) => (d.passado && d.termo ? t(`De ${data(d.termo.inicio)} a ${data(d.termo.fim)}`, `From ${data(d.termo.inicio)} to ${data(d.termo.fim)}`) : '')
 
-function Brasil1({ d, secao }: { d: Dados; secao: Secao }) {
-  const para = useParaSecao()
-  return (
-    <div className="mx-auto max-w-6xl px-4 pt-5 md:px-6 md:pt-8">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{t('Brasil', 'Brazil')}</h1>
-        <SeletorMandato termos={d.termos} termo={d.termo} className="min-w-0" />
-      </div>
-      <nav aria-label={t('Partes do governo do Brasil', 'Parts of Brazil’s government')} className="sem-barra -mx-4 mt-3 flex overflow-x-auto border-b px-4 md:mx-0 md:px-0">
-        {secoes().map((x) => (
-          <Link
-            key={x.id} to={para(x.id)} preventScrollReset aria-current={x.id === secao ? 'true' : undefined}
-            className="relative flex h-11 shrink-0 items-center px-3 text-[0.9375rem] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full aria-[current]:text-foreground aria-[current]:after:bg-primary first:pl-0 first:after:left-0"
-          >
-            {x.nome}
-          </Link>
-        ))}
-      </nav>
-      <div className="pt-5">
-        {semHistorico(d, secao) ? <SoNoSiteAtual d={d} /> : secao === 'executivo' ? <Governo1 d={d} /> : secao === 'judiciario' ? <Stf1 /> : secao === 'votacoes' ? <Votos1 /> : <Casa1 key={secao} casa={secao} d={d} />}
-      </div>
-    </div>
-  )
-}
-
-function Brasil2({ d, secao }: { d: Dados; secao: Secao }) {
-  const para = useParaSecao()
-  return (
-    <>
-      <Palco className="pb-4">
-        <div className="flex items-center justify-between gap-4 pt-1">
-          <h1 className="text-3xl font-extrabold md:text-4xl">{t('Brasil', 'Brazil')}</h1>
-          <SeletorMandato termos={d.termos} termo={d.termo} className={cn('min-w-0', seletorNoPalco)} />
-        </div>
-        <nav aria-label={t('Partes do governo do Brasil', 'Parts of Brazil’s government')} className="mt-4 grid grid-cols-5 gap-1.5 md:gap-3">
-          {secoes().map((x) => (
-            <Link
-              key={x.id} to={para(x.id)} preventScrollReset aria-current={x.id === secao ? 'true' : undefined}
-              className="flex flex-col items-center gap-1 rounded-2xl bg-palco-2 px-1 py-2 text-[0.8125rem] font-bold outline-none transition-colors hover:bg-assento-2/70 focus-visible:ring-3 focus-visible:ring-destaque aria-[current]:bg-destaque aria-[current]:text-destaque-texto md:flex-row md:justify-center md:gap-3 md:py-3 md:text-lg"
-            >
-              <x.Icone className="h-7 md:h-8" />
-              {x.nome}
-            </Link>
-          ))}
-        </nav>
-      </Palco>
-      {semHistorico(d, secao) ? <div className="mx-auto max-w-6xl p-6"><SoNoSiteAtual d={d} /></div> : secao === 'executivo' ? <Governo2 d={d} /> : secao === 'judiciario' ? <Stf2 /> : secao === 'votacoes' ? <Votos2 /> : <Casa2 key={secao} casa={secao} d={d} />}
-    </>
-  )
-}
-
-function Brasil3({ d, secao }: { d: Dados; secao: Secao }) {
-  const { quatro } = useSite()
+function Partes({ d, secao }: { d: Dados; secao: Secao }) {
   const para = useParaSecao()
   return (
     <>
@@ -145,7 +86,11 @@ function Brasil3({ d, secao }: { d: Dados; secao: Secao }) {
           ))}
         </nav>
       </Palco>
-      {semHistorico(d, secao) ? <Folha><SoNoSiteAtual d={d} /></Folha> : secao === 'executivo' ? (quatro ? <Suspense fallback={<Palco className="h-72"><span /></Palco>}><Governo4 d={d} /></Suspense> : <Governo3 d={d} />) : secao === 'judiciario' ? (quatro ? <Suspense fallback={<Palco className="h-96"><span /></Palco>}><Stf4 /></Suspense> : <Stf3 />) : secao === 'votacoes' ? (quatro ? <Suspense fallback={<Palco className="h-96"><span /></Palco>}><Votos4 /></Suspense> : <Votos3 />) : quatro ? <Suspense fallback={<Palco className="h-96"><span /></Palco>}><Casa4 key={secao} casa={secao} d={d} /></Suspense> : <Casa3 key={secao} casa={secao} d={d} />}
+      {semHistorico(d, secao) ? <Folha><SoNoSiteAtual d={d} /></Folha> : (
+        <Suspense fallback={<Palco className="h-96"><span /></Palco>}>
+          {secao === 'executivo' ? <Governo4 d={d} /> : secao === 'judiciario' ? <Stf4 /> : secao === 'votacoes' ? <Votos4 /> : <Casa4 key={secao} casa={secao} d={d} />}
+        </Suspense>
+      )}
     </>
   )
 }

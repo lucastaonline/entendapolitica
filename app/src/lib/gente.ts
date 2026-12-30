@@ -28,6 +28,12 @@ export function texto2026(e?: Eleicao2026, genero?: string, curto = false): stri
 
 export const cargoSenador = (g?: string) => (g === 'F' ? t('Senadora', 'Senator') : t('Senador', 'Senator'))
 export const cargoDeputado = (g?: string) => (g === 'F' ? t('Deputada federal', 'Federal Deputy') : t('Deputado federal', 'Federal Deputy'))
+export const cargoGovernador = (g?: string, vice = false) =>
+  vice
+    ? g === 'F' ? t('Vice-governadora', 'Vice Governor') : g ? t('Vice-governador', 'Vice Governor') : t('Vice-governador(a)', 'Vice Governor')
+    : g === 'F' ? t('Governadora', 'Governor') : t('Governador', 'Governor')
+export const cargoEstadual = (uf: string, g?: string) =>
+  uf === 'DF' ? (g === 'F' ? t('Deputada distrital', 'District Deputy') : t('Deputado distrital', 'District Deputy')) : g === 'F' ? t('Deputada estadual', 'State Deputy') : t('Deputado estadual', 'State Deputy')
 export const cargoVereador = (g?: string) => (g === 'F' ? t('Vereadora', 'City Councilor') : t('Vereador', 'City Councilor'))
 export const cargoPrefeito = (g?: string, vice = false, interino = false) =>
   interino && !vice
@@ -36,8 +42,8 @@ export const cargoPrefeito = (g?: string, vice = false, interino = false) =>
     ? g === 'F' ? t('Vice-prefeita', 'Vice Mayor') : t('Vice-prefeito', 'Vice Mayor')
     : g === 'F' ? t('Prefeita', 'Mayor') : t('Prefeito', 'Mayor')
 
-type EleitoBr = { nome: string; nomeCivil?: string; partido: string; genero?: 'M' | 'F'; uf?: string; eleito?: number; situacao?: string; situacao_en?: string; fontes?: Fonte[] }
-type HistBr = {
+export type EleitoBr = { nome: string; nomeCivil?: string; partido: string; genero?: 'M' | 'F'; uf?: string; eleito?: number; situacao?: string; situacao_en?: string; fontes?: Fonte[] }
+export type HistBr = {
   presidente: EleitoBr; vice: EleitoBr
   senado: { total: number; membros: EleitoBr[]; aviso?: string; aviso_en?: string; fontes?: Fonte[] }
   camara: { total: number; membros: EleitoBr[]; aviso?: string; aviso_en?: string; fonte?: Fonte }
@@ -50,7 +56,7 @@ type HistCidades = {
 export type Lado = { lista?: Gente[]; total?: number; fontes: Fonte[]; atualizado?: string; aviso?: string; erro?: Error }
 export type Brasil = { termo?: Termo; termos: Termo[]; passado: boolean; governo: Lado; senado: Lado; camara: Lado }
 
-const atual = (ts: Termo[]) => ts.find((x) => x.inicio <= hoje() && hoje() < x.fim)
+export const atual = (ts: Termo[]) => ts.find((x) => x.inicio <= hoje() && hoje() < x.fim)
 export const quando = (x: Termo) => (x.inicio > hoje() ? 'futuro' : hoje() >= x.fim ? 'passado' : 'agora')
 export const rotulo = (x: Termo) => campo(x.rotulo, x.rotulo_en)
 

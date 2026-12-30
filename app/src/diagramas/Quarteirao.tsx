@@ -1,10 +1,8 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { cn } from 'cn'
-import { Fonte } from '@/componentes/basico'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { Fonte as TipoFonte } from '@/lib/tipos'
 import { C, caixa, laje, lin, pol } from './iso'
-import './diagramas.css'
+import { Explica } from './pecas'
 
 /** Um lugar do quarteirão: um prédio, uma praça... ou um terreno vazio, quando aquilo não existe ali. */
 export type Lote = { id: string; nome: string; titulo: string; lugar: readonly [number, number]; desenho?(): string; jeito?: 'outro' | 'vazio'; selo?: string; corpo: ReactNode; fontes?: TipoFonte[] }
@@ -62,20 +60,17 @@ function Bloco({ p, onde, aberto, abre }: { p: Lote; onde: CSSProperties; aberto
   const html = useMemo(() => ({ __html: jeito === 'vazio' ? terreno() : laje(40, 40, 4) + (desenho?.() ?? '') }), [desenho, jeito])
   return (
     <li className="sobe pointer-events-none absolute" style={onde}>
-      <Popover open={aberto} onOpenChange={abre}>
-        <PopoverTrigger aria-label={p.titulo.replace(/:$/, '')} className={cn('bloco bloco-solto absolute inset-0 outline-none', jeito === 'outro' && 'bloco-outro')}>
+      <Explica aberto={aberto} troca={abre} titulo={p.titulo} fontes={p.fontes} className="w-80" gatilho={
+        <button type="button" aria-label={p.titulo.replace(/:$/, '')} className={cn('bloco bloco-solto absolute inset-0 outline-none', jeito === 'outro' && 'bloco-outro')}>
           <svg aria-hidden="true" viewBox={`${VISTA.x} ${VISTA.y} ${VISTA.w} ${VISTA.h}`} className="absolute inset-0 size-full overflow-visible">
             <g className="bloco-peca" dangerouslySetInnerHTML={html} />
             <polygon points={jeito === 'vazio' ? '-34,20 0,44 34,20 0,0' : '-34,20 0,44 34,20 24,-6 0,-22 -24,-6'} className="pointer-events-auto cursor-pointer fill-transparent" />
           </svg>
-        </PopoverTrigger>
-        <PopoverContent collisionPadding={12} sideOffset={6} aria-label={p.titulo} className="block w-80 max-w-[calc(100vw-1.5rem)] p-4 text-[0.9375rem] leading-snug">
-          <p className="text-base leading-tight font-extrabold">{p.titulo}</p>
-          {p.selo && <p className="mt-1.5"><span className="rounded bg-muted px-1.5 py-0.5 text-sm font-bold">{p.selo}</span></p>}
-          <div className="mt-2 space-y-2">{p.corpo}</div>
-          {p.fontes && <Fonte de={p.fontes} className="mt-2 block" />}
-        </PopoverContent>
-      </Popover>
+        </button>
+      }>
+          {p.selo && <p><span className="rounded bg-muted px-1.5 py-0.5 text-sm font-bold">{p.selo}</span></p>}
+          <div className="space-y-2">{p.corpo}</div>
+      </Explica>
     </li>
   )
 }

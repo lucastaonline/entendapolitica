@@ -1,12 +1,12 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { MapPin } from 'lucide-react'
+import { Map, MapPin } from 'lucide-react'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useSite } from '@/lib/contexto'
 import { acha } from '@/lib/acha'
 import { useDados } from '@/lib/dados'
-import { nomeUf, norm, partido } from '@/lib/formato'
+import { nomeUf, norm, partido, UFS } from '@/lib/formato'
 import { campo, t } from '@/lib/idioma'
 import { noSiteAtual, url, useMonta, useVer } from '@/lib/urls'
 import { destinos } from './Moldura'
@@ -14,6 +14,8 @@ import { SeloSiteAtual } from './basico'
 
 type Linha = [string, string, string, string, string, string | null, string?]
 type Cid = [string | number, string, string]
+
+const estados = Object.keys(UFS).map((x) => ({ x, n: norm(`${UFS[x]} ${x}`) }))
 
 export default function Busca({ aberta, troca }: { aberta: boolean; troca(v: boolean): void }) {
   const { en } = useSite()
@@ -25,6 +27,7 @@ export default function Busca({ aberta, troca }: { aberta: boolean; troca(v: boo
   const c = useMemo(() => cidades?.map((x) => ({ x, n: norm(x[1]) })) ?? [], [cidades])
   const pessoas = useMemo(() => acha(g, lenta, 14), [g, lenta])
   const lugares = useMemo(() => acha(c, lenta, 5), [c, lenta])
+  const ufs = useMemo(() => acha(estados, lenta, 3), [lenta])
   const { abre } = useVer()
   const navega = useNavigate()
   const monta = useMonta()
@@ -48,6 +51,16 @@ export default function Busca({ aberta, troca }: { aberta: boolean; troca(v: boo
                 {destinos().map((d) => (
                   <CommandItem key={d.para} value={d.para} className="py-2.5" onSelect={escolhe(() => (d.pronto ? navega(monta(d.para)) : window.open(noSiteAtual(d.para, en), '_blank', 'noopener')))}>
                     <d.Icone aria-hidden="true" /> {d.nome} {!d.pronto && <SeloSiteAtual />}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+            {ufs.length > 0 && (
+              <CommandGroup heading={t('Estados', 'States')}>
+                {ufs.map((x) => (
+                  <CommandItem key={x} value={'e' + x} className="py-2.5" onSelect={escolhe(() => navega(monta(url.estado(x))))}>
+                    <Map aria-hidden="true" />
+                    <span className="font-medium">{nomeUf(x)}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>

@@ -64,11 +64,11 @@ function useNiveis(): Lote[][] {
       },
       {
         id: 'assembleia', lugar: ESQ, desenho: camara, nome: t('Assembleia', 'Assembly'), titulo: t('Assembleia Legislativa', 'State Legislative Assembly'), selo: poder.legislativo(),
-        corpo: <p>{t('Os deputados estaduais fazem as leis do estado.', 'State deputies make the state’s laws.')}</p>, fontes: poderes('art. 27', 'os deputados estaduais', 'state deputies'),
+        corpo: <><p>{t('Os deputados estaduais fazem as leis do estado.', 'State deputies make the state’s laws.')}</p><Entrar para={url.estado()}>{t('Escolher o estado', 'Choose the state')}</Entrar></>, fontes: poderes('art. 27', 'os deputados estaduais', 'state deputies'),
       },
       {
         id: 'governo', lugar: DIR, desenho: palacioEstado, nome: t('Governo', 'Government'), titulo: t('Governo do estado', 'State government'), selo: poder.executivo(),
-        corpo: <p>{t('Quem comanda é o governador ou a governadora. O estado cuida, por exemplo, das polícias Militar e Civil e das escolas de ensino médio.', 'It is headed by the governor. The state takes care of things like the Military and Civil Police and high schools.')}</p>,
+        corpo: <><p>{t('Quem comanda é o governador ou a governadora. O estado cuida, por exemplo, das polícias Militar e Civil e das escolas de ensino médio.', 'It is headed by the governor. The state takes care of things like the Military and Civil Police and high schools.')}</p><Entrar para={url.estado()}>{t('Escolher o estado', 'Choose the state')}</Entrar></>,
         fontes: [constituicao('art. 28', 'o governador e o vice', 'the governor and the vice governor'), constituicao('art. 144', 'as polícias e os bombeiros são do estado', 'police and fire departments belong to the state')],
       },
       {

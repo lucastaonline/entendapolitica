@@ -5,17 +5,18 @@ import { Fonte } from '@/componentes/basico'
 import { h2de3 } from '@/componentes/Palco'
 import { Button } from '@/components/ui/button'
 import { gastosEmConferencia, type Secao } from '@/lib/fatos'
-import { data, dinheiro, dinheiroCurto, num } from '@/lib/formato'
+import { dinheiro, dinheiroCurto, num } from '@/lib/formato'
 import { listaFontes } from '@/lib/gente'
-import { campo, frase, oficial, t } from '@/lib/idioma'
+import { Mai, passosDaLei, poderes } from '@/lib/cargos'
+import { campo, oficial, t } from '@/lib/idioma'
 import { STATUS } from '@/lib/propostas'
 import type { Perfil } from '@/lib/tipos'
 import { CATS, COR, nomeVoto, type Cat } from '@/lib/votos'
-import { Gastos } from '@/paginas/pessoa/Outros'
+import { Gastos, mesAno } from '@/paginas/pessoa/Outros'
 import { C, caixa, cil, laje, lin, naTela, t as tampo, type Cor } from './iso'
-import { constituicao, Explica, Iso, Seta } from './pecas'
+import { Explica, Iso, Seta } from './pecas'
 
-type Abre = (secao: Secao, filtro?: { sit?: string; voto?: string }) => void
+type Abre = (secao: Secao, filtro?: Record<string, string>) => void
 
 /** Layout 4: a ficha em desenhos. Folhas são propostas, cubos são votos, moedas são dinheiro. Tocar abre a parte já filtrada. */
 export default function Resumo4({ p, abre }: { p: Perfil; abre: Abre }) {
@@ -83,17 +84,12 @@ function Bloco({ e, teto, porFolha, i, linhas2 }: { e: Etapa; teto: number; porF
 }
 
 const FORA: Record<string, LucideIcon> = { junta: Layers2, arquivada: Archive, rejeitada: X, parada: Pause, retirada: Undo2, outra: CircleHelp }
-const regras = () => [
-  { verbo: t('são estudadas', 'are studied'), titulo: t('Comissões estudam', 'Committees study'), txt: t('Grupos menores de deputados ou senadores leem e discutem cada proposta.', 'Smaller groups of deputies or senators read and discuss each proposal.'), f: constituicao('art. 58', 'as comissões do Congresso', 'the committees of Congress') },
-  { verbo: t('são votadas', 'are voted on'), titulo: t('As duas casas votam', 'Both houses vote'), txt: t('O que a Câmara aprova o Senado revisa, e o contrário também.', 'What the Chamber approves, the Senate reviews, and the other way around.'), f: constituicao('art. 65', 'uma casa revisa o projeto aprovado na outra', 'one house reviews what the other approved') },
-  { verbo: t('são assinadas', 'are signed'), titulo: t('O presidente assina ou veta', 'The president signs or vetoes'), txt: t('Isso vale para projetos de lei. O Congresso pode derrubar o veto.', 'This applies to bills. Congress can override the veto.'), f: constituicao('art. 66', 'sanção e veto dos projetos de lei', 'signing and vetoing bills') },
-]
 /** "O que aconteceu com as propostas?": a estrada de uma proposta, com as folhas onde elas estão agora. */
 function Caminho({ p, abre }: { p: Perfil; abre: Abre }) {
   const pr = p.propostas!
   const r = pr.resumo
   const total = r.total ?? 0
-  const escopo = campo(pr.escopo, pr.escopo_en)
+  const escopo = (campo(pr.escopo, pr.escopo_en) ?? '').replace(/\.$/, '') + (pr.doMandato ? t(` no mandato de ${pr.doMandato}`, ` in the ${pr.doMandato} term`) : '')
   if (!total)
     return (
       <section>
@@ -103,26 +99,29 @@ function Caminho({ p, abre }: { p: Perfil; abre: Abre }) {
       </section>
     )
   const porFolha = Math.min(3, ALTO / total)
+  const lista = pr.lista ?? []
   const partes = (k?: string): [number, Cor][] => {
-    const l = k ? pr.lista.filter((x) => (STATUS[x.status] ? x.status : 'outra') === k) : pr.lista
+    const l = k ? lista.filter((x) => (STATUS[x.status] ? x.status : 'outra') === k) : lista
+    // sem a lista, vale só o número do resumo
+    if (!l.length) return [[k ? (r[k] ?? 0) : total, C.branco]]
     const autor = l.filter((x) => x.papel === 'autor').length
     return [[autor, C.branco], [l.length - autor, ASSINOU]]
   }
-  const etapa = (k: string, Icone: LucideIcon): Etapa => ({ k, n: r[k] ?? 0, partes: partes(k), nome: t(...STATUS[k].varias), Icone, vai: () => abre('propostas', { sit: k }) })
+  const etapa = (k: string, Icone: LucideIcon): Etapa => ({ k, n: r[k] ?? 0, partes: partes(k), nome: t(...STATUS[k].varias), Icone, vai: () => abre('propostas', { 'prop-papel': 'todas', 'prop-status': k }) })
   const via: Etapa[] = [
-    { k: 'todas', n: total, partes: partes(), nome: t('Apresentadas', 'Filed'), Icone: FileText, vai: () => abre('propostas', { sit: 'todas' }) },
+    { k: 'todas', n: total, partes: partes(), nome: t('Apresentadas', 'Filed'), Icone: FileText, vai: () => abre('propostas', { 'prop-papel': 'todas' }) },
     etapa('andando', MessagesSquare), etapa('aprovada', Stamp), etapa('lei', Scale),
   ]
   const fora = Object.keys(FORA).filter((k) => r[k]).map((k) => etapa(k, FORA[k]))
   const teto = (l: Etapa[]) => Math.max(...l.map((x) => Math.max(x.n ? 1.4 : 0, x.n * porFolha))) + 3
-  const passos = regras()
+  const passos = passosDaLei(p)
   return (
     <section>
       <h2 className={h2de3}>{t('O que aconteceu com as propostas?', 'What happened to the proposals?')}</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
         <span className="mr-4">{t('Cada folha é uma proposta, onde ela está agora.', 'Each sheet is a proposal, where it stands now.')}{porFolha < 1.8 && ' ' + t('A altura mostra a quantidade.', 'Height shows how many.')}</span>
-        {!!r.autor && <Cor2 cor={C.branco} txt={t(`${num(r.autor)} de autoria principal`, `${num(r.autor)} as main author`)} />}{' '}
-        {!!r.coautor && <Cor2 cor={ASSINOU} txt={t(`${num(r.coautor)} assinadas junto com outros`, `${num(r.coautor)} co-signed with others`)} />}
+        {!!r.autor && !!r.coautor && <Cor2 cor={C.branco} txt={t(`${num(r.autor)} de autoria principal`, `${num(r.autor)} as main author`)} />}{' '}
+        {!!r.autor && !!r.coautor && <Cor2 cor={ASSINOU} txt={t(`${num(r.coautor)} assinadas junto com outros`, `${num(r.coautor)} co-signed with others`)} />}
       </p>
       <ol className="mt-1 flex items-end gap-1.5 md:gap-0">
         {via.map((e, i) => (
@@ -164,25 +163,27 @@ function Leis({ p, abre }: { p: Perfil; abre: Abre }) {
   const maior = Math.max(e.leisSancionadas ?? 0, e.vetos ?? 0, 1)
   const porFolha = Math.min(3, ALTO / maior)
   const vai = () => abre('propostas')
+  const c = poderes(p)
   const l: Etapa[] = [
     ...(e.leisSancionadas != null ? [{ k: 'lei', n: e.leisSancionadas, partes: [[e.leisSancionadas, C.branco]] as [number, Cor][], nome: t('leis assinadas', 'laws signed'), Icone: Stamp, vai }] : []),
     ...(e.vetos != null ? [{ k: 'vetos', n: e.vetos, partes: (e.vetosTotais != null ? [[e.vetosTotais, C.grafite], [e.vetosParciais ?? 0, C.cinza]] : [[e.vetos, C.cinza]]) as [number, Cor][], nome: t('vetos', 'vetoes'), Icone: Undo2, vai }] : []),
   ]
-  const obs = frase('obs', e.obs, e.obs_en) || campo(e.nota, e.nota_en)
+  const promulgou = e.leisPromulgadasPelaCasa
   return (
     <section>
-      <h2 className={h2de3}>{t('O que fez com as leis que o Congresso aprovou?', 'What was done with the laws Congress passed?')}</h2>
+      <h2 className={h2de3}>{t(`O que fez com as leis que ${c.casa} aprovou?`, `What was done with the laws ${c.casa} passed?`)}</h2>
       <div className="mt-1 grid gap-x-14 gap-y-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
       <div className="flex items-end gap-2 md:gap-6">
-        <Seta verbo={t('Congresso manda', 'Congress sends')} titulo={t('Assinar ou vetar', 'Sign or veto')} fontes={[constituicao('art. 66', 'sanção e veto dos projetos de lei', 'signing and vetoing bills')]} className="mb-14 text-sm">
-          {t('O presidente assina (sanciona) ou recusa (veta), no todo ou em parte. O Congresso pode derrubar o veto.', 'The president signs or vetoes, in whole or in part. Congress can override the veto.')}
+        <Seta verbo={t(`${c.curta} manda`, `${c.curta} sends`)} titulo={t('Assinar ou vetar', 'Sign or veto')} fontes={[c.base]} className="mb-14 text-sm">
+          {t(`${Mai(c.chefe)} assina (sanciona) ou recusa (veta), no todo ou em parte. ${Mai(c.casa)} pode derrubar o veto. A regra está ${c.regra}.`, `${Mai(c.chefe)} signs or vetoes, in whole or in part. ${Mai(c.casa)} can override the veto. The rule is in ${c.regra}.`)}
         </Seta>
         {l.map((x, i) => <Bloco key={x.k} e={x} teto={Math.max(...l.map((y) => y.n * porFolha)) + 3} porFolha={porFolha} i={i} />)}
       </div>
       <div className="space-y-1 text-sm text-muted-foreground">
-        {e.vetosTotais != null && <p><Cor2 cor={C.grafite} txt={t(`${num(e.vetosTotais)} vetos da lei inteira`, `${num(e.vetosTotais)} vetoes of a whole law`)} /> <Cor2 cor={C.cinza} txt={t(`${num(e.vetosParciais ?? 0)} de uma parte`, `${num(e.vetosParciais ?? 0)} of a part`)} /></p>}
-        <p className="max-w-prose">{t('O número, sozinho, não diz se as decisões foram boas ou ruins.', 'The number alone does not say whether decisions were good or bad.')} {obs}</p>
-        <Fonte de={[...listaFontes(e.fonte), ...listaFontes(e.fontes)]} />
+        {e.vetosTotais != null && <p><Cor2 cor={C.grafite} txt={t(`${num(e.vetosTotais)} ${e.vetosTotais === 1 ? 'veto' : 'vetos'} da lei inteira`, `${num(e.vetosTotais)} ${e.vetosTotais === 1 ? 'veto' : 'vetoes'} of a whole law`)} /> <Cor2 cor={C.cinza} txt={t(`${num(e.vetosParciais ?? 0)} de uma parte`, `${num(e.vetosParciais ?? 0)} of a part`)} /></p>}
+        <p className="max-w-prose">{t('O número, sozinho, não diz se as decisões foram boas ou ruins.', 'The number alone does not say whether decisions were good or bad.')} </p>
+        {!!promulgou && <p className="max-w-prose">{t(`Fora daqui: ${num(promulgou)} ${promulgou === 1 ? 'lei que' : 'leis que'} ${c.casa} publicou por conta própria.`, `Not counted here: ${num(promulgou)} ${promulgou === 1 ? 'law' : 'laws'} ${c.casa} enacted on its own.`)}</p>}
+        <p className="flex flex-wrap items-center gap-x-4"><Fonte de={[...listaFontes(e.fonte), ...listaFontes(e.fontes)]} /><button type="button" onClick={vai} className="min-h-11 rounded-sm font-medium text-foreground underline decoration-current/30 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60">{t('Como contamos', 'How we count')}</button></p>
       </div>
       </div>
     </section>
@@ -280,13 +281,23 @@ function moedas(valor: number) {
   }
   return { s, w: montes * 13.4, h: alto + 8, y: -alto - 4 }
 }
+/** Quando a Casa só publica o total: as moedas sem separar por tipo. */
+function Total({ valor }: { valor: number }) {
+  const d = moedas(valor)
+  return (
+    <>
+      <Iso caixa={`0 ${d.y} ${d.w} ${d.h}`} svg={d.s} className="sobe mt-3" style={{ width: d.w * 2, maxWidth: '100%' }} />
+      <p className="mt-2">{t('A Casa não separa estes gastos por tipo.', 'The legislature does not break this spending down by type.')}</p>
+    </>
+  )
+}
 /** "Quanto usou da verba?": uma moeda vale R$ 10 mil, em toda ficha. */
 function Dinheiro({ p, abre }: { p: Perfil; abre: Abre }) {
   const g = p.gastos!
   const titulo = <h2 className={h2de3}>{t(`Quanto usou da verba em ${g.ano}?`, `How much of the allowance was used in ${g.ano}?`)}</h2>
   if (gastosEmConferencia(g)) return <section>{titulo}<div className="mt-2"><Gastos p={p} /></div></section>
   const m = new Map<string, { Icone: LucideIcon; valor: number; oficiais: { tipo: string; valor: number }[] }>()
-  for (const x of g.porTipo) {
+  for (const x of g.porTipo ?? []) {
     if (!x.valor) continue
     const c = TIPOS.find(([re]) => re.test(x.tipo))
     const nome = c ? t(c[1], c[2]) : oficial('gasto', x.tipo)
@@ -304,6 +315,7 @@ function Dinheiro({ p, abre }: { p: Perfil; abre: Abre }) {
       <p className="mt-0.5 text-sm text-muted-foreground">
         <b className="text-2xl font-extrabold text-foreground tabular-nums">{dinheiroCurto(g.total)}</b> <span className="ml-1 inline-flex items-center gap-1.5"><Iso caixa="-7 -7 14 11" svg={() => cil(0, 0, 0, 5, 2, C.ouro)} className="w-6" />{t('= R$ 10 mil', '= R$ 10,000')}</span>
       </p>
+      {!g.porTipo?.length && g.total > 0 && <Total valor={g.total} />}
       <ul className="mt-2 divide-y">
         {linhas.map((x, i) => {
           const d = moedas(x.valor)
@@ -329,10 +341,10 @@ function Dinheiro({ p, abre }: { p: Perfil; abre: Abre }) {
           )
         })}
       </ul>
-      {!linhas.length && <p>{t('Nenhum gasto registrado neste ano.', 'No spending on record this year.')}</p>}
+      {!g.total && <p>{t('Nenhum gasto registrado neste ano.', 'No spending on record this year.')}</p>}
       <div className="mt-2 space-y-1 text-sm text-muted-foreground">
         <p>{t('É uma verba para as despesas do trabalho. Não é salário.', 'It is an allowance for work expenses. It is not salary.')} {t('Gastar mais ou menos não diz se o trabalho é bom.', 'Spending more or less does not say whether the work is good.')}</p>
-        {g.mandatoTotal != null && <p>{t('Desde', 'Since')} {data(g.desde)}: <b className="text-foreground">{dinheiroCurto(g.mandatoTotal)}</b>. {t('Os dados que recebemos não separam por mês.', 'The data we receive is not split by month.')}</p>}
+        {g.mandatoTotal != null && <p>{t('Desde', 'Since')} {mesAno(g.desde)}: <b className="text-foreground">{dinheiroCurto(g.mandatoTotal)}</b>.</p>}
         <p className="flex flex-wrap items-center gap-x-4"><Fonte de={g.fonte} atualizado={p.atualizado} /><button type="button" onClick={() => abre('gastos')} className="min-h-11 rounded-sm font-medium text-foreground underline decoration-current/30 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60">{t('Ver todos os gastos', 'See all the spending')}</button></p>
       </div>
     </section>

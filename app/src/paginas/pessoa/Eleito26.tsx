@@ -1,0 +1,151 @@
+import { useState } from 'react'
+import { Navigate, useLocation, useSearchParams } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { Carregando, Externo, Fonte, Ir } from '@/componentes/basico'
+import { Fatos } from '@/componentes/Gaveta'
+import { Folha, h2de3, Palco } from '@/componentes/Palco'
+import { constituicao } from '@/diagramas/pecas'
+import { useDados } from '@/lib/dados'
+import { fatos } from '@/lib/fatos'
+import { data, dataLonga, dinheiro, doEstado, noEstado, nomeUf, num, partido } from '@/lib/formato'
+import { t } from '@/lib/idioma'
+import { url, useMonta, useTitulo } from '@/lib/urls'
+import type { Fonte as TFonte, Perfil } from '@/lib/tipos'
+import type { Achado } from '@/lib/gente'
+import { useHistoria } from '@/lib/trajetoria'
+import { Completo, Mandatos, useRolaAte } from './Pessoa'
+import { TodasAsFontes, Topo } from './Topo'
+import { Trajetoria } from './Trajetoria'
+
+type Ficha = {
+  id: string; link?: string; tipo: string; cargo: string; uf: string; nome: string; nomeCivil?: string; genero?: 'M' | 'F'; partido?: string; foto?: string; turno?: number; votos?: number; votosDaChapa?: boolean
+  situacao: string; situacao_en?: string; posse: string; fim: string; nascimento?: string; ufNascimento?: string; escolaridade?: string; ocupacao?: string; tse: string
+  chapa?: { id: string; nome: string; link?: string }; suplentes?: Ficha[]; bens?: { total: number; itens?: [number | string, number][] }; federacao?: { nome: string; sigla?: string | null; partidos?: string[] }
+}
+type Grupo = { presidente?: Ficha; vice?: Ficha; governador?: Ficha }
+type Eleitos = {
+  presidencia?: Grupo; governo?: Grupo; senado?: { eleitos: Ficha[] }; camara?: { membros: Ficha[] }; assembleia?: { membros: Ficha[] }; turnos?: Record<string, string>; tiposBem?: Record<string, [string, string?]>
+  fontes: { resultados?: TFonte; candidaturas?: TFonte; bens?: TFonte; posse?: TFonte[] }; atualizado: string
+}
+const CARGO_EN: Record<string, string> = { pres: 'President', vp: 'Vice President', gov: 'governor', vgov: 'vice governor', sen: 'senator', supl1: '1st alternate senator', supl2: '2nd alternate senator', dep: 'federal deputy', dest: 'state deputy', dist: 'district deputy' }
+const cargoEn = (x: Ficha) => CARGO_EN[x.tipo === 'dest' && x.uf === 'DF' ? 'dist' : x.tipo] ?? ''
+const minus = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+const fichas = (d: Eleitos) => [
+  ...[d.presidencia, d.governo].flatMap((g) => [g?.presidente, g?.vice, g?.governador]), ...(d.senado?.eleitos ?? []).flatMap((s) => [s, ...(s.suplentes ?? [])]), ...(d.camara?.membros ?? []), ...(d.assembleia?.membros ?? []),
+].filter((x): x is Ficha => !!x)
+const LIMITE = 12
+
+/** Quem foi eleito em 2026 e ainda não tem cargo. Depois da posse, a pessoa passa a ter o perfil do cargo. */
+export default function Eleito26({ id }: { id: string }) {
+  const uf = /^e26-([A-Z]{2})-\d+$/.exec(id)?.[1]
+  const { dado: d, erro } = useDados<Eleitos>(uf && `eleitos/${uf}.json`)
+  const monta = useMonta()
+  const [todos, setTodos] = useState(false)
+  const [q] = useSearchParams()
+  const alvo = useLocation().hash.slice(1)
+  const { h, erro: erroH } = useHistoria(uf ? { id } : null)
+  const l = d ? fichas(d) : []
+  const x = l.find((y) => y.id === id)
+  useRolaAte(x && /^(fontes|trajetoria|historico)$/.test(alvo) ? alvo.replace('historico', 'trajetoria') : undefined)
+  useTitulo(x?.nome ?? t('Pessoa', 'Person'))
+  if (!x && !erro && !d && uf) return <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6"><h1 className="mb-5 text-2xl font-semibold">{t('Carregando o perfil', 'Loading the profile')}</h1><Carregando /></div>
+  if (!x || !d)
+    return (
+      <>
+        <Palco className="pt-2 pb-6"><h1 className="mx-auto max-w-3xl text-3xl font-extrabold">{t('Esta página não está mais aqui', 'This page is no longer here')}</h1></Palco>
+        <div className="mx-auto max-w-3xl px-4 pt-6 md:px-6">
+          <p className="max-w-prose">{t('Ela mostrava alguém eleito em 2026, antes da posse. Depois da posse, cada pessoa eleita aparece na lista de quem está no cargo. Procure pelo nome:', 'It showed someone elected in 2026, before they took office. After taking office, each person appears on the list of people in office. Search by name:')}</p>
+          <p className="mt-6 flex flex-wrap gap-2">
+            <Button asChild><Ir para={url.brasil() + '#procurar'}>{t('Procurar um político', 'Search for a politician')}</Ir></Button>
+            <Button asChild variant="outline"><Ir para={url.estado()}>{t('Ver meu estado', 'See the states')}</Ir></Button>
+          </p>
+        </div>
+      </>
+    )
+  // quem já tem cargo hoje tem um perfil só: o de hoje
+  if (x.link && x.link !== id) return <Navigate replace to={monta(url.pessoa(x.link))} />
+
+  const f = x.genero === 'F'
+  const supl = /^supl[12]$/.test(x.tipo)
+  const titular = x.chapa && (l.find((y) => y.id === x.chapa!.id) ?? x.chapa)
+  const fTse = (oque: string, quando?: string): TFonte => ({ veiculo: 'TSE', titulo: `DivulgaCandContas: ${oque} ${x.nome} (2026)`, url: x.tse, data: quando ?? d.atualizado })
+  const fCand = fTse('candidatura de', d.fontes.candidaturas?.data)
+  const fBens = fTse('bens declarados por', d.fontes.bens?.data)
+  const eleito = t(`Eleit${f ? 'a' : 'o'} ${minus(x.cargo)} em 2026`, `Elected ${cargoEn(x)} in 2026`)
+  const p = {
+    id, tipo: supl ? 'supl' : x.tipo, uf: x.uf, nome: x.nome, nomeCivil: x.nomeCivil, genero: x.genero, partido: x.partido, foto: x.foto, cargo: x.cargo, nascimento: x.nascimento,
+    naturalidade: x.ufNascimento && nomeUf(x.ufNascimento), escolaridade: x.escolaridade, escolaridadeFonte: fCand, ocupacao: x.ocupacao ? { txt: x.ocupacao, ano: 2026, fonte: fCand } : undefined,
+    eleicao: { ano: 2026, cargo: x.cargo, votos: x.votos, situacao: x.situacao + (x.votosDaChapa ? ' (votos da chapa)' : ''), situacao_en: (x.situacao_en ?? '') + (x.votosDaChapa ? ' (votes for the whole ticket)' : ''), fonte: d.fontes.resultados ?? fCand },
+    bens: x.bens ? { ano: 2026, total: x.bens.total, fonte: fBens } : null,
+  } as Perfil
+  // um cargo que a pessoa já teve antes
+  if (q.get('mandato')) return <Completo base={p} a={{} as Achado} />
+  const dia = d.turnos?.[String(x.turno)]
+  const br = x.uf === 'BR'
+  const pelo = br ? t('pelo Brasil', 'for Brazil') : t(doEstado(x.uf).replace(/^do /, 'pelo ').replace(/^da /, 'pela ').replace(/^de /, 'por '), `for ${x.uf === 'DF' ? 'the ' : ''}${nomeUf(x.uf)}`)
+  const onde = br ? t('no Brasil', 'in Brazil') : noEstado(x.uf)
+  const txt = supl
+    ? t(`${x.nome} foi eleit${f ? 'a' : 'o'} ${minus(x.cargo)}${titular ? `, na chapa de ${titular.nome}` : ''}${dia ? `, em ${dataLonga(dia)}` : ''}. O suplente não toma posse junto com o senador: assume a vaga se o senador sair (para ser ministro, por exemplo) ou se a vaga ficar aberta. Até lá, não tem cargo.`,
+      `${x.nome} was elected ${cargoEn(x)}${titular ? `, on ${titular.nome}’s ticket` : ''}${dia ? `, on ${dataLonga(dia)}` : ''}. An alternate does not take office with the senator: ${f ? 'she' : 'he'} takes the seat if the senator leaves (to become a minister, for example) or if the seat becomes vacant. Until then, ${f ? 'she' : 'he'} holds no office.`)
+    : t(`${x.nome} foi eleit${f ? 'a' : 'o'} ${minus(x.cargo)} ${pelo}${dia ? ` em ${dataLonga(dia)}${x.turno === 2 ? ' (2º turno)' : ''}` : ''} e toma posse em ${dataLonga(x.posse)}, para o mandato de ${x.posse.slice(0, 4)} a ${x.fim.slice(0, 4)}. Até a posse, ${f ? 'ela' : 'ele'} não tem o cargo: esta página mostra o que ${f ? 'ela' : 'ele'} declarou ao TSE quando se candidatou. Na posse, ${f ? 'ela' : 'ele'} passa a aparecer na lista de quem está no cargo.`,
+      `${x.nome} was elected ${cargoEn(x)} ${pelo}${dia ? ` on ${dataLonga(dia)}${x.turno === 2 ? ' (runoff)' : ''}` : ''} and takes office on ${dataLonga(x.posse)}, for the ${x.posse.slice(0, 4)}–${x.fim.slice(0, 4)} term. Until then, ${f ? 'she' : 'he'} does not hold the office: this page shows what ${f ? 'she' : 'he'} declared to the TSE when running. Once in office, ${f ? 'she' : 'he'} will appear on the list of people in office.`)
+  const itens = x.bens?.itens ?? []
+  const fed = x.federacao
+  const elo = 'font-semibold underline underline-offset-3'
+  return (
+    <>
+      <Topo p={p} tempo={false} sub={[partido(x.partido), br ? '' : nomeUf(x.uf)].filter(Boolean).join(' · ')} chips={[eleito, supl ? titular && t(`Na chapa de ${titular.nome}`, `On ${titular.nome}’s ticket`) : t(`Toma posse em ${dataLonga(x.posse)}`, `Takes office on ${dataLonga(x.posse)}`)]}>{h && <Mandatos h={h} p={p} />}</Topo>
+      <Folha className="text-[0.9375rem]">
+        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1.15fr_1fr]">
+          <section className="space-y-3">
+            <h2 className={h2de3}>{supl ? t(`Eleit${f ? 'a' : 'o'} suplente em 2026`, 'Elected alternate in 2026') : t(`Eleit${f ? 'a' : 'o'} em 2026`, 'Elected in 2026')}</h2>
+            <p className="max-w-prose">{txt}</p>
+            <Fonte de={supl ? constituicao('arts. 46, § 3º, e 56, § 1º', 'suplentes', 'alternates') : constituicao('arts. 27, 28, 44, 46 e 82', 'mandatos e posse', 'terms and taking office')} />
+            {fed && (
+              <p className="max-w-prose">
+                <b>{t('Federação:', 'Federation:')}</b> <span lang="pt-BR">{fed.nome}{fed.sigla && ` (${fed.sigla})`}{!!fed.partidos?.length && ` – ${fed.partidos.slice(0, -1).join(', ')}${fed.partidos.length > 1 ? t(' e ', ' and ') : ''}${fed.partidos.at(-1)}`}</span>. {t('Uma federação junta partidos que atuam como se fossem um só, por pelo menos 4 anos.', 'A federation brings parties together to act as if they were one, for at least 4 years.')}{' '}
+                <Fonte de={{ veiculo: 'Planalto', titulo: t('Lei nº 9.096/1995 (Lei dos Partidos Políticos), art. 11-A', 'Law No. 9,096/1995 (Political Parties Law), art. 11-A (in Portuguese)'), url: 'https://www.planalto.gov.br/ccivil_03/leis/l9096.htm', data: '2021-09-29' }} />
+              </p>
+            )}
+            {titular && <p>{supl ? t('Senador da chapa:', 'Senator on the ticket:') : t('Na chapa de', 'On the ticket of')} <Ir para={url.pessoa(titular.link || titular.id)} className={elo}><span lang="pt-BR">{titular.nome}</span></Ir></p>}
+            {!!x.suplentes?.length && (
+              <p>{t('Suplentes (assumem se a vaga ficar aberta):', 'Alternates (they take the seat if it becomes vacant):')}{' '}
+                {x.suplentes.map((s, k) => <span key={s.id}>{k > 0 && '; '}{s.tipo === 'supl1' ? t('1º', '1st') : t('2º', '2nd')} <Ir para={url.pessoa(s.link || s.id)} className={elo}><span lang="pt-BR">{s.nome}</span></Ir> ({partido(s.partido)})</span>)}
+              </p>
+            )}
+            <p><Externo href={x.tse}>{t('Ver a candidatura no site do TSE (DivulgaCandContas)', 'See the candidacy on the TSE website (DivulgaCandContas)')}</Externo></p>
+            <Button asChild variant="outline"><Ir para={(br ? url.brasil() + '?' : url.estado(x.uf) + '&') + 'mandato=2027'}>{t(`Ver todos que assumem ${onde}`, `See everyone taking office ${onde}`)}</Ir></Button>
+          </section>
+          <section>
+            <h2 className={h2de3}>{t('Quem é', 'Who they are')}</h2>
+            <Fatos lista={fatos(p)} className="mt-1" />
+          </section>
+        </div>
+        <section className="mt-10 max-w-3xl">
+          <h2 className={h2de3}>{t('O que declarou ter', 'What they declared to own')}</h2>
+          {itens.length ? (
+            <>
+              <p className="mt-1">{t(`${itens.length === 1 ? '1 bem' : `${num(itens.length)} bens`}, que somam ${dinheiro(x.bens!.total)}, em ordem de declaração:`, `${itens.length === 1 ? '1 asset' : `${num(itens.length)} assets`}, adding up to ${dinheiro(x.bens!.total)}, in the order they were declared:`)}</p>
+              <ul className="mt-2 divide-y">
+                {(todos ? itens : itens.slice(0, LIMITE)).map(([tipo, v], k) => {
+                  const nome = d.tiposBem?.[tipo] ?? ['Outros bens', 'Other assets']
+                  return <li key={k} className="flex justify-between gap-4 py-2"><span>{t(nome[0], nome[1] ?? nome[0])}</span><b className="shrink-0 tabular-nums">{dinheiro(v)}</b></li>
+                })}
+              </ul>
+              {!todos && itens.length > LIMITE && <Button variant="outline" className="mt-3" onClick={() => setTodos(true)}>{t(`Mostrar os outros ${num(itens.length - LIMITE)}`, `Show the other ${num(itens.length - LIMITE)}`)}</Button>}
+            </>
+          ) : <p className="mt-1">{t('A lista de bens desta candidatura no TSE está vazia.', 'The list of assets for this candidacy at the TSE is empty.')}</p>}
+          <p className="mt-3 max-w-prose text-sm text-muted-foreground">{t('Valores que a própria pessoa declarou ao se candidatar. É uma lista de bens: não mostra dívidas nem renda. A descrição de cada bem (como o endereço de um imóvel) fica na página da candidatura, no site do TSE.', 'Amounts the person declared when running for office. It is a list of assets: it does not show debts or income. The description of each asset (such as a property’s address) is on the candidacy page, on the TSE website.')}</p>
+          <Fonte de={fBens} className="mt-1 block" />
+        </section>
+        <section id="trajetoria" className="mt-10 scroll-mt-20">
+          <h2 className={h2de3}>{t('A história na política', 'Political history')}</h2>
+          <Trajetoria p={p} h={h} erro={erroH} para={(y) => monta(url.pessoa(id) + '&mandato=' + encodeURIComponent(y.id))} />
+        </section>
+        <TodasAsFontes l={[fCand, d.fontes.resultados, d.fontes.candidaturas, fBens, ...(d.fontes.posse ?? [])].filter((s): s is TFonte => !!s)}>
+          <p className="mt-3 text-sm text-muted-foreground">{t('Dados de', 'Data from')} {data(d.atualizado)}. {t('Foto:', 'Photo:')} TSE (DivulgaCandContas)</p>
+        </TodasAsFontes>
+      </Folha>
+    </>
+  )
+}

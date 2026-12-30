@@ -21,7 +21,7 @@ export const BRASILIA = '5300108'
 export const NORONHA = '2605459'
 
 /** Procura a cidade pelo nome. Trocar de cidade mantém o mandato escolhido, como no site atual. */
-export function EscolheCidade({ className, foca, depois }: { className?: string; foca?: boolean; depois?(): void }) {
+export function EscolheCidade({ className, foca, depois, uf }: { className?: string; foca?: boolean; depois?(): void; /** só as cidades deste estado */ uf?: string }) {
   const [q, setQ] = useState('')
   const lenta = useDeferredValue(q)
   const { dado } = useDados<Cid[]>('cidades.json')
@@ -29,15 +29,15 @@ export function EscolheCidade({ className, foca, depois }: { className?: string;
   const navega = useNavigate()
   const monta = useMonta()
   const l = useMemo(
-    () => (dado ? [...dado, [BRASILIA, 'Brasília', 'DF'] as Cid, [NORONHA, 'Fernando de Noronha', 'PE'] as Cid].map((x) => ({ x, n: norm(x[1]) })) : []),
-    [dado],
+    () => (dado ? [...dado, [BRASILIA, 'Brasília', 'DF'] as Cid, [NORONHA, 'Fernando de Noronha', 'PE'] as Cid].filter((x) => !uf || x[2] === uf).map((x) => ({ x, n: norm(x[1]) })) : []),
+    [dado, uf],
   )
   const achadas = useMemo(() => (lenta.trim().length < 2 ? [] : acha(l, lenta, 8)), [l, lenta])
   const rotulo = t('Nome da cidade', 'City name')
-  const mandato = params.get('mandato')
+  const mandato = uf ? '' : params.get('mandato') // no estado, ?mandato= é o do governador
   return (
     <Command shouldFilter={false} className={cn('papel h-auto p-0.5 [&_[data-slot=command-input-wrapper]]:p-0 [&_[data-slot=input-group]]:h-13! [&_[data-slot=input-group]]:border-transparent [&_[data-slot=input-group]]:bg-transparent! [&_[data-slot=input-group]_svg]:size-5 [&_[data-slot=input-group]_svg]:opacity-100', className)}>
-      <CommandInput value={q} onValueChange={setQ} autoFocus={foca} aria-label={rotulo} placeholder={t('Ex.: Salvador, Campinas, Bom Jesus…', 'E.g.: Salvador, Campinas, Bom Jesus…')} className="text-base!" />
+      <CommandInput value={q} onValueChange={setQ} autoFocus={foca} aria-label={rotulo} placeholder={uf ? rotulo : t('Ex.: Salvador, Campinas, Bom Jesus…', 'E.g.: Salvador, Campinas, Bom Jesus…')} className="text-base!" />
       <CommandList className={cn('max-h-80', q.trim().length < 2 && 'hidden')}>
         {q.trim().length > 1 && dado && <CommandEmpty>{t('Nenhuma cidade com esse nome. Confira se está escrito certo.', 'No city with that name. Check the spelling.')}</CommandEmpty>}
         {achadas.map((x) => (
@@ -159,9 +159,9 @@ export function OndeConferir({ c, titulo }: { c: Cidade; titulo: string }) {
 }
 
 /** O voto de cada vereador, onde a Câmara publica. Onde não publica, o motivo. */
-export function VotosDaCamara({ c, cartao }: { c: Cidade; cartao?: boolean }) {
+export function VotosDaCamara({ c }: { c: Cidade }) {
   const info = c.vereadores.infoCasa
-  if (info?.cobertura?.votacoes) return <ComVotos ibge={c.ibge} cartao={cartao} />
+  if (info?.cobertura?.votacoes) return <ComVotos arquivo={`votacoes/camaras/${c.ibge}.json`} noSite={t('Votação no site da Câmara', 'Vote on the council’s website')} />
   const notas = (idioma.en && info?.notas_en?.length === info?.notas?.length ? info?.notas_en : info?.notas)?.filter((x) => /vota|voto|vote|roll-call/i.test(x)) ?? []
   const semLeitura = !info?.cobertura
   const motivoCamara = semLeitura && campo(c.onde?.camara?.motivo ?? undefined, c.onde?.camara?.motivo_en ?? undefined)
@@ -183,17 +183,26 @@ export function VotosDaCamara({ c, cartao }: { c: Cidade; cartao?: boolean }) {
 
 const ORDEM = ['Sim', 'Não', 'Abstenção', 'NR'] as const
 const nomeGrupo = (g: string) => (g === 'NR' ? t('Não registrou voto', 'No vote recorded') : nomeVoto(g))
-function ComVotos({ ibge, cartao }: { ibge: string; cartao?: boolean }) {
-  const { dado: d, erro } = useDados<VotacoesCidade>(`votacoes/camaras/${ibge}.json`)
+/** Algumas Casas publicam só a lista de votos, sem o placar: aí a conta é a da lista. */
+function Contagem({ v }: { v: VotacoesCidade['votacoes'][number] }) {
+  const n = (k: string) => v.votos[k]?.length ?? 0
+  const p = v.placar ?? { Sim: n('Sim'), Não: n('Não'), Abstenção: n('Abstenção'), Obstrução: n('Obstrução'), Outro: n('Outro'), total: 0 }
+  if (!p.Sim && !p.Não) return null
+  return <><span className="mb-1.5 block text-muted-foreground tabular-nums">{placarTxt(p)}</span><Barra placar={p} /></>
+}
+
+/** As votações de uma Assembleia ou Câmara Municipal, com o voto de cada um. */
+export function ComVotos({ arquivo, noSite }: { arquivo: string; noSite: string }) {
+  const { dado: d, erro } = useDados<VotacoesCidade>(arquivo)
   const [n, setN] = useState(5)
   if (erro) return <Falhou erro={erro} />
   if (!d) return <Carregando linhas={4} />
   const fontes: TFonte[] = d.fontes
   return (
     <div>
-      <ul className={cartao ? 'grid gap-3' : 'divide-y border-y'}>
+      <ul className="divide-y border-y">
         {d.votacoes.slice(0, n).map((v) => (
-          <li key={v.id} className={cn(cartao && 'rounded-2xl bg-card px-5 ring-1 ring-foreground/8')}>
+          <li key={v.id}>
             <Collapsible>
               <CollapsibleTrigger className="group grid w-full gap-x-8 gap-y-2 rounded-md py-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:grid-cols-[1fr_13rem_1rem] sm:items-center">
                 <span className="min-w-0">
@@ -203,8 +212,7 @@ function ComVotos({ ibge, cartao }: { ibge: string; cartao?: boolean }) {
                 </span>
                 <span className="text-sm">
                   <span lang="pt-BR" className="block font-semibold">{v.resultado || t('Resultado não informado', 'Result not reported')}</span>
-                  <span className="mb-1.5 block text-muted-foreground tabular-nums">{placarTxt(v.placar)}</span>
-                  <Barra placar={v.placar} />
+                  <Contagem v={v} />
                 </span>
                 <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 max-sm:hidden" />
               </CollapsibleTrigger>
@@ -225,7 +233,7 @@ function ComVotos({ ibge, cartao }: { ibge: string; cartao?: boolean }) {
                   ))}
                 </div>
                 <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                  <Externo href={v.url}>{t('Votação no site da Câmara', 'Vote on the council’s website')}</Externo>
+                  <Externo href={v.url}>{noSite}</Externo>
                   {v.urlProposta && <Externo href={v.urlProposta}>{t('A proposta', 'The proposal')}</Externo>}
                 </p>
               </CollapsibleContent>

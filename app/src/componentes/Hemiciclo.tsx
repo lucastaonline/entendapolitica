@@ -3,7 +3,6 @@ import { cn } from 'cn'
 import { nomeUf, norm, partido } from '@/lib/formato'
 import { plenario } from '@/lib/hemiciclo'
 import { t } from '@/lib/idioma'
-import { useSite } from '@/lib/contexto'
 import { useVer } from '@/lib/urls'
 import type { Gente } from '@/lib/tipos'
 import { Foto, LinkPessoa } from './basico'
@@ -12,7 +11,7 @@ type Cadeira = { p?: Gente; tom: number; cor?: string }
 export const linhaPessoa = (p: Gente, uf = true) => [partido(p.partido), uf && nomeUf(p.uf)].filter(Boolean).join(' · ')
 
 /**
- * Layout 2: cada cadeira é uma pessoa. O lugar não é onde ela senta nem quer dizer esquerda ou direita: os partidos vão em
+ * Cada cadeira é uma pessoa. O lugar não é onde ela senta nem quer dizer esquerda ou direita: os partidos vão em
  * ordem alfabética, em dois tons que só separam um do outro. Amarelo = o que está escolhido.
  */
 export function Hemiciclo({ pessoas, vagas = 0, acesos, cor, rostos, centro, rotulo, linhas, dentro, mostraUf = true, comeca, enxuto, className }: {
@@ -36,7 +35,7 @@ export function Hemiciclo({ pessoas, vagas = 0, acesos, cor, rostos, centro, rot
   }, [pessoas, vagas, cor])
   const desenho = useMemo(() => plenario(cadeiras.length, { linhas, dentro }), [cadeiras.length, linhas, dentro])
   const { abre } = useVer()
-  const deitado = useSite().layout === 3 && linhas !== 1
+  const deitado = linhas !== 1
   const caixa = useRef<HTMLDivElement>(null)
   const [sel, setSel] = useState<number | null>(comeca ?? null)
   const [mexeu, setMexeu] = useState(false)
@@ -127,7 +126,7 @@ export function Hemiciclo({ pessoas, vagas = 0, acesos, cor, rostos, centro, rot
           )
         })}
       </div>
-      <div className={cn('grid place-items-center text-center', enxuto ? 'w-[42%]! pb-1' : deitado ? 'min-h-16 sm:min-h-28' : 'min-h-28', enxuto || linhas === 1 ? 'absolute bottom-0 left-1/2 w-[58%] -translate-x-1/2 sm:w-[34%]' : 'mx-auto mt-3 max-w-[19rem] sm:absolute sm:bottom-0 sm:left-1/2 sm:mt-0 sm:w-[34%] sm:-translate-x-1/2')}>
+      <div className={cn('grid place-items-center text-center', enxuto ? 'w-[42%]! pb-1' : deitado ? 'min-h-16 sm:min-h-28' : 'min-h-28', enxuto || linhas === 1 ? 'absolute bottom-0 left-1/2 w-[58%] -translate-x-1/2 sm:w-[34%]' : 'mx-auto mt-2 max-w-[19rem] sm:absolute sm:bottom-0 sm:left-1/2 sm:mt-0 sm:w-[34%] sm:-translate-x-1/2')}>
         {pessoa ? (
           <div className={cn('grid justify-items-center gap-1', deitado && !enxuto && 'max-sm:grid-cols-[auto_auto] max-sm:justify-items-start max-sm:gap-x-3 max-sm:gap-y-0 max-sm:text-left')}>
             {!enxuto && <Foto p={pessoa} className={cn('bg-palco-2 text-palco-texto', deitado ? 'size-14 rounded-xl max-sm:row-span-3' : cn('rounded-3xl', rostos ? 'size-16 lg:size-20' : 'size-20 lg:size-24'), deitado && !rostos && 'lg:size-16')} />}

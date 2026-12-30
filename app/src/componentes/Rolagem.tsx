@@ -11,7 +11,7 @@ const lidas = () => {
 }
 const pagina = (caminho: string, busca: string) => {
   const q = new URLSearchParams(busca)
-  return [caminho, q.get('id'), q.get('ibge')].join()
+  return [caminho, q.get('id'), q.get('ibge'), caminho === '/estado.html' && q.get('uf')].join()
 }
 
 /** Página nova começa no alto; voltar devolve o lugar onde a pessoa estava; filtro, gaveta e aba não mexem na rolagem. */

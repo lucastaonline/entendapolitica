@@ -9,8 +9,8 @@ export function dinheiroCurto(n: number): string {
   const a = Math.abs(n)
   const s = n < 0 ? '-' : ''
   const f = (v: number) => v.toLocaleString(loc(), { maximumFractionDigits: 1 })
-  if (a >= 1e9) return s + t(`R$ ${f(a / 1e9)} ${a / 1e9 < 2 ? 'bilhão' : 'bilhões'}`, `R$${f(a / 1e9)} billion`)
-  if (a >= 1e6) return s + t(`R$ ${f(a / 1e6)} ${a / 1e6 < 2 ? 'milhão' : 'milhões'}`, `R$${f(a / 1e6)} million`)
+  if (a >= 1e9) return s + t(`R$ ${f(a / 1e9)} ${Math.round(a / 1e8) < 20 ? 'bilhão' : 'bilhões'}`, `R$${f(a / 1e9)} billion`)
+  if (a >= 1e6) return s + t(`R$ ${f(a / 1e6)} ${Math.round(a / 1e5) < 20 ? 'milhão' : 'milhões'}`, `R$${f(a / 1e6)} million`)
   if (a >= 1e4) return s + t(`R$ ${Math.round(a / 1e3)} mil`, `R$${Math.round(a / 1e3)} thousand`)
   return dinheiro(n)
 }
@@ -44,9 +44,9 @@ export const partido = (p?: string | null) => (!p ? '' : /^sem partido$/i.test(p
 
 /** Hoje no fuso de Brasília (UTC-3). */
 export const hoje = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10)
-export function idade(nasc?: string | null) {
+export function idade(nasc?: string | null, quando = hoje()) {
   if (!nasc) return null
-  const [a, m, d] = partes(hoje())
+  const [a, m, d] = partes(quando)
   const [A, M, D] = partes(nasc)
   return a - A - (m < M || (m === M && d < D) ? 1 : 0)
 }
@@ -65,3 +65,7 @@ const UF_IBGE: Record<string, string> = {
 export const ufDoIbge = (ibge: string) => UF_IBGE[ibge.slice(0, 2)]
 export const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export const corta = (s: string, n: number) => (s.length > n ? s.slice(0, n - 10).replace(/\s+\S*$/, '') + '…' : s)
+
+/** "no Acre", "na Bahia", "em Alagoas"; "do Acre", "da Bahia", "de Alagoas". */
+export const noEstado = (uf: string) => (idioma.en ? (uf === 'DF' ? 'in the ' : 'in ') : /^(AL|GO|MG|MT|MS|PE|RO|RR|SC|SP|SE)$/.test(uf) ? 'em ' : /^(BA|PB)$/.test(uf) ? 'na ' : 'no ') + nomeUf(uf)
+export const doEstado = (uf: string) => (idioma.en ? noEstado(uf).replace(/^in/, 'of') : noEstado(uf).replace(/^(no|na|em) /, (m) => ({ 'no ': 'do ', 'na ': 'da ', 'em ': 'de ' })[m]!))

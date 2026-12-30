@@ -3,7 +3,6 @@ import { cn } from 'cn'
 import { Aviso, Carregando, Falhou, Fonte, Foto, LinkPessoa, Selo2026 } from '@/componentes/basico'
 import { CampoTexto } from '@/componentes/Filtro'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { dataLonga, norm, partido } from '@/lib/formato'
 import type { Brasil } from '@/lib/gente'
 import { campo, t } from '@/lib/idioma'
@@ -12,7 +11,7 @@ import { Origem } from '@/paginas/brasil/Brasil'
 import { buscaMin, depois, TabelaMinisterios, useMinisterios } from '@/paginas/brasil/Governo'
 import { laje } from './iso'
 import { eleitores, MINISTERIOS, planalto } from './modelos'
-import { constituicao, DesenhoOuLista, Iso, Seta, useModo } from './pecas'
+import { constituicao, DesenhoOuLista, Explica, Iso, Seta, useModo } from './pecas'
 
 /** "Quem manda no quê?": quem vota escolhe o presidente e o vice; o presidente escolhe quem comanda cada ministério. */
 export default function Governo4({ d }: { d: Brasil }) {
@@ -131,25 +130,23 @@ function Bloco({ m }: { m: Ministerio }) {
   const desenho = MINISTERIOS[chave(m)]?.desenho
   const svg = useMemo(() => laje() + (desenho?.() ?? ''), [desenho])
   return (
-    <Popover>
-      <PopoverTrigger className="bloco grid w-full justify-items-center rounded-lg pb-1 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring">
+    <Explica titulo={campo(m.ministerio, m.ministerio_en)} className="w-80" gatilho={
+      <button type="button" className="bloco grid w-full justify-items-center rounded-lg pb-1 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring">
         <span className="relative block w-full max-w-32">
           <svg aria-hidden="true" viewBox={VISTA} className="absolute inset-0 size-full"><ellipse cx="0" cy="29" rx="33" ry="15" className="bloco-sombra fill-foreground/15" /></svg>
           <span className="bloco-peca block"><Iso svg={svg} caixa={VISTA} /></span>
         </span>
         <span className="-mt-0.5 px-0.5 text-[0.8125rem] leading-tight font-bold text-balance">{curto(m)}</span>
-      </PopoverTrigger>
-      <PopoverContent collisionPadding={12} sideOffset={6} aria-labelledby={'t-' + m.id} className="block w-80 max-w-[calc(100vw-1.5rem)] p-4 text-[0.9375rem] leading-snug">
-        <p id={'t-' + m.id} className="text-base leading-tight font-extrabold">{campo(m.ministerio, m.ministerio_en)}</p>
-        <p className="mt-1.5">{campo(m.oQueFaz, m.oQueFaz_en)}</p>
-        <div className="mt-3 border-t pt-3">
+      </button>
+    }>
+        <p>{campo(m.oQueFaz, m.oQueFaz_en)}</p>
+        <div className="mt-1.5 border-t pt-3">
           <p className="text-sm text-muted-foreground">{m.interino ? t('Quem comanda por enquanto', 'Acting head') : t('Quem comanda', 'Who heads it')}</p>
           <p lang="pt-BR" className="text-lg leading-tight font-extrabold">{m.nome || t('Cargo vago', 'Vacant')}</p>
           <p className="text-sm text-muted-foreground">{[partido(m.partido), m.desde && t(`desde ${dataLonga(m.desde)}`, `since ${dataLonga(m.desde)}`)].filter(Boolean).join(' · ')}</p>
           {m.nota && <Aviso className="mt-2 px-3 py-2"><p>{campo(m.nota, m.nota_en)}</p></Aviso>}
           <Fonte de={m.fonte} className="mt-2 block" />
         </div>
-      </PopoverContent>
-    </Popover>
+    </Explica>
   )
 }

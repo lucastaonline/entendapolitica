@@ -66,16 +66,16 @@ export function LinkVotacao({ casa, chave, className, children }: { casa: Casa; 
   )
 }
 
-export function LinhaVotacao({ v, cartao }: { v: Recente; cartao?: boolean }) {
+export function LinhaVotacao({ v }: { v: Recente }) {
   const r = resultado(v.resultado, v.descricao)
   return (
-    <li className={cn('relative transition-colors', cartao ? 'flex flex-col rounded-2xl bg-card p-5 ring-1 ring-foreground/8 hover:ring-foreground/25' : 'grid gap-x-8 gap-y-2 py-4 hover:bg-muted/60 sm:grid-cols-[1fr_12rem] sm:items-center sm:px-2')}>
+    <li className="relative grid gap-x-8 gap-y-2 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[1fr_12rem] sm:items-center sm:px-2">
       <div className="min-w-0">
         <p className="text-sm text-muted-foreground">{casaCurta(v.casa)} · {data(v.data)}</p>
         <LinkVotacao casa={v.casa} chave={v.chave} className="linha-inteira text-base font-semibold">{v.proposta ?? t('Votação', 'Vote')}</LinkVotacao>
-        <p className={cn('mt-1 text-pretty', cartao ? 'text-[0.9375rem] leading-snug' : 'text-sm text-muted-foreground')}><Assunto v={v} /></p>
+        <p className="mt-1 text-sm text-pretty text-muted-foreground"><Assunto v={v} /></p>
       </div>
-      <div className={cn('text-sm', cartao && 'mt-auto pt-4')}>
+      <div className="text-sm">
         <p className="mb-1.5 flex justify-between gap-3"><span className="font-semibold">{r.txt}</span><span className="tabular-nums text-muted-foreground">{placarTxt(v.placar)}</span></p>
         <Barra placar={v.placar} />
       </div>

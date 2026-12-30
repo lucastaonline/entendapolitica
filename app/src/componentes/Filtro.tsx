@@ -21,13 +21,13 @@ export type Filtro = {
   ufs: string[]
 }
 /** Busca por nome, partido e estado. Partido e estado ficam no endereço, para poder copiar o link. */
-export function useFiltro(lista: Gente[] | undefined): Filtro {
+export function useFiltro(lista: Gente[] | undefined, { semUf }: { semUf?: boolean } = {}): Filtro {
   const [p] = useSearchParams()
   const troca = useTrocaParams()
   const [q, setQ] = useState('')
   const lenta = useDeferredValue(q)
   const partido = p.get('partido') ?? ''
-  const uf = p.get('uf') ?? ''
+  const uf = semUf ? '' : (p.get('uf') ?? '')
   const todas = useMemo(() => alfabetica(lista ?? []), [lista])
   const { partidos, ufs } = useMemo(() => {
     const m = new Map<string, number>()
@@ -51,7 +51,7 @@ export function useFiltro(lista: Gente[] | undefined): Filtro {
     escolhe: troca,
     limpa: () => {
       setQ('')
-      troca({ partido: '', uf: '' })
+      troca({ partido: '', ...(semUf ? {} : { uf: '' }) })
     },
   }
 }

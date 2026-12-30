@@ -4,7 +4,7 @@ import { data } from '@/lib/formato'
 import { listaFontes } from '@/lib/gente'
 import { cargo, frase, t } from '@/lib/idioma'
 import { hoje, maiuscula } from '@/lib/formato'
-import type { Perfil } from '@/lib/tipos'
+import type { Gente, Perfil } from '@/lib/tipos'
 import { C, gente } from './iso'
 import { Explica, Iso } from './pecas'
 
@@ -52,7 +52,7 @@ export default function Tempo4({ p }: { p: Perfil }) {
           <Explica
             key={s.inicio + s.cargo + s.atual}
             titulo={nome}
-            fontes={s.atual || !p.executivo ? listaFontes(m.fonte) : listaFontes(p.fontes).filter((f) => /^Biografia/.test(f.titulo ?? ''))}
+            fontes={s.atual || !p.executivo ? listaFontes(m.fonte) : listaFontes((p as Gente).fontes).filter((f) => /^Biografia/.test(f.titulo ?? ''))}
             gatilho={
               <button type="button" aria-label={`${nome}, ${periodo}`} className="group absolute top-[1.875rem] h-11 outline-none" style={{ left: a + '%', width: `max(5px, calc(${b - a}% - 3px))` }}>
                 <span className={cn('trecho absolute inset-x-0 top-2 block h-4 overflow-hidden group-focus-visible:ring-3 group-focus-visible:ring-palco-texto', !s.atual && 'bg-assento-2 group-hover:bg-assento', s.atual && 'bg-palco-2 inset-ring-2 inset-ring-assento-2 group-hover:bg-assento-2')}>

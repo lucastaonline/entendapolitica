@@ -1,10 +1,6 @@
-import { useId, useMemo, type CSSProperties, type ReactNode } from 'react'
+import { cloneElement, lazy, Suspense, useMemo, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import { cn } from 'cn'
-import { LayoutGrid, List } from 'lucide-react'
 import { useSearchParams } from 'react-router'
-import { Fonte } from '@/componentes/basico'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { idioma, t } from '@/lib/idioma'
 import type { Fonte as TipoFonte } from '@/lib/tipos'
 import { useTrocaParams } from '@/lib/urls'
@@ -23,19 +19,25 @@ export const constituicao = (art: string, pt: string, en: string): TipoFonte => 
   url: CF + '#' + art.replace(/\W/g, '').toLowerCase(),
 })
 
-/** Uma parte do diagrama que se explica quando alguém toca: uma frase e a fonte. */
-export function Explica({ gatilho, titulo, children, fontes, className, lado }: { gatilho: ReactNode; titulo?: string; children: ReactNode; fontes?: TipoFonte[]; className?: string; lado?: 'top' | 'bottom' | 'left' | 'right' }) {
-  const id = useId()
-  return (
-    <Popover>
-      <PopoverTrigger asChild>{gatilho}</PopoverTrigger>
-      <PopoverContent side={lado} aria-labelledby={titulo && id} aria-label={titulo ? undefined : t('Explicação', 'Explanation')} collisionPadding={12} className={cn('w-72 max-w-[calc(100vw-1.5rem)] gap-1.5 p-4 text-[0.9375rem] leading-snug', className)}>
-        {titulo && <p id={id} className="font-extrabold">{titulo}</p>}
-        {children}
-        {fontes && <Fonte de={fontes} />}
-      </PopoverContent>
-    </Popover>
-  )
+const carregaBalao = () => import('./Balao')
+const Balao = lazy(carregaBalao)
+export type Explicacao = {
+  gatilho: ReactNode; titulo?: string; children: ReactNode; fontes?: TipoFonte[]; className?: string; lado?: 'top' | 'bottom' | 'left' | 'right'
+  /** Só quando quem chama precisa mandar no balão (abrir por outro caminho, abrir um de cada vez). */
+  aberto?: boolean; troca?(v: boolean): void
+}
+/** Uma parte do diagrama que se explica quando alguém toca: uma frase e a fonte. O balão só é baixado quando alguém chega perto. */
+export function Explica(p: Explicacao) {
+  const [meu, setMeu] = useState(false)
+  const aberto = p.aberto ?? meu
+  const [usado, setUsado] = useState(false)
+  if (aberto && !usado) setUsado(true)
+  const troca = p.troca ?? setMeu
+  const simples = cloneElement(p.gatilho as ReactElement<Record<string, unknown>>, {
+    'aria-haspopup': 'dialog', 'aria-expanded': false, onPointerEnter: carregaBalao, onFocus: carregaBalao, onClick: () => troca(true),
+  })
+  if (!usado) return simples
+  return <Suspense fallback={simples}><Balao {...p} aberto={aberto} troca={troca} /></Suspense>
 }
 
 /** Seta larga com o verbo escrito nela: "escolhe", "manda para". Tocar explica a regra. */
@@ -62,12 +64,8 @@ export function useModo() {
   const troca = useTrocaParams()
   return [q.get('modo') === 'lista' ? 'lista' : 'desenho', (m: Modo) => troca({ modo: m === 'lista' ? m : '' })] as const
 }
+const Alternador = lazy(() => import('./DesenhoOuLista'))
 /** O diagrama vem primeiro; a lista, com busca, fica a um toque. */
-export function DesenhoOuLista({ modo, muda, className }: { modo: Modo; muda(m: Modo): void; className?: string }) {
-  return (
-    <ToggleGroup type="single" spacing={0} variant="outline" value={modo} onValueChange={(v) => v && muda(v as Modo)} aria-label={t('Como mostrar', 'How to show it')} className={cn('pointer-coarse:[&>button]:h-11', className)}>
-      <ToggleGroupItem value="desenho" className="px-3! data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"><LayoutGrid aria-hidden="true" />{t('Desenho', 'Diagram')}</ToggleGroupItem>
-      <ToggleGroupItem value="lista" className="px-3! data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"><List aria-hidden="true" />{t('Lista', 'List')}</ToggleGroupItem>
-    </ToggleGroup>
-  )
+export function DesenhoOuLista(p: { modo: Modo; muda(m: Modo): void; className?: string }) {
+  return <Suspense fallback={<span className={cn('inline-block h-9 w-48 pointer-coarse:h-11', p.className)} />}><Alternador {...p} /></Suspense>
 }

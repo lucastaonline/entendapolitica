@@ -32,18 +32,18 @@ export type Ministerio = {
 export type Ministros = { atualizado: string; mandatoInicio: string; ministerios: Ministerio[] }
 
 /** A votação do nome no Senado. O voto é secreto: só existe o total. */
-type Sabatina = { url?: string; minimoSim?: number; fontes?: Fonte[]; plenario?: { data: string; sim: number; nao: number; abstencao?: number | null; total?: number; resultado: string } }
+type Sabatina = { url?: string; materia?: string; ccj?: { data: string; sim?: number; nao?: number; abstencao?: number | null; unanimidade?: boolean }; minimoSim?: number; fontes?: Fonte[]; plenario?: { data: string; sim: number; nao: number; abstencao?: number | null; total?: number; resultado: string } }
 export type MinistroStf = Gente & {
-  id: string; papel?: string | null; decano?: boolean; turma: number | null; posse?: { data: string } | string; nascimento?: string
+  id: string; papel?: string | null; decano?: boolean; turma: number | null; posse?: { data: string; fontes?: Fonte[] } | string; nomeacao?: { data?: string; douData?: string; aPartirDe?: string; decreto?: string; dou?: string; fontes?: Fonte[] }; presideTurma?: boolean; links?: { gabinete?: string; pasta?: string; curriculo?: string }; nascimento?: string
   naturalidade?: string; aposentadoria?: { data: string; idade: number; fontes?: Fonte[] }
-  indicacao?: { presidente: string; presidenteGenero?: string; data: string; fontes?: Fonte[]; vaga?: { nome?: string; de?: string } }
+  indicacao?: { presidente: string; presidenteGenero?: string; data: string; mensagem?: string; dou?: string; fontes?: Fonte[]; vaga?: { nome?: string; de?: string; motivo?: string } }
   senado?: Sabatina
 }
 export type Vaga = {
   de: string; motivo: string; desde: string; pendente: boolean; fontes?: Fonte[]
   indicacoes: (Sabatina & { nome: string })[]
 }
-export type Stf = { cadeiras: number; maioriaSenado?: number; ministros: MinistroStf[]; vagas: Vaga[]; fontes: Fonte[]; conferido: string; presidencia: { presidente: string; vice: string } }
+export type Stf = { cadeiras: number; maioriaSenado?: number; ministros: MinistroStf[]; vagas: Vaga[]; fontes: Fonte[]; conferido: string; fonteTurmas?: Fonte[]; links?: { corteAberta?: string }; regras?: { fontes?: Fonte[] }; presidencia: { presidente: string; vice: string; desde?: string; periodo?: string; fontes?: Fonte[] } }
 
 export type Placar = Partial<Record<'Sim' | 'Não' | 'Abstenção' | 'Obstrução' | 'Outro', number>> & { total: number }
 export type VotacaoResumo = {
@@ -65,13 +65,28 @@ export type Proposta = {
   papel: 'autor' | 'coautor'; temas?: string[]; url: string; lei?: { nome?: string; url?: string } | null
 }
 /** Governo e Assembleia de um estado. Quem é cada pessoa está aqui; dados/pessoas só traz os extras dela. */
-type GenteEstado = Gente & { nascimento?: string; comoAssumiu?: string; comoAssumiu_en?: string; situacao2022?: string }
+export type GenteEstado = Gente & { nascimento?: string; comoAssumiu?: string; comoAssumiu_en?: string; situacao2022?: string; vago?: boolean; txt?: string; txt_en?: string; extras?: boolean | 'cidade'; nota_en?: string; aConfirmar?: boolean; diarioOficial?: { nome?: string; url: string } }
+/** O que se sabe do site de uma Assembleia ou Câmara Municipal, e o que falta nele. */
+export type InfoCasa = {
+  casa: string; casa_en?: string; sigla?: string; site?: string; sic?: string; cobertura?: Record<string, boolean | string>
+  notas?: string[]; notas_en?: string[]; conferido?: string
+}
+/** Os endereços oficiais da cidade (dados/municipios). */
+export type OndeVer = {
+  camara?: { site?: string; propostas?: string; propostasOnline?: boolean; votacoes?: string; sistema?: string; api?: string; sic?: string; motivo?: string; motivo_en?: string; conferido?: string }
+  prefeitura?: {
+    site?: string; transparencia?: string; sic?: string; diarioOficial?: { nome?: string; url: string }; conferido?: string
+    leis?: { nome?: string; url?: string; motivo?: string; motivo_en?: string; tipo?: string }
+  }
+}
 export type Estado = {
   uf: string; nome: string; atualizado: string; governador?: GenteEstado | null; vice?: GenteEstado | null
-  deputadosEstaduais?: { eleicao: number; fonte?: Fonte; membros: GenteEstado[] }
+  deputadosEstaduais?: { eleicao: number; total?: number; casa?: string; oficial?: boolean; aviso?: string; aviso_en?: string; fonte?: Fonte; infoCasa?: InfoCasa; membros: GenteEstado[] }
+  capital?: { ibge: string; nome: string }; municipios?: number; aviso?: string; aviso_en?: string
+  eleicaoGoverno?: number; senadores?: string[]; deputadosFederais?: string[]; fonteMunicipios?: Fonte
 }
 export type Perfil = Gente & {
-  id: string; tipo: string; municipio?: string | null; fotoCredito?: string; nascimento?: string; naturalidade?: string
+  id: string; tipo: string; municipio?: { ibge: string; nome: string } | string | null; fotoCredito?: string; nascimento?: string; naturalidade?: string
   escolaridade?: string; ocupacao?: { txt: string; ano: number; fonte: Fonte }; mandato?: Mandato
   mandatosAnteriores?: { cargo: string; inicio?: string; fim?: string }[]
   eleicao?: { ano: number; cargo: string; votos?: number; situacao?: string; situacao_en?: string; fonte?: Fonte }
@@ -81,20 +96,34 @@ export type Perfil = Gente & {
   atualizado?: string
   propostas?: {
     escopo?: string; escopo_en?: string; resumo: Record<string, number>; porTema?: { tema: string; n: number }[]
-    outros?: { total: number; url?: string; txt?: string }; apoios?: { total: number; txt?: string }; fonte: Fonte; lista: Proposta[]
+    outros?: { total?: number; url?: string; txt?: string; txt_en?: string }; apoios?: { total: number; txt?: string; txt_en?: string }; fonte: Fontes; lista?: Proposta[]
+    nota?: string; nota_en?: string
+    /** A lista foi cortada para só um mandato: este período. */
+    doMandato?: string
   } | null
   gastos?: {
-    ano: number; total: number; porTipo: { tipo: string; valor: number }[]; mandatoTotal?: number; desde?: string
-    meses?: number[]; obs?: string; obs_en?: string; fonte: Fonte
+    ano: number; total: number; nome?: string; nome_en?: string; porTipo?: { tipo: string; valor: number }[]; mandatoTotal?: number; desde?: string
+    meses?: (string | number)[]; obs?: string; obs_en?: string; fonte: Fonte
   } | null
   votacoes?: {
-    escopo?: string; escopo_en?: string; resumo?: Record<string, number>; fonte: Fonte; arquivo?: string
-    votos?: [string, string, string?, string?][]
+    escopo?: string; escopo_en?: string; resumo?: Record<string, number>; fonte: Fontes; arquivo?: string
+    votos?: [string, string, string?, string?][]; lista?: VotoNaLista[]; de?: [string, string]
   } | null
   executivo?: {
-    leisSancionadas?: number; vetos?: number; vetosTotais?: number; vetosParciais?: number; periodo?: { inicio?: string }
+    leisSancionadas?: number; vetos?: number; vetosTotais?: number; vetosParciais?: number; periodo?: { inicio?: string; fim?: string; ultimaLei?: string | null }
+    leisPromulgadasPelaCasa?: number; leisPromulgadasAposVetoTotal?: number; notaLeis?: string; notaLeis_en?: string; notaVetos?: string; notaVetos_en?: string
     nota?: string; nota_en?: string; obs?: string; obs_en?: string; fonte?: Fontes; fontes?: Fonte[]
-  }
+  } | null
+  comoAssumiu?: string; comoAssumiu_en?: string; interino?: boolean; votosDaChapa?: boolean; escolaridadeFonte?: Fontes; nota_en?: string; federacao?: string
+  avisoLista?: string; avisoLista_en?: string; infoCasa?: InfoCasa; onde?: OndeVer; diarioOficial?: { nome?: string; url: string }; fonte?: Fontes
+  extras?: boolean | 'cidade'
+  /** Só quando a tela mostra um mandato que já acabou. */
+  antigo?: { lista?: string }
+} & { [k: `eleito${number}`]: Partial<EleitoAntes> | undefined; [k: `situacao${number}`]: string | undefined }
+export type EleitoAntes = { nome: string; nomeCivil?: string; partido?: string; votos?: number; votosDaChapa?: boolean; situacao?: string; situacao_en?: string; fonte?: Fontes; fontes?: Fonte[] }
+export type VotoNaLista = {
+  id?: string; data?: string; proposta?: string; descricao?: string; voto: string; resultado?: string; url?: string; categoria?: string; placar?: Placar
+  ori?: string; oriDe?: string; urlProposta?: string
 }
 
 export type Cidade = {
@@ -104,14 +133,9 @@ export type Cidade = {
   maisVotado2024?: { txt: string; txt_en?: string; motivos?: string[]; processo?: string; fontes: Fonte[] }
   vereadores: {
     total: number; aviso?: string; aviso_en?: string; fonte?: Fonte; membros: Gente[]; oficial?: boolean
-    infoCasa?: {
-      casa: string; casa_en?: string; site?: string; cobertura?: Record<string, boolean>; notas?: string[]; notas_en?: string[]; conferido?: string
-    }
+    infoCasa?: InfoCasa
   }
-  onde?: {
-    camara?: { site?: string; propostas?: string; votacoes?: string; sic?: string; motivo?: string; motivo_en?: string }
-    prefeitura?: { site?: string; transparencia?: string; sic?: string; diarioOficial?: { nome: string; url: string } }
-  }
+  onde?: OndeVer
 }
 export type Prefeitura = Gente & {
   interino?: boolean; comoAssumiu?: string; comoAssumiu_en?: string; vago?: boolean; txt?: string; txt_en?: string
@@ -125,5 +149,18 @@ export type VotacoesCidade = {
     id: string; data: string; proposta: string; descricao: string; resultado?: string; url: string; placar: Placar
     votos: Record<string, number[]>; urlProposta?: string
   }[]
+}
+/** Quem foi eleito em 2026 e ainda vai tomar posse (dados/eleitos). */
+export type Eleito = {
+  id: string; link?: string; tipo: string; cargo: string; uf: string; nome: string; genero?: 'M' | 'F'; partido?: string; foto?: string; votos?: number; votosDaChapa?: boolean; turno?: number
+  situacao: string; situacao_en?: string; posse: string; chegada?: 'reeleicao' | 'troca' | 'novo'; atual?: { id: string; cargo: string; onde?: string }; antes?: { cargo: string; onde?: string }; suplentes?: Eleito[]
+}
+export type Conta = { total: number; reeleicao: number; troca: number; novo: number }
+export type EleitosUf = {
+  governo?: { posse: string; fim: string; governador?: Eleito; vice?: Eleito }
+  senado?: { posse: string; fim: string; eleitos: Eleito[]; continuam: (Gente & { fimMandato: string; link?: string; eleito2026?: { cargo: string }; assume?: { nome: string; partido?: string; genero?: 'M' | 'F'; foto?: string; tse?: string } })[] }
+  camara?: { posse: string; fim: string; vagas: number; membros: Eleito[] }
+  assembleia?: { casa: string; casa_en?: string; posse: string; fim: string; vagas: number; fontePosse?: Fonte; membros: Eleito[] }
+  contas?: Partial<Record<'senado' | 'camara' | 'assembleia', Conta>>; fontes: { candidaturas?: Fonte; resultados?: Fonte; posse?: Fonte[] }; atualizado: string
 }
 export type Termo = { id: string; eleicao: number; inicio: string; fim: string; rotulo: string; rotulo_en: string; aviso?: string; aviso_en?: string }

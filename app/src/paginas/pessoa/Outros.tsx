@@ -1,99 +1,67 @@
-import { cn } from 'cn'
-import { Aviso, Carregando, Externo, Falhou, Fonte } from '@/componentes/basico'
+import { Aviso, Externo, Fonte } from '@/componentes/basico'
 import { gastosEmConferencia } from '@/lib/fatos'
-import { data, dinheiro, maiuscula, num, partido } from '@/lib/formato'
-import { cargo, frase, oficial, t } from '@/lib/idioma'
-import { useTrajetoria } from '@/lib/trajetoria'
+import { dinheiro } from '@/lib/formato'
+import { listaFontes } from '@/lib/gente'
+import { campo, frase, idioma, oficial, t } from '@/lib/idioma'
 import type { Perfil } from '@/lib/tipos'
 
 const MESES: [string, string][] = [
   ['janeiro', 'January'], ['fevereiro', 'February'], ['março', 'March'], ['abril', 'April'], ['maio', 'May'], ['junho', 'June'],
   ['julho', 'July'], ['agosto', 'August'], ['setembro', 'September'], ['outubro', 'October'], ['novembro', 'November'], ['dezembro', 'December'],
 ]
-const mes = (n: number) => t(...MESES[n - 1])
+/** Os meses vêm como "2026-09"; nos arquivos mais antigos, só o número. */
+const mes = (m: string | number) => t(...(MESES[Number(String(m).split('-').at(-1)) - 1] ?? ['', '']))
+export const mesAno = (d?: string) => (d ? t(`${mes(d.slice(0, 7))} de ${d.slice(0, 4)}`, `${mes(d.slice(0, 7))} ${d.slice(0, 4)}`) : '')
 
-export function Gastos({ p, visual }: { p: Perfil; visual?: boolean }) {
+export function Gastos({ p }: { p: Perfil }) {
   const g = p.gastos!
-  const verba = t('É uma verba para as despesas do trabalho. Não é salário.', 'It is an allowance for work expenses. It is not salary.')
+  const local = p.tipo === 'dest' || p.tipo === 'ver'
+  const quem = { ver: ['vereador', 'city councilor'], dest: p.uf === 'DF' ? ['deputado distrital', 'district deputy'] : ['deputado estadual', 'state deputy'], sen: ['senador', 'senator'] }[p.tipo as string] ?? ['deputado', 'deputy']
+  const verba = local
+    ? t(`Além do salário, cada ${quem[0]} pode usar uma verba para pagar despesas do trabalho, como escritório, combustível e divulgação. Não é salário. Cada Casa tem as suas regras e os seus limites.`, `Besides the salary, each ${quem[1]} can use an allowance to pay for work expenses, such as offices, fuel and publicity. It is not a salary. Each legislature has its own rules and limits.`)
+    : t(`Todo ${quem[0]} tem uma verba por mês para pagar despesas do trabalho, como passagens, escritório, combustível e divulgação. Não é salário. O limite muda de estado para estado.`, `Every ${quem[1]} has a monthly allowance (the cota) to pay for work expenses, such as flights, offices, fuel and publicity. It is not a salary. The limit is different for each state.`)
+  const oficial1 = listaFontes(g.fonte)[0]
   if (gastosEmConferencia(g))
     return (
       <div className="max-w-prose space-y-4">
         <Aviso titulo={t(`Estamos conferindo os gastos de ${g.ano}`, `We are checking the ${g.ano} spending`)}>
           <p>{t('Os números que recebemos não fecham a conta, então não mostramos o valor aqui. Na página oficial, dá para ver cada gasto.', 'The figures we received do not add up, so we do not show the amount here. On the official page, you can see every expense.')}</p>
-          <p className="mt-1.5"><Externo href={g.fonte.url} className="font-medium">{t('Ver os gastos na página oficial', 'See the spending on the official page')}</Externo></p>
+          {oficial1 && <p className="mt-1.5"><Externo href={oficial1.url} className="font-medium">{t('Ver os gastos na página oficial', 'See the spending on the official page')}</Externo></p>}
         </Aviso>
         <p>{verba}</p>
       </div>
     )
-  const maior = Math.max(...g.porTipo.map((x) => x.valor), 1)
-  const quando = g.meses?.length
-    ? t(`de ${mes(g.meses[0])} a ${mes(g.meses.at(-1)!)} de ${g.ano}`, `from ${mes(g.meses[0])} to ${mes(g.meses.at(-1)!)} ${g.ano}`)
-    : t(`em ${g.ano}`, `in ${g.ano}`)
+  const tipos = g.porTipo ?? []
+  const maior = Math.max(...tipos.map((x) => x.valor), 1)
+  const ms = g.meses ?? []
+  const quando = ms.length > 1
+    ? t(`de ${mes(ms[0])} a ${mes(ms.at(-1)!)} de ${g.ano}`, `from ${mes(ms[0])} to ${mes(ms.at(-1)!)} ${g.ano}`)
+    : ms.length ? t(`em ${mes(ms[0])} de ${g.ano}`, `in ${mes(ms[0])} ${g.ano}`) : t(`em ${g.ano}`, `in ${g.ano}`)
+  const nome = campo(g.nome, g.nome_en)
   return (
     <div>
-      <p className={cn('tabular-nums', visual ? 'text-4xl font-extrabold md:text-5xl' : 'text-3xl font-semibold tracking-tight')}>{dinheiro(g.total)}</p>
+      <p className="text-3xl font-extrabold tracking-tight tabular-nums">{dinheiro(g.total)}</p>
       <p>{t('gastos', 'spent')} {quando}</p>
-      {g.mandatoTotal != null && <p className="mt-1 text-muted-foreground">{dinheiro(g.mandatoTotal)} {t('desde', 'since')} {data(g.desde)}</p>}
-      <p className="mt-3 max-w-prose">{verba} {frase('obs', g.obs, g.obs_en)}</p>
-      <ul className={cn('mt-5 max-w-3xl', visual ? 'space-y-4' : 'space-y-3')}>
-        {g.porTipo.slice(0, 8).map((x) => (
-          <li key={x.tipo}>
-            <p className="flex justify-between gap-6">
-              <span lang={oficial('gasto', x.tipo) === x.tipo ? 'pt-BR' : undefined}>{oficial('gasto', x.tipo)}</span>
-              <span className="font-medium whitespace-nowrap tabular-nums">{dinheiro(x.valor)}</span>
-            </p>
-            <span aria-hidden="true" className={cn('mt-1 block rounded-full bg-secondary', visual ? 'h-4' : 'h-2')}>
-              <span className={cn('block h-full rounded-full', visual ? 'bg-assento-2' : 'bg-primary')} style={{ width: `${Math.max(0, (100 * x.valor) / maior)}%` }} />
-            </span>
-          </li>
-        ))}
-      </ul>
+      {g.mandatoTotal != null && <p className="mt-1 text-muted-foreground">{dinheiro(g.mandatoTotal)} {t('desde', 'since')} {mesAno(g.desde ?? '2023-02')}</p>}
+      {nome && <p className="mt-3 max-w-prose"><b>{t('O que entra aqui:', 'What is counted here:')}</b> <span lang={idioma.en && !g.nome_en ? 'pt-BR' : undefined}>{nome}</span></p>}
+      <p className="mt-3 max-w-prose">{verba} {t('Gastar mais ou menos não quer dizer, sozinho, trabalhar mais ou menos.', 'Spending more or less does not, on its own, mean working more or less.')} {frase('obs', g.obs, g.obs_en)}</p>
+      {tipos.length ? (
+        <ul className="mt-5 max-w-3xl space-y-3">
+          {tipos.map((x) => (
+            <li key={x.tipo}>
+              <p className="flex justify-between gap-6">
+                <span lang={idioma.en && oficial('gasto', x.tipo) === x.tipo ? 'pt-BR' : undefined}>{oficial('gasto', x.tipo)}</span>
+                <span className="font-medium whitespace-nowrap tabular-nums">{dinheiro(x.valor)}</span>
+              </p>
+              <span aria-hidden="true" className="mt-1 block h-2 rounded-full bg-secondary">
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(0, (100 * x.valor) / maior)}%` }} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mt-4">{t('A Casa não separa estes gastos por tipo: aqui aparecem só os totais.', 'The legislature does not break this spending down by type: only the totals are shown here.')}</p>}
       <Fonte de={g.fonte} atualizado={p.atualizado} className="mt-5 block" />
     </div>
-  )
-}
-
-/** Eleições em que a pessoa concorreu e cargos que ocupou. */
-export function Historico({ id, genero, anteriores, visual }: { id: string; genero?: string; anteriores?: Perfil['mandatosAnteriores']; visual?: boolean }) {
-  const { passos, erro } = useTrajetoria(id, genero)
-  if (erro) return <Falhou erro={erro} />
-  if (!passos) return <Carregando linhas={4} />
-  if (!passos.length)
-    return anteriores?.length ? (
-      <ul className="divide-y">
-        {anteriores.map((m) => (
-          <li key={m.cargo + m.inicio} className="py-2.5">
-            <span className="font-medium">{maiuscula(cargo(m.cargo))}</span> <span className="text-muted-foreground">{data(m.inicio)} – {data(m.fim)}</span>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p className="text-muted-foreground">{t('Ainda não temos o histórico de eleições desta pessoa.', 'We do not have this person’s election history yet.')}</p>
-    )
-  return (
-    <ol className={visual ? 'ml-2 space-y-6 border-l-4 border-assento pl-7' : 'divide-y'}>
-      {passos.map((x) => (
-        <li key={x.chave} className={cn('relative', !visual && 'grid grid-cols-[3.5rem_1fr] gap-4 py-3')}>
-          {visual && <span aria-hidden="true" className={cn('absolute top-1 -left-[2.5rem] size-5 rounded-full border-4 border-background', x.eleito ? 'bg-destaque ring-2 ring-foreground/70' : 'bg-assento')} />}
-          <p className={cn('tabular-nums text-muted-foreground', visual && 'text-sm font-bold')}>{x.ano || ''}</p>
-          <div>
-            <p className={visual ? 'text-xl leading-snug font-extrabold' : 'font-medium'}>
-              {x.cargo}
-              {x.lugar && <span className="font-normal text-muted-foreground"> · <span lang="pt-BR">{x.lugar}</span></span>}
-            </p>
-            <p>
-              {x.resultado}
-              <span className="text-muted-foreground">
-                {x.votos != null && <> · {num(x.votos)} {x.votos === 1 ? t('voto', 'vote') : t('votos', 'votes')}</>}
-                {x.partido && <> · {partido(x.partido)}</>}
-              </span>
-            </p>
-            {x.texto && <p className="text-sm">{x.texto}</p>}
-            <Fonte de={x.fontes} className="block" />
-          </div>
-        </li>
-      ))}
-    </ol>
   )
 }
 
@@ -101,11 +69,11 @@ export function Comissoes({ p }: { p: Perfil }) {
   if (!p.comissoes?.length) return null
   return (
     <div>
-      <p className="mb-2 max-w-prose text-muted-foreground">{t('Comissões são grupos menores que estudam as propostas de um assunto antes da votação de todos.', 'Committees are smaller groups that study proposals on a subject before everyone votes.')}</p>
+      <p className="mb-2 max-w-prose text-muted-foreground">{t('Comissões são grupos menores que estudam as propostas de um assunto antes da votação de todos.', 'Committees are smaller groups that study proposals on a subject before everyone votes. Committee names are official names in Portuguese.')}</p>
       <ul className="divide-y">
         {p.comissoes.map((c, i) => (
           <li key={i} className="grid grid-cols-[1fr_auto] gap-4 py-2.5">
-            <span lang="pt-BR">{c.nome ?? c.sigla}</span>
+            <span lang="pt-BR">{c.nome ?? c.sigla}{c.nome && c.sigla && c.sigla !== c.nome && <span className="text-muted-foreground"> ({c.sigla})</span>}</span>
             <span className="text-muted-foreground">{oficial('papel', c.papel)}</span>
           </li>
         ))}

@@ -1,18 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { cn } from 'cn'
-import { Badge } from '@/components/ui/badge'
 import { DialogTitle } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useSite } from '@/lib/contexto'
 import { useDados } from '@/lib/dados'
 import { dataLonga, hora, nomeUf, norm, num, partido } from '@/lib/formato'
 import { frase, t } from '@/lib/idioma'
 import type { Gente, Placar, Votacao } from '@/lib/tipos'
-import { casaNome, categoria, CATS, catVoto, COR, fontesOrientacao, nomeVoto, partesPlacar, quorum, resultado, TOTAL, type Cat, type Casa } from '@/lib/votos'
+import { casaNome, CATS, catVoto, COR,  nomeVoto, partesPlacar, resultado, type Cat, type Casa } from '@/lib/votos'
 import { Aviso, Carregando, Externo, Falhou, Fonte, LinkPessoa, Mais } from './basico'
 import { CampoTexto } from './Filtro'
-import { Hemiciclo } from './Hemiciclo'
-import { Barra } from './Votacoes'
 
 const Topo4 = lazy(() => import('@/diagramas/Votacao4').then((m) => ({ default: m.Topo })))
 const Colunas4 = lazy(() => import('@/diagramas/Votacao4').then((m) => ({ default: m.Colunas })))
@@ -22,7 +17,6 @@ const MAX = 40
 const corDe = (p: Gente) => COR[(p as Eleitor).voto]
 
 export function ModalVotacao({ casa, id }: { casa: Casa; id: string }) {
-  const { layout, quatro } = useSite()
   const raiz = useRef<HTMLDivElement>(null)
   const abas = useRef<HTMLDivElement>(null)
   // de uma votação para outra, sem fechar a janela: começa do alto
@@ -59,25 +53,11 @@ export function ModalVotacao({ casa, id }: { casa: Casa; id: string }) {
     )
 
   const r = resultado(d.resultado, d.descricao)
-  const c = categoria(d.categoria)
-  const qr = quorum(d, casa)
   const partes = partesPlacar(d.placar)
-  const faltou = TOTAL[casa] - d.placar.total
   const achadas = gente.filter((p) => (!sigla || p.partido === sigla) && (!cat || p.voto === cat) && norm(p.nome).includes(norm(q.trim())))
   const orienta = d.orientacaoPartidos ?? {}
-  const temOrienta = Object.values(orienta).some((o) => o?.orientacao)
   const ementa = d.proposta?.ementa
 
-  const legenda = (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
-      {partes.map((x) => (
-        <li key={x.cat} className="flex items-baseline gap-1.5">
-          <span aria-hidden="true" className="size-3 self-center rounded-full" style={{ background: COR[x.cat] }} />
-          <span className="text-lg font-semibold tabular-nums">{num(x.n)}</span> {nomeVoto(x.cat)}
-        </li>
-      ))}
-    </ul>
-  )
   const escolhe = (c: Cat) => {
     const nova = cat === c ? '' : c
     setCat(nova)
@@ -90,7 +70,7 @@ export function ModalVotacao({ casa, id }: { casa: Casa; id: string }) {
     <div ref={raiz}>
       <header className="px-5 pt-6 pr-16 sm:px-8 sm:pt-8">
         <p className="text-sm text-muted-foreground">{casaNome(casa)} · {dataLonga(d.data)}{d.hora && `, ${hora(d.hora)}`}</p>
-        <DialogTitle className={cn('mt-1 text-2xl leading-tight', layout !== 1 ? 'font-extrabold' : 'font-semibold')}>
+        <DialogTitle className="mt-1 text-2xl leading-tight font-extrabold">
           {d.proposta?.sigla ?? t('Votação', 'Vote')}: {r.txt.toLowerCase()}
         </DialogTitle>
       </header>
@@ -101,35 +81,7 @@ export function ModalVotacao({ casa, id }: { casa: Casa; id: string }) {
           {d.proposta?.url && <Externo href={d.proposta.url}>{t('Ver a proposta', 'See the proposal')}</Externo>}
         </p>
 
-        {quatro ? (
-          <Suspense fallback={<div className="h-[40rem]" />}><Topo4 d={d} casa={casa} id={id} pessoas={porVoto} cor={corDe} cat={cat} escolhe={escolhe} /></Suspense>
-        ) : layout !== 1 ? (
-          <div className={cn('mt-6 -mx-5 bg-secondary px-4 pt-6 pb-5 sm:-mx-8 sm:px-8 [--palco-2:var(--muted)] [--palco-suave:var(--muted-foreground)] [--palco-texto:var(--foreground)]', layout === 3 && 'mt-5 pt-5')}>
-            <Hemiciclo className={layout === 3 ? 'mx-auto max-w-lg' : undefined} pessoas={porVoto} cor={corDe} rotulo={t('Voto de cada pessoa', 'Each person’s vote')} centro={<p className={cn('text-3xl leading-tight font-extrabold', layout === 3 ? 'sm:text-2xl' : 'sm:text-4xl')}>{r.txt}<span className="mt-1 block text-sm font-normal text-muted-foreground">{t('cada ponto é um voto', 'each dot is one vote')}</span></p>} />
-            <div className="mt-4 [&_ul]:justify-center">{legenda}</div>
-          </div>
-        ) : (
-          <div className="mt-6">
-            {legenda}
-            <Barra placar={d.placar} className="mt-3 h-4 rounded" />
-          </div>
-        )}
-        {!quatro && faltou > 0 && <p className="mt-2 text-sm text-muted-foreground">{t(`${num(faltou)} não registraram voto.`, `${num(faltou)} did not record a vote.`)}</p>}
-
-        {!quatro && <div className="mt-5 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
-          <div>
-            <Badge variant="outline">{c.nome}</Badge>
-            <p className="mt-1.5">{c.explica}</p>
-            <Fonte de={c.fontes} />
-          </div>
-          {qr && (
-            <div>
-              <Badge variant="outline">{t('Quantos votos precisava', 'How many votes were needed')}</Badge>
-              <p className="mt-1.5">{qr.txt}</p>
-              <Fonte de={qr.fontes} />
-            </div>
-          )}
-        </div>}
+        <Suspense fallback={<div className="h-96" />}><Topo4 d={d} casa={casa} id={id} pessoas={porVoto} cor={corDe} cat={cat} escolhe={escolhe} /></Suspense>
         {d.aviso && <Aviso className="mt-5"><p>{frase('aviso', d.aviso, d.aviso_en)}</p></Aviso>}
 
         <Tabs ref={abas} value={aba} onValueChange={setAba} className="mt-8 scroll-mt-4">
@@ -165,20 +117,7 @@ export function ModalVotacao({ casa, id }: { casa: Casa; id: string }) {
             <div className="mt-4"><Mais resta={achadas.length - n} passo={MAX} mais={() => setN(n + MAX)} todos={() => setN(1e4)} /></div>
           </TabsContent>
           <TabsContent value="partidos" className="pt-1 text-[0.9375rem]">
-            {quatro ? <Suspense fallback={<Carregando />}><Colunas4 partidos={partidos} casa={casa} orienta={orienta} toca={(s) => { setSigla(s); setCat(''); setN(MAX); setAba('pessoas') }} /></Suspense> : <ul className="divide-y">
-              {partidos.map(([s, pl]) => (
-                <li key={s}>
-                  <button type="button" onClick={() => { setSigla(s); setCat(''); setN(MAX); setAba('pessoas') }} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2.5 text-left outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50 sm:grid-cols-[8.5rem_1fr_11rem]">
-                    <span className="font-medium">{partido(s)}</span>
-                    <Barra placar={pl} className="max-sm:order-3 max-sm:col-span-2" />
-                    <span className="text-sm text-muted-foreground tabular-nums max-sm:text-right">{partesPlacar(pl).map((x) => `${x.n} ${nomeVoto(x.cat)}`).join(', ')}
-                      {orienta[s]?.orientacao && <span className="block">{t('Liderança pediu:', 'Leadership asked for:')} {nomeVoto(orienta[s].orientacao!)}</span>}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>}
-            {!quatro && temOrienta && <p className="mt-3 text-sm text-muted-foreground">{t('A liderança de cada partido pode pedir um voto antes da votação. Só aparece quando a Casa publicou.', 'Each party’s leadership may ask for a vote beforehand. It only appears when the house published it.')} <Fonte de={fontesOrientacao} /></p>}
+            <Suspense fallback={<Carregando />}><Colunas4 partidos={partidos} casa={casa} orienta={orienta} toca={(s) => { setSigla(s); setCat(''); setN(MAX); setAba('pessoas') }} /></Suspense>
           </TabsContent>
         </Tabs>
 

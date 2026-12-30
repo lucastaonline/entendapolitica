@@ -63,9 +63,9 @@ export const OutraAba = () => <span className="sr-only"> {t('(abre em outra aba)
 
 export function Externo({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={cn('inline-flex items-center gap-0.5 rounded-sm underline decoration-current/30 underline-offset-3 hover:decoration-current', className)}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cn('rounded-sm underline decoration-current/30 underline-offset-3 hover:decoration-current', className)}>
       {children}
-      <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+      <ArrowUpRight aria-hidden="true" className="ml-0.5 inline size-3.5 align-[-0.15em]" />
       <OutraAba />
     </a>
   )

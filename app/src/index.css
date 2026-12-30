@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 @import "@fontsource-variable/nunito";
 
 @custom-variant dark (&:is(.dark *));
@@ -44,17 +43,16 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Layout 1, "Limpo": branco, neutro e um só tom de destaque. */
 :root {
-    --fonte: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-    --radius: 0.625rem;
+    --fonte: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+    --radius: 0.75rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.21 0.025 258);
     --card: oklch(1 0 0);
     --card-foreground: var(--foreground);
     --popover: oklch(1 0 0);
     --popover-foreground: var(--foreground);
-    --primary: oklch(0.4 0.115 258);
+    --primary: oklch(0.345 0.075 256);
     --primary-foreground: oklch(0.99 0 0);
     --secondary: oklch(0.965 0.005 258);
     --secondary-foreground: oklch(0.27 0.03 258);
@@ -65,22 +63,23 @@
     --destructive: oklch(0.55 0.2 27);
     --border: oklch(0.92 0.006 258);
     --input: oklch(0.88 0.008 258);
-    --ring: oklch(0.55 0.13 258);
+    --ring: oklch(0.6 0.13 250);
     /* cores dos votos: nenhuma lembra "certo" ou "errado", nem um partido */
     --voto-sim: #1f3a5f;
     --voto-nao: #9a4f00;
     --voto-abs: #5b6573;
     --voto-obs: #6a3fb0;
     --voto-outro: #6b5a33;
-    --palco: oklch(0.965 0.008 258);
-    --palco-2: oklch(0.93 0.012 258);
-    --palco-texto: var(--foreground);
-    --palco-suave: var(--muted-foreground);
-    --destaque: var(--primary);
-    --destaque-texto: var(--primary-foreground);
-    --assento: oklch(0.72 0.03 258);
-    --assento-2: oklch(0.84 0.02 258);
-    /* usadas pelas cenas 3D do site atual (css/tres*.css) */
+    --palco: #15294a;
+    --palco-2: #20395f;
+    --palco-texto: #ffffff;
+    --palco-suave: #bccbe2;
+    --destaque: #f6c026;
+    --destaque-texto: #1b2b47;
+    --assento: #86a5d2;
+    --assento-2: #5273a6;
+    --uf-1: #e6ecf6; --uf-2: #bccde6; --uf-3: #93afd6; --uf-lado: #4c6da0;
+    /* ritmo dos desenhos (diagramas.css) */
     --dur-curta: 150ms;
     --dur-media: 250ms;
     --dur-longa: 300ms;
@@ -91,7 +90,7 @@
     --foreground: oklch(0.95 0.008 258);
     --card: oklch(0.21 0.02 258);
     --popover: oklch(0.21 0.02 258);
-    --primary: oklch(0.8 0.09 250);
+    --primary: oklch(0.82 0.075 250);
     --primary-foreground: oklch(0.2 0.04 258);
     --secondary: oklch(0.27 0.022 258);
     --secondary-foreground: oklch(0.95 0.008 258);
@@ -108,80 +107,11 @@
     --voto-abs: #a9b4c4;
     --voto-obs: #b99ff2;
     --voto-outro: #cdb98a;
-    --palco: oklch(0.21 0.02 258);
-    --palco-2: oklch(0.26 0.025 258);
-    --assento: oklch(0.62 0.03 258);
-    --assento-2: oklch(0.45 0.025 258);
-}
-
-/* Layout 2, "Lúdico": um palco azul-marinho onde ficam as pessoas, amarelo só para o que está escolhido. */
-[data-layout="2"] {
-    --fonte: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
-    --radius: 1rem;
-    --background: oklch(0.988 0.007 88);
-    --foreground: oklch(0.27 0.055 258);
-    --card: oklch(1 0 0);
-    --popover: oklch(0.995 0.004 88);
-    --primary: oklch(0.345 0.075 256);
-    --primary-foreground: oklch(0.99 0.005 88);
-    --secondary: oklch(0.95 0.014 86);
-    --secondary-foreground: oklch(0.29 0.055 258);
-    --muted: oklch(0.96 0.011 86);
-    --muted-foreground: oklch(0.47 0.035 258);
-    --accent: oklch(0.94 0.03 88);
-    --accent-foreground: oklch(0.27 0.055 258);
-    --border: oklch(0.9 0.014 84);
-    --input: oklch(0.85 0.018 84);
-    --ring: oklch(0.6 0.13 250);
-    --palco: #15294a;
-    --palco-2: #20395f;
-    --palco-texto: #ffffff;
-    --palco-suave: #bccbe2;
-    --destaque: #f6c026;
-    --destaque-texto: #1b2b47;
-    --assento: #86a5d2;
-    --assento-2: #5273a6;
-}
-.dark[data-layout="2"] {
-    --background: oklch(0.2 0.035 258);
-    --foreground: oklch(0.96 0.01 88);
-    --card: oklch(0.25 0.04 258);
-    --popover: oklch(0.24 0.04 258);
-    --primary: oklch(0.86 0.15 88);
-    --primary-foreground: oklch(0.24 0.05 258);
-    --secondary: oklch(0.3 0.042 258);
-    --secondary-foreground: oklch(0.96 0.01 88);
-    --muted: oklch(0.27 0.04 258);
-    --muted-foreground: oklch(0.79 0.03 258);
-    --accent: oklch(0.33 0.045 258);
-    --accent-foreground: oklch(0.96 0.01 88);
-    --border: oklch(1 0 0 / 13%);
-    --input: oklch(1 0 0 / 22%);
-    --palco: #0b1629;
-    --palco-2: #192c4b;
-}
-
-/* Layout 3, a mistura: em cima o palco do 2; embaixo o branco, as linhas finas e as tabelas do 1. */
-[data-layout="3"] {
-    --fonte: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
-    --radius: 0.75rem;
-    --primary: oklch(0.345 0.075 256);
-    --ring: oklch(0.6 0.13 250);
-    --palco: #15294a;
-    --palco-2: #20395f;
-    --palco-texto: #ffffff;
-    --palco-suave: #bccbe2;
-    --destaque: #f6c026;
-    --destaque-texto: #1b2b47;
-    --assento: #86a5d2;
-    --assento-2: #5273a6;
-}
-.dark[data-layout="3"] {
-    --primary: oklch(0.82 0.075 250);
     --palco: #0b1629;
     --palco-2: #192c4b;
     --assento: #7d9ccb;
     --assento-2: #4a6997;
+    --uf-1: #cfdaeb; --uf-2: #a5bbdb; --uf-3: #7f9dca; --uf-lado: #3a5685;
 }
 
 @layer base {
@@ -230,27 +160,13 @@
 
 /* um cartão claro dentro do palco volta às cores do papel */
 .palco .papel {
-  --muted: oklch(0.96 0.011 86);
-  --muted-foreground: oklch(0.47 0.035 258);
-}
-.dark .palco .papel {
-  --muted: oklch(0.27 0.04 258);
-  --muted-foreground: oklch(0.79 0.03 258);
-}
-
-[data-layout="3"] .palco .papel {
   --muted: oklch(0.97 0.004 258);
   --muted-foreground: oklch(0.49 0.02 258);
 }
-.dark[data-layout="3"] .palco .papel {
+.dark .palco .papel {
   --muted: oklch(0.24 0.02 258);
   --muted-foreground: oklch(0.75 0.018 258);
 }
-
-/* As cenas 3D têm tamanho fixo no site atual: aqui elas são reduzidas pelo recipiente. */
-.cena { pointer-events: none; }
-.cena .rotulo3d { font-family: var(--fonte); }
-.cena .niveis3d .fr span { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
@@ -262,3 +178,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Mapa dos estados: peças que sobem quando apontadas. */
+.mapa-ufs a { cursor: pointer; outline: none; }
+.mapa-ufs path { stroke: var(--palco); stroke-width: 2.5; stroke-linejoin: round; }
+.uf-alto { pointer-events: none; }
+.uf-sobe { transform: translateY(-12px); animation: uf-sobe 160ms ease-out; }
+@keyframes uf-sobe { from { transform: none; } }
+.uf-sigla { font-size: 30px; font-weight: 800; fill: #1c335a; stroke: none; pointer-events: none; }
+.uf-selo path { stroke: var(--palco-suave); stroke-width: 2; }
+.uf-selo circle { fill: var(--palco-texto); }
+.mapa-ufs:has(a:focus-visible) .uf-alto .uf-sobe { stroke: #fff; stroke-width: 6; }
+@media (prefers-reduced-motion: reduce) { .uf-sobe { animation: none; } }

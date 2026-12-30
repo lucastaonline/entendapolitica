@@ -5,7 +5,7 @@ import { Carregando, Externo, Falhou, Fonte, Ir, OutraAba } from '@/componentes/
 import { abreDobra, Dobra, SaberMais } from '@/componentes/Dobra'
 import { useDados } from '@/lib/dados'
 import { corta, data, dataLonga, hora, norm, num } from '@/lib/formato'
-import { fraseVoto } from '@/lib/fraseVoto'
+import { fraseVoto, semPlacar } from '@/lib/fraseVoto'
 import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import { motivo } from '@/lib/motivos'
@@ -150,7 +150,7 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
         Titulo={Titulo} H={H} pagina={pagina} sigla={nomeDaVotacao(qual, d.categoria)} frase={frase} texto={qual.cita ? qual.ementa : undefined} espera={semLista && !outras.erro}
         numero={numero && !qual.cita && <>{numero} {qual.pagina && d.proposta?.url && <Externo href={d.proposta.url}>{t('Abrir essa página', 'Open that page')}</Externo>}</>}
         quando={`${casaNome(casa)}, ${dataLonga(d.data)}`}
-        registro={<p className="mt-3 max-w-prose leading-snug"><span lang="pt-BR">“{d.descricao}”</span><span className="block text-sm text-muted-foreground">{t('Descrição oficial da votação', 'Official description of the vote (in Portuguese)')}</span></p>}
+        registro={<p className="mt-3 max-w-prose leading-snug"><span lang="pt-BR">“{semPlacar(d.descricao)}”</span><span className="block text-sm text-muted-foreground">{t('Descrição oficial da votação', 'Official description of the vote (in Portuguese)')}</span></p>}
         oque={<Suspense>{qual.sigla && <OQueE sigla={qual.sigla} casa={casa} />}</Suspense>}
         torres={<Suspense fallback={<div className="h-60" />}><Torres placar={d.placar} total={TOTAL[casa]} minimo={d.quorum?.minimoSim} cat={f.voto} escolhe={escolhe} /></Suspense>}
         fontes={<Fonte de={fontes} atualizado={d.atualizado} className="text-base" />}

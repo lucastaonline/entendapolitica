@@ -247,14 +247,16 @@ export function fraseLocal(v: VotacaoLocal, placar: Placar, nivel: 'estadual' | 
   }
 }
 
+/** O fim da frase oficial repete o placar, que já está grande na tela ("… Sim: 400; Não: 13; Total: 414."). O texto inteiro fica em "Ver o texto oficial". */
+export const semPlacar = (txt: string) => txt.replace(/([.!]) +Sim: ?\d+[;,][^.]*\d\.?\s*$/i, '$1')
+
 /**
  * Um trecho do texto oficial, palavra por palavra: o começo costuma listar só números de artigos ("Altera os arts. 37, 40…"),
  * então, quando há um "para…" ou "a fim de…" depois disso, o trecho começa ali. Cortes levam reticências.
  */
 export function trecho(txt: string, max = 130): string {
   // "NOVA EMENTA:" é como a Câmara marca o texto que passou a valer
-  // o placar já está escrito em outro lugar da tela: "Aprovado o texto. Sim: 400; Não: 13; Total: 414."
-  let x = txt.trim().replace(/\s+/g, ' ').replace(/^.*NOVA EMENTA:\s*/, '').replace(/([.!]) Sim: \d[^.]*(?:\.|$)$/, '$1')
+  let x = semPlacar(txt.trim().replace(/\s+/g, ' ')).replace(/^.*NOVA EMENTA:\s*/, '')
   if (x.length <= max) return x
   let antes = ''
   if (/^(altera|acrescenta|acresce|da nova redacao|modifica|inclui|insere|revoga|dispoe sobre a alteracao)/.test(norm(x))) {

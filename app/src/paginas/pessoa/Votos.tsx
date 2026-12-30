@@ -8,7 +8,7 @@ import { Pilula } from '@/componentes/Rotulo'
 import { LinkVotacao, Numero } from '@/componentes/Votacoes'
 import { useDados } from '@/lib/dados'
 import { corta, data, norm, num } from '@/lib/formato'
-import { fraseLista, fraseLocal, naLista, nomeCurto, trecho } from '@/lib/fraseVoto'
+import { fraseLista, fraseLocal, naLista, nomeCurto, semPlacar, trecho } from '@/lib/fraseVoto'
 import { campo, idioma, t } from '@/lib/idioma'
 import type { Catalogo, Perfil, VotacaoLocal, VotacaoResumo } from '@/lib/tipos'
 import { useTrocaParams } from '@/lib/urls'
@@ -125,7 +125,7 @@ export function VotosDaPessoa({ p }: { p: Perfil }) {
                   ) : <span className="text-lg leading-snug font-bold">{nome}</span>}
                   {f ? <p className="mt-0.5 leading-snug font-semibold">{f.deu}{f.nota && <span className="block text-sm font-normal text-muted-foreground">{f.nota}</span>}</p>
                     : x.v.resultado && <p className="mt-0.5 leading-snug font-semibold">{resultado(x.v.resultado, x.v.descricao).txt}</p>}
-                  {oficial && <p lang="pt-BR" className="mt-1 max-w-prose leading-snug text-pretty text-muted-foreground">“{x.casa ? corta(oficial, 180) : trecho(oficial, 180)}”</p>}
+                  {oficial && <p lang="pt-BR" className="mt-1 max-w-prose leading-snug text-pretty text-muted-foreground">“{x.casa ? corta(semPlacar(oficial), 180) : trecho(oficial, 180)}”</p>}
                 </div>
               </li>
             )

@@ -155,9 +155,11 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
 
   // chegou por link, menu ou botão: vai até o passo. Rolou a página: o endereço acompanha, sem mexer na rolagem.
   const antes = useRef<string>(null)
+  const atendido = useRef(loc.hash)
   const passoPedido = certo.passo
   useLayoutEffect(() => {
     // endereço digitado ou trocado por fora chega sempre com a mesma chave: o que muda é o #
+    atendido.current = loc.hash
     const este = loc.key + loc.hash
     if (antes.current === este) return
     const primeira = antes.current === null
@@ -191,8 +193,8 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
       clearTimeout(espera)
       const deAntes = location.hash
       espera = window.setTimeout(() => {
-        // o endereço mudou agora mesmo: quem manda é ele
-        if (location.hash !== deAntes) return
+        // o endereço mudou agora mesmo, ou a página ainda não o atendeu: quem manda é ele
+        if (location.hash !== deAntes || location.hash !== atendido.current) return
         const h = hashVisto(k)
         // só mexe no endereço se ainda estamos nesta parada
         const la = leEndereco(location.hash)

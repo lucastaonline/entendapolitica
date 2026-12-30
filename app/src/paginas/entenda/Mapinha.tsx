@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown, List } from 'lucide-react'
 import { cn } from 'cn'
 import { Ir } from '@/componentes/basico'
@@ -17,6 +17,12 @@ export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
   const feitos = useFeitos()
   const monta = useMonta()
   const [lendo, setLendo] = useState(false)
+  const botaoLista = useRef<HTMLButtonElement>(null)
+  // a lista abre logo abaixo do botão: se ele está no pé da tela, sobe para ela aparecer
+  useEffect(() => {
+    const b = botaoLista.current
+    if (lendo && b && b.getBoundingClientRect().bottom > innerHeight * 0.6) b.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [lendo])
   const lista = paradas()
   const quantos = lista.filter((p) => feitos[p.n]).length
   const falta = lista.find((p) => !feitos[p.n])
@@ -27,8 +33,8 @@ export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
     return () => clearTimeout(id)
   }, [])
   return (
-    <>
-      <Palco className="max-w-7xl pt-6 md:pt-8">
+    <Collapsible open={lendo} onOpenChange={setLendo}>
+      <Palco className="max-w-7xl pt-6 pb-6 md:pt-8 md:pb-8">
         <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-balance md:text-4xl">{t('Mapa da Política', 'Politics Map')}</h1>
         {naoAchou && <p role="alert" className="mt-3 w-fit rounded-lg bg-destaque px-4 py-2.5 font-bold text-destaque-texto">{t('Essa parada não existe. Escolha uma das 10 paradas do mapa!', 'That stop does not exist. Pick one of the 10 stops on the map!')}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-4">
@@ -40,13 +46,11 @@ export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
           <p className="text-lg">{t('Ou toque em um lugar do mapa.', 'Or tap a place on the map.')}</p>
         </div>
         <Mapa lugares={lugares} className="mx-auto mt-4 max-w-md min-[720px]:mt-6 min-[720px]:max-w-6xl" />
-      </Palco>
-      {!falta && <Portas />}
-      <Collapsible open={lendo} onOpenChange={setLendo} className="mx-auto max-w-6xl px-4 pt-5 md:px-6">
         <CollapsibleTrigger asChild>
-          <Button variant="outline" className="h-12 px-5 text-lg font-bold"><List aria-hidden="true" />{t('Ver em lista', 'See as a list')}<ChevronDown aria-hidden="true" className={cn('size-5', lendo && 'rotate-180')} /></Button>
+          <Button ref={botaoLista} variant="outline" className="mx-auto mt-5 flex h-12 scroll-mt-24 border-white/40 bg-transparent px-5 text-lg font-bold text-palco-texto hover:bg-palco-2 hover:text-palco-texto aria-expanded:bg-palco-2 aria-expanded:text-palco-texto dark:border-white/40 dark:bg-transparent dark:hover:bg-palco-2"><List aria-hidden="true" />{t('Ver em lista', 'See as a list')}<ChevronDown aria-hidden="true" className={cn('size-5', lendo && 'rotate-180')} /></Button>
         </CollapsibleTrigger>
-        <CollapsibleContent>
+      </Palco>
+      <CollapsibleContent className="mx-auto max-w-6xl px-4 md:px-6">
         <ol className="mt-3 grid gap-x-10 md:grid-cols-2">
           {lista.map((p) => (
             <li key={p.n} className="border-b">
@@ -61,8 +65,8 @@ export function Mapinha({ naoAchou }: { naoAchou?: boolean }) {
             </li>
           ))}
         </ol>
-        </CollapsibleContent>
-      </Collapsible>
-    </>
+      </CollapsibleContent>
+      {!falta && <Portas />}
+    </Collapsible>
   )
 }

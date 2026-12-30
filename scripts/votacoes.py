@@ -124,6 +124,40 @@ def categoria(descricao: str | None) -> str:
     return "outra"
 
 
+# ---------------------------------------------------------------- qual proposta a descrição diz que foi votada
+_TIPOS_TEXTO = {
+    "projeto de lei complementar": "PLP", "projeto de lei de conversao": "PLV", "projeto de lei": "PL",
+    "projeto de decreto legislativo": "PDL", "projeto de resolucao": "PRC", "proposta de emenda a constituicao": "PEC",
+    "proposta de emenda constitucional": "PEC", "medida provisoria": "MPV", "plp": "PLP", "plv": "PLV", "pl": "PL",
+    "pdl": "PDL", "pdc": "PDC", "prc": "PRC", "pec": "PEC", "mpv": "MPV"}
+_R_CITA = re.compile(   # toda menção a uma proposta; número e ano só quando estão escritos logo depois
+    r"\b(?:(?P<plural>projetos de|propostas de emenda|medidas provisorias)|(?P<tipo>" + "|".join(_TIPOS_TEXTO)
+    + r"))\b(?: (?:n[.o]*\s*)?(?P<num>\d[\d.]*)(?:-[a-z])?(?:\s*/\s*|,? de )(?P<ano>\d{4})\b)?")
+
+
+def proposta_votada(descricao: str | None) -> tuple[str, int, int] | None:
+    """(tipo, número, ano) da proposta votada, pela descrição oficial ("Aprovado o Substitutivo ao Projeto de Lei nº
+    5.228, de 2019, apensado..." -> ("PL", 5228, 2019)). None quando não dá para ter certeza: pedidos e pareceres (o que
+    se vota é o pedido), projeto de lei de conversão (a página é a da medida provisória) e descrições com mais de uma
+    proposta, a não ser que as outras só digam a quem a primeira está apensada."""
+    if categoria(descricao) not in ("principal", "mudanca"):
+        return None
+    o = objeto(descricao)
+    citas = list(_R_CITA.finditer(o))
+    if not citas or any(m["plural"] for m in citas):
+        return None
+    primeira, outras = citas[0], [m for m in citas[1:] if _TIPOS_TEXTO[m["tipo"]] != "PLV"]
+    tipo = _TIPOS_TEXTO[primeira["tipo"]]
+    if tipo == "PLV" or not primeira["num"]:
+        return None
+    if outras and not re.match(r",? apensad[oa],? ao? ", o[primeira.end():]):
+        return None
+    ano = int(primeira["ano"])
+    if primeira["tipo"] == "projeto de decreto legislativo" and ano < 2019:
+        tipo = "PDC"                                # a sigla da Câmara até 2018
+    return tipo, int(primeira["num"].replace(".", "")), ano
+
+
 # ---------------------------------------------------------------- quórum (só quando a regra é clara)
 def maioria_absoluta(casa: str) -> int:
     return CASAS[casa] // 2 + 1                     # 257 deputados, 41 senadores
@@ -315,6 +349,10 @@ def detalhe(casa: str, chave: str, it: dict, simples: dict | None = None) -> dic
     """O arquivo dados/votacoes/<casa>/<id>.json (contrato no README)."""
     pid = it.get("propostaId")
     prop = {"sigla": it.get("proposta"), "propostaId": pid, "url": it.get("_propUrl"), "ementa": it.get("_ementa")}
+    if it.get("_votada"):
+        prop["votada"] = it["_votada"]
+    if it.get("numeroNaVotacao"):
+        prop["numeroNaVotacao"] = it["numeroNaVotacao"]
     s = (simples or {}).get(pid) if pid else None
     if isinstance(s, dict):
         if s.get("pt"):

@@ -33,6 +33,13 @@ export default function Busca({ aberta, troca, inicial }: { aberta: boolean; tro
   }, [lenta])
   const lugares = useMemo(() => acha(c, lenta, 5), [c, lenta])
   const ufs = useMemo(() => acha(estados, lenta, 3), [lenta])
+  // a lista chega depois da letra digitada (e dos nomes, na primeira vez): a primeira linha é marcada de novo a cada lista, para o Enter funcionar
+  const vazia = !lenta.trim()
+  const ordem = [ufs.map((x) => 'e' + x), lugares.map((x) => 'c' + x[0]), partes.map((x) => 's' + x[0]), pessoas.map((x) => x[0])]
+  const primeira = (vazia ? ordem[2] : ordem.flat())[0] ?? ''
+  const [marcada, setMarcada] = useState({ de: '', v: '' })
+  const lista = `${lenta}|${!!gente}|${!!cidades}`
+  if (marcada.de !== lista) setMarcada({ de: lista, v: primeira })
   const { abre } = useVer()
   const navega = useNavigate()
   const monta = useMonta()
@@ -54,12 +61,12 @@ export default function Busca({ aberta, troca, inicial }: { aberta: boolean; tro
       <DialogContent showCloseButton={false} aria-describedby={undefined} className="top-3 translate-y-0 gap-0 overflow-hidden p-0 sm:top-[12vh] sm:max-w-xl">
         <DialogTitle className="sr-only">{t('Procurar no site', 'Search the site')}</DialogTitle>
         <DialogDescription className="sr-only">{t('Escreva um nome e escolha com as setas do teclado.', 'Type a name and choose with the arrow keys.')}</DialogDescription>
-        <Command shouldFilter={false} className="[&_[data-slot=input-group]]:h-12!">
+        <Command shouldFilter={false} value={marcada.v} onValueChange={(v) => v && setMarcada({ de: lista, v })} className="[&_[data-slot=input-group]]:h-12!">
           <CommandInput value={q} onFocus={(e) => e.target.select()} onValueChange={setQ} placeholder={t('Nome de uma pessoa ou de uma cidade', 'Name of a person or a city')} aria-label={t('Nome de uma pessoa ou de uma cidade', 'Name of a person or a city')} className="text-base!" />
           <CommandList className="max-h-[min(60vh,26rem)] p-1">
             {q.trim() && gente && cidades && <CommandEmpty>{t(`Nada encontrado com “${q.trim()}”. Confira se está escrito certo, ou tente o nome da cidade, do estado ou do partido.`, `Nothing found for “${q.trim()}”. Check the spelling, or try the name of the city, the state or the party.`)}</CommandEmpty>}
             {q.trim() && !(gente && cidades) && <p role="status" className="p-4 text-sm text-muted-foreground">{t('Carregando nomes', 'Loading names')}</p>}
-{!q.trim() && doSite}
+            {!q.trim() && doSite}
             {ufs.length > 0 && (
               <CommandGroup heading={t('Estados', 'States')}>
                 {ufs.map((x) => (

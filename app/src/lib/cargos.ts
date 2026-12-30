@@ -31,6 +31,29 @@ const OQUE: Record<string, [string, string]> = {
   ver: ['Vereadores fazem as leis da cidade, votam o orçamento da prefeitura e fiscalizam o prefeito.', 'City councilors make the city’s laws, vote on the city budget and oversee the mayor.'],
   min: ['Ministros são escolhidos pelo presidente para cuidar de uma área do governo federal. Eles não são eleitos.', 'Ministers are chosen by the President to take care of one area of the federal government. They are not elected.'],
 }
+/** A mesma coisa que `OQUE`, numa frase só: o trabalho do cargo. */
+const TRABALHO: Record<string, [string, string]> = {
+  dep: ['fazer leis para o país todo e fiscalizar o governo federal', 'to make laws for the whole country and oversee the federal government'],
+  sen: ['representar o seu estado, fazer leis para o país todo e fiscalizar o governo federal', 'to represent their state, make laws for the whole country and oversee the federal government'],
+  pres: ['governar o país e dizer “sim” ou “não” às leis que o Congresso aprova', 'to govern the country and say “yes” or “no” to the laws Congress passes'],
+  vp: ['ficar no lugar do presidente quando ele não pode', 'to stand in for the President when needed'],
+  gov: ['cuidar do estado: polícia, escolas de ensino médio, hospitais e estradas estaduais', 'to run the state: its police, high schools, hospitals and roads'],
+  vgov: ['ficar no lugar do governador quando ele não pode', 'to stand in for the governor when needed'],
+  dest: ['fazer as leis do estado e fiscalizar o governador', 'to make the state’s laws and oversee the governor'],
+  dist: ['fazer as leis do Distrito Federal e fiscalizar o governador', 'to make the laws of the Federal District and oversee the governor'],
+  pref: ['cuidar da cidade: escolas, postos de saúde, lixo, ruas e ônibus', 'to run the city: schools, health clinics, garbage collection, streets and buses'],
+  vpref: ['ficar no lugar do prefeito quando ele não pode', 'to stand in for the mayor when needed'],
+  ver: ['fazer as leis da cidade e fiscalizar o prefeito', 'to make the city’s laws and oversee the mayor'],
+  min: ['cuidar de uma área do governo federal', 'to take care of one area of the federal government'],
+}
+/** "O trabalho de um deputado federal é fazer leis…": fala do cargo, e não da pessoa. Vale também para quem está fora do cargo ou já saiu dele. */
+export function trabalho(p: Perfil): string | undefined {
+  const k = chave(p)
+  if (!TRABALHO[k]) return undefined
+  const q = QUEM[k]
+  const quem = (p.genero === 'F' ? q[1] : q[0]).replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^um/, 'de um')
+  return t(`O trabalho ${quem} é ${TRABALHO[k][0]}.`, `${q[2][0].toUpperCase() + q[2].slice(1)}’s job is ${TRABALHO[k][1]}.`)
+}
 export function oQueFazCargo(p: Perfil): { pergunta: string; txt: string } | undefined {
   const k = chave(p)
   const q = QUEM[k]

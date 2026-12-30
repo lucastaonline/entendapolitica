@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Archive, ArrowRight, BedDouble, Building2, Bus, Car, CarTaxiFront, CircleHelp, Coins, FileText, Fuel, GraduationCap, House, Layers2, Luggage, Mail, Megaphone, MessagesSquare, Newspaper, Package, Pause, Phone, Plane, Scale, ShieldCheck, Ship, Stamp, Ticket, Undo2, Utensils, X, type LucideIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { Fonte } from '@/componentes/basico'
-import { h2de3 } from '@/componentes/Palco'
+import { botaoGrande, Dobra, linkPontilhado } from '@/componentes/Dobra'
 import { Button } from '@/components/ui/button'
 import { gastosEmConferencia, type Secao } from '@/lib/fatos'
 import { dinheiro, dinheiroCurto, num, quantos } from '@/lib/formato'
@@ -18,22 +18,51 @@ import { Explica, Iso, Seta } from './pecas'
 
 type Abre = (secao: Secao, filtro?: Record<string, string>) => void
 
-/** Layout 4: a ficha em desenhos. Folhas são propostas, cubos são votos, moedas são dinheiro. Tocar abre a parte já filtrada. */
-export default function Resumo4({ p, abre }: { p: Perfil; abre: Abre }) {
-  const dois = !!p.votacoes && !!p.gastos
+/** O desenho que abre a ficha: um só, o do trabalho principal do cargo. O resto fica nas dobras (`Mais4`). */
+type Principal = 'leis' | 'propostas' | 'votos'
+const principal = (p: Perfil): Principal | undefined =>
+  p.executivo && (p.executivo.leisSancionadas != null || p.executivo.vetos != null) ? 'leis' : p.propostas?.resumo.total ? 'propostas' : p.votacoes?.resumo?.total ? 'votos' : undefined
+
+/** Folhas são propostas, cubos são votos. Tocar abre a parte já filtrada. */
+export default function Resumo4({ p, abre, passado }: { p: Perfil; abre: Abre; /** um mandato que já acabou */ passado?: boolean }) {
+  const q = principal(p)
+  return q === 'leis' ? <Leis p={p} abre={abre} /> : q === 'propostas' ? <Caminho p={p} abre={abre} passado={passado} /> : q === 'votos' ? <Votos p={p} abre={abre} principal /> : null
+}
+/** O que a ficha tem além do desenho de abertura, cada assunto na sua dobra. */
+export function Mais4({ p, abre, passado }: { p: Perfil; abre: Abre; passado?: boolean }) {
+  const q = principal(p)
+  const r = p.propostas?.resumo
+  const outras = q === 'propostas' ? Object.keys(FORA).reduce((s, k) => s + (r?.[k] ?? 0), 0) : 0
   return (
-    <div className="space-y-10">
-      {p.executivo && <Leis p={p} abre={abre} />}
-      {p.propostas && <Caminho p={p} abre={abre} />}
-      {(p.votacoes || p.gastos) && (
-        <div className={cn('grid gap-x-14 gap-y-10', dois && 'lg:grid-cols-2')}>
-          {p.votacoes && <Votos p={p} abre={abre} />}
-          {p.gastos && <Dinheiro p={p} abre={abre} />}
-        </div>
+    <>
+      {p.propostas && q !== 'propostas' && <Dobra titulo={t('O que aconteceu com as propostas?', 'What happened to the proposals?')}><Caminho p={p} abre={abre} passado={passado} dobra /></Dobra>}
+      {outras > 0 && (
+        <Dobra titulo={outras === 1 ? t('E a outra proposta?', 'And the other proposal?') : t(`E as outras ${num(outras)} propostas?`, `And the other ${num(outras)} proposals?`)} dica={Object.keys(FORA).filter((k) => r?.[k]).map((k) => t(...STATUS[k].varias)).map((x, i) => (i ? x[0].toLowerCase() + x.slice(1) : x)).join(', ') + '.'}>
+          <Fora p={p} abre={abre} />
+        </Dobra>
       )}
+      {p.votacoes && q !== 'votos' && <Dobra titulo={t('Como votou?', 'How did they vote?')} dica={!!p.votacoes.resumo?.total && quantos(p.votacoes.resumo.total, 'votação', 'votações', 'vote', 'votes') + t(', com o voto em cada uma.', ', with the choice made in each.')}><Votos p={p} abre={abre} /></Dobra>}
+      {p.gastos && <Dobra titulo={t(`Quanto usou da verba em ${p.gastos.ano}?`, `How much of the allowance was used in ${p.gastos.ano}?`)} dica={t('Dinheiro para as despesas do trabalho. Não é salário.', 'Money for work expenses. It is not salary.')}><Dinheiro p={p} abre={abre} /></Dobra>}
+    </>
+  )
+}
+/** O título do desenho, a frase que o resume e o botão que leva à lista. */
+function Abertura({ titulo, frase, botao, vai, children }: { titulo: string; frase: string; botao: string; vai(): void; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+      <div className="min-w-0 flex-1 basis-96">
+        <h2 className="font-bold text-muted-foreground">{titulo}</h2>
+        <p className="mt-0.5 text-[1.375rem] leading-[1.2] font-extrabold tracking-[-0.01em] text-balance md:text-[1.75rem]">{frase}</p>
+        {children}
+      </div>
+      <Button className={cn(botaoGrande, 'max-md:hidden')} onClick={vai}>{botao}<ArrowRight aria-hidden="true" className="size-6" strokeWidth={2.6} /></Button>
     </div>
   )
 }
+/** No celular o botão vem depois do desenho. */
+const BotaoCel = ({ botao, vai }: { botao: string; vai(): void }) => (
+  <Button className={cn(botaoGrande, 'mt-5 w-full md:hidden')} onClick={vai}>{botao}<ArrowRight aria-hidden="true" className="size-6" strokeWidth={2.6} /></Button>
+)
 
 // ---------- folhas de papel ----------
 const ALTO = 50
@@ -84,21 +113,11 @@ function Bloco({ e, teto, porFolha, i, linhas2 }: { e: Etapa; teto: number; porF
 }
 
 const FORA: Record<string, LucideIcon> = { junta: Layers2, arquivada: Archive, rejeitada: X, parada: Pause, retirada: Undo2, outra: CircleHelp }
-/** "O que aconteceu com as propostas?": a estrada de uma proposta, com as folhas onde elas estão agora. */
-function Caminho({ p, abre }: { p: Perfil; abre: Abre }) {
+/** As folhas de cada situação, na mesma escala em todos os desenhos da ficha. */
+function etapas(p: Perfil, abre: Abre) {
   const pr = p.propostas!
   const r = pr.resumo
   const total = r.total ?? 0
-  const escopo = (campo(pr.escopo, pr.escopo_en) ?? '').replace(/\.$/, '') + (pr.doMandato ? t(` no mandato de ${pr.doMandato}`, ` in the ${pr.doMandato} term`) : '')
-  if (!total)
-    return (
-      <section>
-        <h2 className={h2de3}>{t('Propostas', 'Proposals')}</h2>
-        <p className="max-w-prose">{escopo || t('Nenhuma proposta registrada.', 'No proposals on record.')}</p>
-        <Fonte de={pr.fonte} atualizado={p.atualizado} className="mt-1 block" />
-      </section>
-    )
-  const porFolha = Math.min(3, ALTO / total)
   const lista = pr.lista ?? []
   const partes = (k?: string): [number, Cor][] => {
     const l = k ? lista.filter((x) => (STATUS[x.status] ? x.status : 'outra') === k) : lista
@@ -108,22 +127,44 @@ function Caminho({ p, abre }: { p: Perfil; abre: Abre }) {
     return [[autor, C.branco], [l.length - autor, ASSINOU]]
   }
   const etapa = (k: string, Icone: LucideIcon): Etapa => ({ k, n: r[k] ?? 0, partes: partes(k), nome: t(...STATUS[k].varias), Icone, vai: () => abre('propostas', { 'prop-papel': 'todas', 'prop-status': k }) })
+  const porFolha = Math.min(3, ALTO / Math.max(1, total))
+  return { r, total, partes, etapa, porFolha, teto: (l: Etapa[]) => Math.max(...l.map((x) => Math.max(x.n ? 1.4 : 0, x.n * porFolha))) + 3 }
+}
+const LegendaFolhas = ({ autor, coautor }: { autor?: number; coautor?: number }) =>
+  !!autor && !!coautor && (
+    <>
+      <Cor2 cor={C.branco} txt={t(`${num(autor)} de autoria principal`, `${num(autor)} as main author`)} />{' '}
+      <Cor2 cor={ASSINOU} txt={quantos(coautor, 'assinada junto com outros', 'assinadas junto com outros', 'co-signed with others', 'co-signed with others')} />
+    </>
+  )
+/** "O que aconteceu com as propostas?": a estrada de uma proposta, com as folhas onde elas estão agora. */
+function Caminho({ p, abre, passado, dobra }: { p: Perfil; abre: Abre; passado?: boolean; /** já está dentro de uma dobra com este título */ dobra?: boolean }) {
+  const pr = p.propostas!
+  const { r, total, partes, etapa, porFolha, teto } = etapas(p, abre)
+  const escopo = (campo(pr.escopo, pr.escopo_en) ?? '').replace(/\.$/, '') + (pr.doMandato ? t(` no mandato de ${pr.doMandato}`, ` in the ${pr.doMandato} term`) : '')
+  if (!total)
+    return (
+      <>
+        <p className="max-w-prose">{escopo ? escopo.replace(/\.?$/, '.') : t('Nenhuma proposta registrada.', 'No proposals on record.')}</p>
+        <Fonte de={pr.fonte} atualizado={p.atualizado} className="mt-1 block" />
+      </>
+    )
   const via: Etapa[] = [
     { k: 'todas', n: total, partes: partes(), nome: t('Apresentadas', 'Filed'), Icone: FileText, vai: () => abre('propostas', { 'prop-papel': 'todas' }) },
     etapa('andando', MessagesSquare), etapa('aprovada', Stamp), etapa('lei', Scale),
   ]
-  const fora = Object.keys(FORA).filter((k) => r[k]).map((k) => etapa(k, FORA[k]))
-  const teto = (l: Etapa[]) => Math.max(...l.map((x) => Math.max(x.n ? 1.4 : 0, x.n * porFolha))) + 3
   const passos = passosDaLei(p)
+  const lei = r.lei ?? 0
+  const frase =
+    quantos(total, 'proposta apresentada', 'propostas apresentadas', 'proposal filed', 'proposals filed') + '. ' +
+    (lei ? t(`${num(lei)} ${lei === 1 ? 'virou' : 'viraram'} lei.`, `${num(lei)} became law.`) : passado ? t('Nenhuma virou lei.', 'None became law.') : t('Nenhuma virou lei até agora.', 'None has become law so far.'))
+  const nota = t('Quantidade não mede qualidade: uma proposta pode mudar uma palavra ou uma lei inteira.', 'Quantity is not quality: one proposal may change a single word or a whole law.')
+  const botao = t('Ver as propostas', 'See the proposals')
+  const vai = () => abre('propostas')
   return (
     <section>
-      <h2 className={h2de3}>{t('O que aconteceu com as propostas?', 'What happened to the proposals?')}</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        <span className="mr-4">{t('Cada folha é uma proposta, onde ela está agora.', 'Each sheet is a proposal, where it stands now.')}{porFolha < 1.8 && ' ' + t('A altura mostra a quantidade.', 'Height shows how many.')}</span>
-        {!!r.autor && !!r.coautor && <Cor2 cor={C.branco} txt={t(`${num(r.autor)} de autoria principal`, `${num(r.autor)} as main author`)} />}{' '}
-        {!!r.autor && !!r.coautor && <Cor2 cor={ASSINOU} txt={quantos(r.coautor, 'assinada junto com outros', 'assinadas junto com outros', 'co-signed with others', 'co-signed with others')} />}
-      </p>
-      <ol className="mt-1 flex items-end gap-1.5 md:gap-0">
+      {dobra ? <p className="text-lg font-bold">{frase}</p> : <Abertura titulo={t('O que aconteceu com as propostas?', 'What happened to the proposals?')} frase={frase} botao={botao} vai={vai}><p className="mt-1.5 max-w-prose text-base max-md:hidden">{nota}</p></Abertura>}
+      <ol className="mt-4 flex items-end gap-1.5 md:gap-0">
         {via.map((e, i) => (
           <li key={e.k} className={cn('flex min-w-0 flex-1 items-end', i > 0 ? 'md:flex-[1_1_auto]' : 'md:flex-none')}>
             {i > 0 && <Seta verbo={passos[i - 1].verbo} titulo={passos[i - 1].titulo} fontes={[passos[i - 1].f]} className="mb-18 flex-1 text-sm max-md:hidden">{passos[i - 1].txt}</Seta>}
@@ -132,24 +173,35 @@ function Caminho({ p, abre }: { p: Perfil; abre: Abre }) {
           </li>
         ))}
       </ol>
-      {fora.length > 0 && (
-        <div className="mt-5 border-t pt-3">
-          <h3 className="text-sm font-bold text-muted-foreground">{t('Tiveram outro destino', 'Had another outcome')}</h3>
-          <ul className="grid grid-cols-4 gap-x-2.5 gap-y-4 md:flex md:gap-x-6">
-            {fora.map((e, i) => <li key={e.k} className="flex"><Bloco e={e} teto={teto(fora)} porFolha={porFolha} i={i + 4} linhas2 /></li>)}
-          </ul>
-        </div>
-      )}
-      <div className="mt-4 space-y-1 text-sm text-muted-foreground">
-        <p className="max-w-prose">{t('Quantidade não mede qualidade: uma proposta pode mudar uma palavra ou uma lei inteira.', 'Quantity is not quality: one proposal may change a single word or a whole law.')} {escopo && escopo.replace(/\.?$/, '.')}</p>
-        <p className="md:hidden">
-          <Explica titulo={t('Como uma proposta vira lei?', 'How does a proposal become law?')} fontes={passos.map((x) => x.f)} gatilho={<Button variant="outline" className="my-1 h-11">{t('Como uma proposta vira lei?', 'How does a proposal become law?')}</Button>}>
+      <div className="mt-3 text-sm text-muted-foreground">
+        <p><span className="mr-4">{t('Cada folha é uma proposta, onde ela está agora.', 'Each sheet is a proposal, where it stands now.')}{porFolha < 1.8 && ' ' + t('A altura mostra a quantidade.', 'Height shows how many.')}</span><LegendaFolhas autor={r.autor} coautor={r.coautor} /></p>
+        <p className={cn('mt-1 max-w-prose text-base text-foreground', !dobra && 'md:hidden')}>{nota}</p>
+        {escopo && <p className="mt-1 max-w-prose">{escopo.replace(/\.?$/, '.')}</p>}
+      </div>
+      {!dobra && <BotaoCel botao={botao} vai={vai} />}
+      <p className="mt-1 flex flex-wrap items-center gap-x-6">
+        <span className="md:hidden">
+          <Explica titulo={t('Como uma proposta vira lei?', 'How does a proposal become law?')} fontes={passos.map((x) => x.f)} gatilho={<button type="button" className={linkPontilhado}>{t('Como uma proposta vira lei?', 'How does a proposal become law?')}</button>}>
             {passos.map((x) => <p key={x.verbo}><b>{x.titulo}.</b> {x.txt}</p>)}
           </Explica>
-        </p>
+        </span>
         <Fonte de={pr.fonte} atualizado={p.atualizado} />
-      </div>
+      </p>
     </section>
+  )
+}
+/** As propostas que saíram da estrada: juntas a outra, arquivadas, retiradas… */
+function Fora({ p, abre }: { p: Perfil; abre: Abre }) {
+  const { r, etapa, porFolha, teto } = etapas(p, abre)
+  const fora = Object.keys(FORA).filter((k) => r[k]).map((k) => etapa(k, FORA[k]))
+  return (
+    <>
+      <ul className="grid grid-cols-4 gap-x-2.5 gap-y-4 md:flex md:gap-x-6">
+        {fora.map((e, i) => <li key={e.k} className="flex"><Bloco e={e} teto={teto(fora)} porFolha={porFolha} i={i} linhas2 /></li>)}
+      </ul>
+      <p className="mt-3 text-sm text-muted-foreground"><LegendaFolhas autor={r.autor} coautor={r.coautor} /></p>
+      <Fonte de={p.propostas!.fonte} atualizado={p.atualizado} className="mt-1 block" />
+    </>
   )
 }
 const Cor2 = ({ cor, txt }: { cor: Cor; txt: string }) => (
@@ -169,10 +221,15 @@ function Leis({ p, abre }: { p: Perfil; abre: Abre }) {
     ...(e.vetos != null ? [{ k: 'vetos', n: e.vetos, partes: (e.vetosTotais != null ? [[e.vetosTotais, C.grafite], [e.vetosParciais ?? 0, C.cinza]] : [[e.vetos, C.cinza]]) as [number, Cor][], nome: t('vetos', 'vetoes'), Icone: Undo2, vai }] : []),
   ]
   const promulgou = e.leisPromulgadasPelaCasa
+  const leis = e.leisSancionadas
+  const frase = [leis != null && quantos(leis, 'lei assinada', 'leis assinadas', 'law signed', 'laws signed'), e.vetos != null && quantos(e.vetos, 'veto', 'vetos', 'veto', 'vetoes')].filter(Boolean).join(t(' e ', ' and ')) + '.'
+  const botao = t('Ver as leis e propostas', 'See the laws and proposals')
   return (
     <section>
-      <h2 className={h2de3}>{t(`O que fez com as leis que ${c.casa} aprovou?`, `What was done with the laws ${c.casa} passed?`)}</h2>
-      <div className="mt-1 grid gap-x-14 gap-y-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
+      <Abertura titulo={t(`O que fez com as leis que ${c.casa} aprovou?`, `What was done with the laws ${c.casa} passed?`)} frase={frase} botao={botao} vai={vai}>
+        <p className="mt-1.5 max-w-prose text-base">{t('Vetar é dizer “não” a uma lei, inteira ou em parte. O número, sozinho, não diz se as decisões foram boas ou ruins.', 'To veto is to say “no” to a law, in whole or in part. The number alone does not say whether decisions were good or bad.')}</p>
+      </Abertura>
+      <div className="mt-4 grid gap-x-14 gap-y-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
       <div className="flex items-end gap-2 md:gap-6">
         <Seta verbo={t(`${c.curta} manda`, `${c.curta} sends`)} titulo={t('Assinar ou vetar', 'Sign or veto')} fontes={[c.base]} className="mb-14 text-sm">
           {t(`${Mai(c.chefe)} assina (sanciona) ou recusa (veta), no todo ou em parte. ${Mai(c.casa)} pode derrubar o veto. A regra está ${c.regra}.`, `${Mai(c.chefe)} signs or vetoes, in whole or in part. ${Mai(c.casa)} can override the veto. The rule is in ${c.regra}.`)}
@@ -181,11 +238,11 @@ function Leis({ p, abre }: { p: Perfil; abre: Abre }) {
       </div>
       <div className="space-y-1 text-sm text-muted-foreground">
         {e.vetosTotais != null && <p><Cor2 cor={C.grafite} txt={t(`${num(e.vetosTotais)} ${e.vetosTotais === 1 ? 'veto' : 'vetos'} da lei inteira`, `${num(e.vetosTotais)} ${e.vetosTotais === 1 ? 'veto' : 'vetoes'} of a whole law`)} /> <Cor2 cor={C.cinza} txt={t(`${num(e.vetosParciais ?? 0)} de uma parte`, `${num(e.vetosParciais ?? 0)} of a part`)} /></p>}
-        <p className="max-w-prose">{t('O número, sozinho, não diz se as decisões foram boas ou ruins.', 'The number alone does not say whether decisions were good or bad.')} </p>
         {!!promulgou && <p className="max-w-prose">{t(`Fora daqui: ${num(promulgou)} ${promulgou === 1 ? 'lei que' : 'leis que'} ${c.casa} publicou por conta própria.`, `Not counted here: ${num(promulgou)} ${promulgou === 1 ? 'law' : 'laws'} ${c.casa} enacted on its own.`)}</p>}
         <p className="flex flex-wrap items-center gap-x-4"><Fonte de={[...listaFontes(e.fonte), ...listaFontes(e.fontes)]} /><button type="button" onClick={vai} className="min-h-11 rounded-sm font-medium text-foreground underline decoration-current/30 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60">{t('Como contamos', 'How we count')}</button></p>
       </div>
       </div>
+      <BotaoCel botao={botao} vai={vai} />
     </section>
   )
 }
@@ -207,14 +264,15 @@ function pedaco(a: number, b: number, linhas: number) {
   return s
 }
 /** "Como votou?": um muro em que cada cubo é uma votação. */
-function Votos({ p, abre }: { p: Perfil; abre: Abre }) {
+function Votos({ p, abre, principal }: { p: Perfil; abre: Abre; principal?: boolean }) {
   const [foco, setFoco] = useState<Cat | null>(null)
   const vs = p.votacoes!
   const r = vs.resumo
   const total = r?.total ?? 0
-  const titulo = <h2 className={h2de3}>{t('Como votou?', 'How did they vote?')}</h2>
+  const botao = t('Ver os votos', 'See the votes')
+  const vai = () => abre('votacoes')
   if (!total)
-    return <section>{titulo}<p className="max-w-prose">{campo(vs.escopo, vs.escopo_en) || t('Nenhuma votação registrada.', 'No votes on record.')}</p><Fonte de={vs.fonte} atualizado={p.atualizado} className="mt-1 block" /></section>
+    return <section><p className="max-w-prose">{campo(vs.escopo, vs.escopo_en) || t('Nenhuma votação registrada.', 'No votes on record.')}</p><Fonte de={vs.fonte} atualizado={p.atualizado} className="mt-1 block" /></section>
   const linhas = Math.max(3, Math.round(Math.sqrt(total / 2)))
   const colunas = Math.ceil(total / linhas)
   let i = 0
@@ -225,7 +283,7 @@ function Votos({ p, abre }: { p: Perfil; abre: Abre }) {
   const f = 5
   return (
     <section>
-      {titulo}
+      {principal && <Abertura titulo={t('Como votou?', 'How did they vote?')} frase={t('Aparece em ', 'On record in ') + quantos(total, 'votação', 'votações', 'vote', 'votes') + '.'} botao={botao} vai={vai} />}
       <p className="mt-0.5 text-sm text-muted-foreground">{t(`Cada cubo é uma votação: ${num(total)} ao todo.`, `Each cube is one vote: ${num(total)} in all.`)}</p>
       <svg aria-hidden="true" viewBox={`-1 ${-f - 1} ${W + f + 2} ${H + f + 2}`} className="sobe mt-3 block h-auto w-full" style={{ maxWidth: colunas * 30 }}>
         <defs><pattern id="cubo" width={L} height={L} patternUnits="userSpaceOnUse"><path d="M0 .8H10" stroke="#fff" strokeOpacity=".5" strokeWidth="1.6" /><path d="M9.3 0V10" stroke="#000" strokeOpacity=".26" strokeWidth="1.4" /></pattern></defs>
@@ -251,6 +309,7 @@ function Votos({ p, abre }: { p: Perfil; abre: Abre }) {
         <p>{t('Votar Sim não é bom e votar Não não é ruim: depende do que estava em votação.', 'Voting Yes is not good and voting No is not bad: it depends on what was being voted on.')}</p>
         <Fonte de={vs.fonte} atualizado={p.atualizado} />
       </div>
+      {principal ? <BotaoCel botao={botao} vai={vai} /> : <button type="button" onClick={vai} className={linkPontilhado}>{t('Ver todos os votos', 'See all the votes')}</button>}
     </section>
   )
 }
@@ -294,8 +353,7 @@ function Total({ valor }: { valor: number }) {
 /** "Quanto usou da verba?": uma moeda vale R$ 10 mil, em toda ficha. */
 function Dinheiro({ p, abre }: { p: Perfil; abre: Abre }) {
   const g = p.gastos!
-  const titulo = <h2 className={h2de3}>{t(`Quanto usou da verba em ${g.ano}?`, `How much of the allowance was used in ${g.ano}?`)}</h2>
-  if (gastosEmConferencia(g)) return <section>{titulo}<div className="mt-2"><Gastos p={p} /></div></section>
+  if (gastosEmConferencia(g)) return <Gastos p={p} />
   const m = new Map<string, { Icone: LucideIcon; valor: number; oficiais: { tipo: string; valor: number }[] }>()
   for (const x of g.porTipo ?? []) {
     if (!x.valor) continue
@@ -311,7 +369,6 @@ function Dinheiro({ p, abre }: { p: Perfil; abre: Abre }) {
   const linhas = resto.length ? [...todos.slice(0, 6), { nome: t('Outros tipos', 'Other types'), Icone: Coins, valor: resto.reduce((s, x) => s + x.valor, 0), oficiais: resto.flatMap((x) => x.oficiais) }] : todos
   return (
     <section>
-      {titulo}
       <p className="mt-0.5 text-sm text-muted-foreground">
         <b className="text-2xl font-extrabold text-foreground tabular-nums">{dinheiroCurto(g.total)}</b> <span className="ml-1 inline-flex items-center gap-1.5"><Iso caixa="-7 -7 14 11" svg={() => cil(0, 0, 0, 5, 2, C.ouro)} className="w-6" />{t('= R$ 10 mil', '= R$ 10,000')}</span>
       </p>
@@ -345,7 +402,7 @@ function Dinheiro({ p, abre }: { p: Perfil; abre: Abre }) {
       <div className="mt-2 space-y-1 text-sm text-muted-foreground">
         <p>{t('É uma verba para as despesas do trabalho. Não é salário.', 'It is an allowance for work expenses. It is not salary.')} {t('Gastar mais ou menos não diz se o trabalho é bom.', 'Spending more or less does not say whether the work is good.')}</p>
         {g.mandatoTotal != null && <p>{t('Desde', 'Since')} {mesAno(g.desde)}: <b className="text-foreground">{dinheiroCurto(g.mandatoTotal)}</b>.</p>}
-        <p className="flex flex-wrap items-center gap-x-4"><Fonte de={g.fonte} atualizado={p.atualizado} /><button type="button" onClick={() => abre('gastos')} className="min-h-11 rounded-sm font-medium text-foreground underline decoration-current/30 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60">{t('Ver todos os gastos', 'See all the spending')}</button></p>
+        <p className="flex flex-wrap items-center gap-x-4"><Fonte de={g.fonte} atualizado={p.atualizado} /><button type="button" onClick={() => abre('gastos')} className={linkPontilhado}>{t('Ver todos os gastos', 'See all the spending')}</button></p>
       </div>
     </section>
   )

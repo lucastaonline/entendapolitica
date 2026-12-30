@@ -52,6 +52,14 @@ export function TodasAsFontes({ l, titulo, children }: { l: Fonte[]; titulo?: st
   return (
     <section id="fontes" className="mt-10 max-w-3xl scroll-mt-20">
       <h2 className="text-xl font-extrabold tracking-tight">{titulo ?? t('Todas as fontes desta página', 'All the sources on this page')}</h2>
+      <ListaFontes l={l} />
+      {children}
+    </section>
+  )
+}
+export function ListaFontes({ l }: { l: Fonte[] }) {
+  return (
+    <>
       {idioma.en && !!l.length && <p className="mt-1 text-sm text-muted-foreground">Most sources are in Portuguese.</p>}
       <ul className="mt-1 divide-y">
         {l.map((f) => (
@@ -61,7 +69,6 @@ export function TodasAsFontes({ l, titulo, children }: { l: Fonte[]; titulo?: st
           </li>
         ))}
       </ul>
-      {children}
-    </section>
+    </>
   )
 }

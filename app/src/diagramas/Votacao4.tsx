@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { cn } from 'cn'
 import { Externo, Fonte } from '@/componentes/basico'
+import { linkPontilhado } from '@/componentes/Dobra'
 import { Hemiciclo } from '@/componentes/Hemiciclo'
 import { LinkVotacao } from '@/componentes/Votacoes'
 import { useDados } from '@/lib/dados'
@@ -11,32 +12,40 @@ import type { Catalogo, Fonte as TipoFonte, Gente, Placar } from '@/lib/tipos'
 import { casaCurta, nomeVoto, partesPlacar, resultado, type Casa, type Cat } from '@/lib/votos'
 import { Parada, Setas } from './Caminho'
 import { casaCamara, casaSenado, constituicaoLivro, folhaLei, palacioPlanalto } from './modelosPoderes'
-import { constituicao, Iso } from './pecas'
+import { constituicao, Explica, Iso } from './pecas'
 import { alturaTorre, legendaMinimo, Pilhas, torre } from './Pilhas'
 
 // ---------- quantos votos ----------
-type PropsContagem = {
-  placar: Placar; /** quantas pessoas a Casa tem: dá a escala das torres */ total: number; minimo?: number
-  pessoas: Gente[]; cor(p: Gente): string; cat: Cat | ''; escolhe(c: Cat): void
-  H?: 'h2' | 'h3'; id?: string; children?: ReactNode
-}
-/** As torres de votos, com a placa do mínimo quando ele é conhecido, e cada pessoa no seu lugar. */
-export function Contagem({ placar, total, minimo, pessoas, cor, cat, escolhe, H = 'h3', id, children }: PropsContagem) {
+/** As torres de votos, com a placa do mínimo quando ele é conhecido. */
+export function Torres({ placar, total, minimo, cat, escolhe }: { placar: Placar; /** quantas pessoas a Casa tem: dá a escala */ total: number; minimo?: number; cat: Cat | ''; escolhe(c: Cat): void }) {
   const partes = useMemo(() => partesPlacar(placar), [placar])
-  const toque = t('Toque num ponto para ver quem é.', 'Tap a dot to see who it is.')
+  if (!partes.length) return null
   return (
-    <section id={id} className="-mx-4 mt-5 scroll-mt-4 bg-secondary px-4 pt-4 pb-5 sm:-mx-8 sm:px-8">
-      <H className="text-lg font-extrabold">{t('Quantos votos teve?', 'How many votes were there?')}</H>
-      <p className="text-sm text-muted-foreground">{t('Cada cubo é um voto. Cada ponto é uma pessoa.', 'Each cube is one vote. Each dot is a person.')} <span className="max-sm:hidden">{toque}</span></p>
-      <div className="mt-2 grid items-end gap-x-6 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)] [--palco-2:var(--muted)] [--palco-suave:var(--muted-foreground)] [--palco-texto:var(--foreground)]">
-        {partes.length > 0 && <Pilhas partes={partes} total={total} minimo={minimo} toca={escolhe} ligado={cat} largura="w-[4.6rem]" className="gap-x-1 sm:max-w-80" />}
-        {pessoas.length > 2 && <Hemiciclo className="mx-auto w-full max-w-md min-w-0" enxuto={pessoas.length < 20} pessoas={pessoas} cor={cor} rotulo={t('Voto de cada pessoa', 'Each person’s vote')} centro={<p className="text-sm text-muted-foreground sm:hidden">{toque}</p>} />}
-      </div>
-      <div className="mt-2 max-w-prose space-y-1 text-sm text-muted-foreground sm:mt-4">
-        {minimo && <p className="font-bold text-foreground">{legendaMinimo(minimo)}</p>}
-        {children}
-      </div>
-    </section>
+    <div>
+      <Pilhas partes={partes} total={total} minimo={minimo} toca={escolhe} ligado={cat} largura={partes.length > 4 ? 'w-[4.2rem]' : partes.length > 3 ? 'w-[4.75rem]' : 'w-24'} className={partes.length > 4 ? 'gap-x-0.5' : 'gap-x-1'} />
+      <p className="mt-2 text-center text-sm text-muted-foreground">{t('Cada cubo é um voto.', 'Each cube is one vote.')} {!!minimo && legendaMinimo(minimo)}</p>
+    </div>
+  )
+}
+/** Cada pessoa no seu lugar, com a cor do voto. */
+export function Plenario({ pessoas, cor }: { pessoas: Gente[]; cor(p: Gente): string }) {
+  if (pessoas.length < 3) return null
+  return (
+    <div className="mb-6 [--palco-2:var(--muted)] [--palco-suave:var(--muted-foreground)] [--palco-texto:var(--foreground)]">
+      <Hemiciclo className="mx-auto w-full max-w-lg min-w-0" enxuto={pessoas.length < 20} pessoas={pessoas} cor={cor} rotulo={t('Voto de cada pessoa', 'Each person’s vote')} centro={<p className="mx-auto max-w-72 text-sm text-balance sm:max-w-36 text-muted-foreground">{t('Cada ponto é uma pessoa. Toque para ver quem é.', 'Each dot is a person. Tap to see who it is.')}</p>} />
+    </div>
+  )
+}
+/** "O que é PEC?": o tipo da proposta, explicado onde a sigla aparece. */
+export function OQueE({ sigla, casa }: { sigla?: string; casa: Casa }) {
+  const tipo = tipoDe(sigla, casa) ?? tipoLocal(sigla, undefined, 'federal')
+  const letras = /^[A-Z]+/.exec((sigla ?? '').toUpperCase())?.[0]
+  if (!tipo || !letras) return null
+  const titulo = t(`O que é ${letras}?`, `What is a ${letras}?`)
+  return (
+    <Explica titulo={titulo} fontes={tipo.fontes} gatilho={<button type="button" className={linkPontilhado}>{titulo}</button>}>
+      <p><b>{tipo.nome[0].toUpperCase() + tipo.nome.slice(1)}.</b> {tipo.oque}</p>
+    </Explica>
   )
 }
 

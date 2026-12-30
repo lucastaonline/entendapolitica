@@ -10,9 +10,11 @@ export const glossario = (): Fonte => ({ veiculo: 'Congresso Nacional', titulo: 
  * O que é cada tipo de proposta fora do caminho comum do Congresso: o das Assembleias, o das Câmaras Municipais e os pedidos.
  * Textos, siglas e fontes do site atual (V.tipoProposta, js/votacoes.js). Sem tipo conhecido, não se diz nada.
  */
-export function tipoLocal(sigla: string | undefined, texto: string | undefined, nivel: 'federal' | 'estadual' | 'municipal'): Explicado | null {
+export function tipoLocal(sigla: string | undefined, texto: string | undefined, nivel: 'federal' | 'estadual' | 'municipal', /** o texto só vale quando começa dizendo o que é */ comeco?: boolean): Explicado | null {
   const s = (/^\s*([A-Za-zÇç.*]+)/.exec(sigla ?? '')?.[1] ?? '').replace(/\./g, '').toUpperCase()
-  const d = norm((texto ?? '').slice(0, 160))
+  const inteiro = norm((texto ?? '').slice(0, 160))
+  const d = comeco && !/^\W*(projeto|proposta|emenda|veto|redacao)/.test(inteiro) ? '' : inteiro
+  const lei = /lei organica/.test(inteiro) && !/projeto de lei|\bpl[a-z]? /.test(inteiro)
   const est = nivel === 'estadual'
   const chefe = est ? t('o governador', 'the governor') : t('o prefeito', 'the mayor')
   const casa = est ? t('a Assembleia', 'the state legislature') : t('a Câmara Municipal', 'the city council')
@@ -20,9 +22,9 @@ export function tipoLocal(sigla: string | undefined, texto: string | undefined, 
   const f = (nome: string, oque: string, ...fontes: Fonte[]): Explicado => ({ nome, oque, fontes: [...fontes, glossario()] })
   if (/^(REQ|RQS|RQ|REQS)$/.test(s)) return f(t('um requerimento', 'a request'), t('Um pedido feito à Casa, como votar com urgência ou adiar uma votação.', 'A request made to the house, such as voting urgently or postponing a vote.'))
   if (nivel === 'federal') return null
-  if (s === 'PEC' || (/emenda (a|à) constituicao|emenda constitucional/.test(d) && !/lei organica/.test(d)))
+  if ((s === 'PEC' && est) || (est && /emenda (a|à) constituicao|emenda constitucional/.test(d) && !/lei organica/.test(d)))
     return f(t('uma mudança na Constituição do estado', 'a change to the state’s constitution'), t('Ela é a lei mais importante do estado.', 'It is the most important law of the state.'), constituicao('art. 25', 'cada estado tem a sua Constituição', 'each state has its own constitution'))
-  if (/^(PELO|PELOM|ELO|PELOA|PEMLO)$/.test(s) || /emenda (a|à) lei organica/.test(d))
+  if (/^(PELO|PELOM|ELO|PELOA|PEMLO)$/.test(s) || /emenda (a|à) lei organica/.test(d) || (!est && lei && /^(PEC|PEL|PRELO|PELOL|EMD|EME|EMEND|EMEN|EA|EMM|EMMD)$/.test(s)))
     return f(t('uma mudança na Lei Orgânica', 'a change to the city’s Organic Law'), t('Ela é como a Constituição da cidade.', 'It is like the city’s constitution.'), constituicao('art. 29', 'a Lei Orgânica de cada município', 'each city’s Organic Law'))
   if (/^(VET|VETO|VT|VTP|VPA|VTT)$/.test(s) || /^veto\b/.test(d))
     return f(t('um veto', 'a veto'), t(

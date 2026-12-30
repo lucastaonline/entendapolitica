@@ -1,20 +1,24 @@
-import { semMovimento } from '@/lib/leitura'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Abas } from '@/componentes/Abas'
 import { Carregando, Externo, Falhou, Fonte, Ir, OutraAba } from '@/componentes/basico'
+import { abreDobra, Dobra, SaberMais } from '@/componentes/Dobra'
 import { useDados } from '@/lib/dados'
 import { corta, data, dataLonga, hora, norm, num } from '@/lib/formato'
+import { fraseVoto } from '@/lib/fraseVoto'
 import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import { motivo } from '@/lib/motivos'
 import type { Fonte as TFonte, Gente, Orientacao, Placar, Votacao } from '@/lib/tipos'
 import { url } from '@/lib/urls'
-import { casaCurta, casaNome, CATS, categoria, catVoto, COR, fontesNominal, fontesOrientacao, nomeVoto, quorum, resultado, TOTAL, type Cat, type Casa } from '@/lib/votos'
+import { casaCurta, casaNome, CATS, categoria, catVoto, COR, fontesNominal, fontesOrientacao, nomeVoto, quorum, TOTAL, type Cat, type Casa } from '@/lib/votos'
+import { Primeira } from './Primeira'
 import { corDe, nomePartido, Quem, useQuem, type Eleitor } from './Quem'
 
 const carrega4 = () => import('@/diagramas/Votacao4')
-const Contagem = lazy(() => carrega4().then((m) => ({ default: m.Contagem })))
+const Torres = lazy(() => carrega4().then((m) => ({ default: m.Torres })))
+const Plenario = lazy(() => carrega4().then((m) => ({ default: m.Plenario })))
+const OQueE = lazy(() => carrega4().then((m) => ({ default: m.OQueE })))
 const Colunas = lazy(() => carrega4().then((m) => ({ default: m.Colunas })))
 const CaminhoLei = lazy(() => carrega4().then((m) => ({ default: m.CaminhoLei })))
 
@@ -45,12 +49,11 @@ export function useAbas(pagina?: boolean) {
     setVisto(pede)
     if (daPagina) setAba(daPagina)
   }
-  const alvo = useRef<HTMLDivElement>(null)
   const mostra = (a: Aba, rola?: boolean) => {
     setAba(a)
-    if (rola) alvo.current?.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' })
+    if (rola) abreDobra('votos')
   }
-  return { aba, mostra, alvo, pede }
+  return { aba, mostra, pede, dentro: !!daPagina }
 }
 export const itensAbas = () => [['pessoas', t('Por pessoa', 'By person')], ['partidos', t('Por partido', 'By party')]] as const
 
@@ -80,7 +83,7 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
   // o rosto e a página de cada um vêm da lista de quem está em exercício hoje
   const { dado: hoje } = useDados<{ membros: Gente[] }>(d && `${casa}.json`)
   const f = useQuem()
-  const { aba, mostra, alvo, pede } = useAbas(pagina)
+  const { aba, mostra, pede, dentro } = useAbas(pagina)
 
   const gente = useMemo<Eleitor[]>(() => {
     const agora = hoje && new Map(hoje.membros.map((p) => [p.id, p]))
@@ -119,7 +122,7 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
 
   const H = pagina ? 'h2' : 'h3'
   const ancora = (x: string) => (pagina ? x : undefined)
-  const r = resultado(d.resultado, d.descricao)
+  const frase = fraseVoto(d, casa)
   const q = quorum(d, casa)
   const c = categoria(d.categoria)
   const faltou = casa === 'camara' ? TOTAL.camara - d.placar.total : 0
@@ -135,106 +138,113 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
   }
   return (
     <div className="px-4 pb-10 sm:px-8">
-      <header id={ancora('o-que')} className={'scroll-mt-4 pt-6 sm:pt-8' + (pagina ? '' : ' min-h-26 pr-11 sm:min-h-0 sm:pr-22')}>
-        <p className="text-sm text-muted-foreground">
-          {casaNome(casa)}.{' '}
-          {d.hora
-            ? t(`Votação nominal no Plenário em ${dataLonga(d.data)}, às ${hora(d.hora)}.`, `Roll-call vote in the full house on ${dataLonga(d.data)}, at ${hora(d.hora)}.`)
-            : t(`Votação nominal no Plenário em ${dataLonga(d.data)}.`, `Roll-call vote in the full house on ${dataLonga(d.data)}.`)}
-        </p>
-        <Titulo className="mt-1 text-2xl leading-tight font-extrabold">
-          {d.proposta?.sigla ? <span lang="pt-BR">{d.proposta.sigla}</span> : t('Votação no Plenário', 'Vote in the full house')}: {r.txt.toLowerCase()}
-        </Titulo>
-      </header>
-      {d.proposta?.ementa && (
-        <p className="mt-3 max-w-prose leading-relaxed">
-          <Longo txt={d.proposta.ementa} />
-          <span className="mt-0.5 block text-sm text-muted-foreground">{t('Texto oficial (ementa)', 'Official summary (ementa, in Portuguese)')}</span>
-        </p>
-      )}
-      <p className="mt-3 max-w-prose text-[0.9375rem]">
-        <span lang="pt-BR">{d.descricao}</span>
-        <span className="mt-0.5 block text-sm text-muted-foreground">{t('Descrição oficial da votação', 'Official description of the vote (in Portuguese)')}</span>
-      </p>
-      {pedaco && (
-        <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-          {t(
-            'Nesta votação, um pedaço do texto foi votado sozinho (um destaque): quem votou “Sim” queria que ele continuasse na proposta; quem votou “Não” queria tirá-lo.',
-            'In this vote, one piece of the text was voted on separately: those who voted “Yes” wanted it to stay in the proposal; those who voted “No” wanted to take it out.',
-          )}
-        </p>
-      )}
+      <Primeira
+        Titulo={Titulo} H={H} pagina={pagina} sigla={d.proposta?.sigla} frase={frase} texto={d.proposta?.ementa}
+        quando={`${casaNome(casa)}, ${dataLonga(d.data)}`}
+        registro={<p className="mt-3 max-w-prose leading-snug"><span lang="pt-BR">“{d.descricao}”</span><span className="block text-sm text-muted-foreground">{t('Descrição oficial da votação', 'Official description of the vote (in Portuguese)')}</span></p>}
+        oque={<Suspense>{d.proposta?.sigla && <OQueE sigla={d.proposta.sigla} casa={casa} />}</Suspense>}
+        torres={<Suspense fallback={<div className="h-60" />}><Torres placar={d.placar} total={TOTAL[casa]} minimo={d.quorum?.minimoSim} cat={f.voto} escolhe={escolhe} /></Suspense>}
+        fontes={<Fonte de={fontes} atualizado={d.atualizado} className="text-base" />}
+        aviso={d.aviso && t(
+          `Atenção: a descrição oficial traz um placar (${simNao(d.aviso.oficial)}) diferente da soma dos votos de cada um, publicada pela própria Casa (${simNao(d.aviso.contado)}). Mostramos os dois; o placar daqui e a lista abaixo são os votos de cada um.`,
+          `Note: the official description shows a count (${simNao(d.aviso.oficial)}) that is different from the sum of each member’s vote, published by the house itself (${simNao(d.aviso.contado)}). We show both; the count here and the list below are the individual votes.`,
+        )}
+      />
 
-      <Suspense fallback={<div className="h-96" />}>
-        <Contagem id={ancora('resultado')} H={H} placar={d.placar} total={TOTAL[casa]} minimo={d.quorum?.minimoSim} pessoas={noPlenario} cor={corDe} cat={f.voto} escolhe={escolhe}>
-          <p>{q ? q.txt : t('Os dados oficiais não dizem quantos votos “Sim” esta votação precisava.', 'The official data does not say how many “Yes” votes this one needed.')} {q && <Fonte de={q.fontes} />}</p>
-          {outros.length > 0 && <p>{t('Em “Outro”: ', 'In “Other”: ')}{outros.map(([x, n]) => `${minuscula(x)} (${num(n)})`).join('; ')}.</p>}
-          {faltou > 0 && (
+      <SaberMais>
+        <Dobra id="votos" H={H} aberta={dentro || !!(f.voto || f.partido || f.uf || f.nome)} titulo={t('Quem votou o quê?', 'Who voted for what?')} dica={t('Procure uma pessoa ou veja cada partido.', 'Look for a person or see each party.')}>
+          <Suspense fallback={<div className="h-64" />}><Plenario pessoas={noPlenario} cor={corDe} /></Suspense>
+          <Abas itens={itensAbas()} atual={aba} muda={mostra} rotulo={t('Ver os votos', 'See the votes')} ids={{ pessoas: pagina ? 'quem' : 'votos-pessoas', partidos: pagina ? 'partidos' : 'votos-partidos' }}>
+            {aba === 'pessoas' ? (
+              <Quem
+                gente={gente}
+                f={f}
+                comUf
+                intro={
+                  casa === 'camara'
+                    ? t('Todos que registraram voto. Toque numa pessoa para ver quem é.', 'Everyone who registered a vote. Tap a person to see who they are.')
+                    : t('Os 81 senadores da época, com o voto ou o motivo de não terem votado. Toque numa pessoa para ver quem é.', 'The 81 senators at the time, with their vote or the reason they did not vote. Tap a person to see who they are.')
+                }
+              />
+            ) : (
+              <Suspense fallback={<Carregando />}>
+                <Colunas partidos={partidos} a={casa === 'camara' ? 3 : 2} pedidos={temPedido ? pedidos : undefined} toca={(s) => { f.escolhe({ partido: s, voto: '' }); mostra('pessoas', true) }}>
+                  <p className="mt-4 max-w-prose text-sm text-muted-foreground">
+                    {t('O partido é o que a pessoa tinha no dia da votação.', 'The party is the one each person belonged to on the day of the vote.')}{' '}
+                    {!temPedido && t('Para esta votação, a Casa não publicou orientações.', 'For this vote, the house did not publish any orientations.')}
+                  </p>
+                </Colunas>
+                {temPedido && <Orientacoes l={d.orientacoes!} casa={casa} H={pagina ? 'h3' : 'h4'} id={ancora('orientacoes')} />}
+              </Suspense>
+            )}
+          </Abas>
+        </Dobra>
+
+        <Dobra id="texto-oficial" H={H} titulo={t('O que diz o texto oficial?', 'What does the official text say?')} dica={t('As palavras da Casa, inteiras, e os links dela.', 'The house’s own words, in full, and its links.')}>
+          <div className="max-w-prose space-y-3">
+            {d.proposta?.ementa && (
+              <p className="leading-relaxed">
+                <Longo txt={d.proposta.ementa} />
+                <span className="mt-0.5 block text-sm text-muted-foreground">{t('Texto oficial (ementa)', 'Official summary (ementa, in Portuguese)')}</span>
+              </p>
+            )}
+            <p className="leading-relaxed">
+              <span lang="pt-BR">{d.descricao}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{t('Descrição oficial da votação', 'Official description of the vote (in Portuguese)')}</span>
+            </p>
+            <p className="flex flex-wrap gap-x-5 *:inline-block *:py-2.5">
+              <Externo href={d.url}>{casa === 'senado' ? t('Ver esta votação no site do Senado', 'See this vote on the Senate website') : t('Ver esta votação no site da Câmara', 'See this vote on the Chamber of Deputies website')}</Externo>
+              {d.proposta?.url && <Externo href={d.proposta.url}>{t('Ver a proposta', 'See the proposal')}</Externo>}
+            </p>
+            {casa === 'camara' && d.url.includes('presenca-comissoes') && (
+              <p className="text-sm text-muted-foreground">{t('No site da Câmara, escolha esta votação na lista da sessão.', 'On the Chamber’s website, choose this vote in the session’s list.')}</p>
+            )}
+          </div>
+        </Dobra>
+
+        <Dobra id="como-funciona" H={H} titulo={t('Como funciona esta votação?', 'How does this vote work?')} dica={t('Quantos votos eram precisos e quem não votou.', 'How many votes were needed and who did not vote.')}>
+          <div className="max-w-prose space-y-3 leading-relaxed">
+            <p><b>{c.nome}.</b> {c.explica} <Fonte de={c.fontes} /></p>
+            {pedaco && (
+              <p>
+                {t(
+                  'Nesta votação, um pedaço do texto foi votado sozinho (um destaque): quem votou “Sim” queria que ele continuasse na proposta; quem votou “Não” queria tirá-lo.',
+                  'In this vote, one piece of the text was voted on separately: those who voted “Yes” wanted it to stay in the proposal; those who voted “No” wanted to take it out.',
+                )}
+              </p>
+            )}
+            <p>{q ? q.txt : t('Os dados oficiais não dizem quantos votos “Sim” esta votação precisava.', 'The official data does not say how many “Yes” votes this one needed.')} {q && <Fonte de={q.fontes} />}</p>
+            {outros.length > 0 && <p>{t('Em “Outro”: ', 'In “Other”: ')}{outros.map(([x, n]) => `${minuscula(x)} (${num(n)})`).join('; ')}.</p>}
+            {faltou > 0 && (
+              <p>
+                {t(
+                  `Não registraram voto: ${num(faltou)}. A Câmara publica só quem registrou voto. Quem não registrou pode estar ausente, de licença, em missão oficial ou ter outro motivo.`,
+                  `Did not register a vote: ${num(faltou)}. The Chamber only publishes who registered a vote. Those who did not may have been absent, on leave, on an official mission or had another reason.`,
+                )}
+              </p>
+            )}
+            <NotaVoto obstrucao={!!d.placar['Obstrução']} />
             <p>
-              {t(
-                `Não registraram voto: ${num(faltou)}. A Câmara publica só quem registrou voto. Quem não registrou pode estar ausente, de licença, em missão oficial ou ter outro motivo.`,
-                `Did not register a vote: ${num(faltou)}. The Chamber only publishes who registered a vote. Those who did not may have been absent, on leave, on an official mission or had another reason.`,
-              )}
+              {d.hora
+                ? t(`Foi uma votação nominal (com o nome de cada um) no Plenário, em ${dataLonga(d.data)}, às ${hora(d.hora)}.`, `It was a roll-call vote (with each name) in the full house on ${dataLonga(d.data)}, at ${hora(d.hora)}.`)
+                : t(`Foi uma votação nominal (com o nome de cada um) no Plenário, em ${dataLonga(d.data)}.`, `It was a roll-call vote (with each name) in the full house on ${dataLonga(d.data)}.`)}
+              {d.presidente && <> {t('Quem presidia a sessão: ', 'Presiding over the session: ')}{d.presidente}.</>}
             </p>
-          )}
-          {d.presidente && <p>{t('Quem presidia a sessão: ', 'Presiding over the session: ')}{d.presidente}.</p>}
-          {d.aviso && (
-            <p className="text-foreground">
-              {t(
-                `Atenção: a descrição oficial traz um placar (${simNao(d.aviso.oficial)}) diferente da soma dos votos de cada um, publicada pela própria Casa (${simNao(d.aviso.contado)}). Mostramos os dois; o placar acima e a lista abaixo são os votos de cada um.`,
-                `Note: the official description shows a count (${simNao(d.aviso.oficial)}) that is different from the sum of each member’s vote, published by the house itself (${simNao(d.aviso.contado)}). We show both; the count above and the list below are the individual votes.`,
-              )}
-            </p>
-          )}
-        </Contagem>
-        <p className="mt-5 max-w-prose text-sm text-muted-foreground"><b className="text-foreground">{c.nome}.</b> {c.explica} <Fonte de={c.fontes} /></p>
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <Externo href={d.url}>{casa === 'senado' ? t('Ver esta votação no site do Senado', 'See this vote on the Senate website') : t('Ver esta votação no site da Câmara', 'See this vote on the Chamber of Deputies website')}</Externo>
-          {d.proposta?.url && <Externo href={d.proposta.url}>{t('Ver a proposta', 'See the proposal')}</Externo>}
-        </p>
-        {casa === 'camara' && d.url.includes('presenca-comissoes') && (
-          <p className="mt-1 text-sm text-muted-foreground">{t('No site da Câmara, escolha esta votação na lista da sessão.', 'On the Chamber’s website, choose this vote in the session’s list.')}</p>
-        )}
+          </div>
+        </Dobra>
+
         {d.proposta?.sigla && (
-          <section className="mt-6">
-            <H className="text-lg font-extrabold">{t('Por onde a proposta passa?', 'Where does the proposal go?')}</H>
-            <CaminhoLei sigla={d.proposta.sigla} url={d.proposta.url} casa={casa} id={id} />
-          </section>
+          <Dobra id="caminho" H={H} titulo={t('Por onde a proposta passa?', 'Where does the proposal go?')} dica={t('O caminho até valer, com as outras votações dela.', 'The path until it applies, with its other votes.')}>
+            <Suspense fallback={<div className="h-60" />}><CaminhoLei sigla={d.proposta.sigla} url={d.proposta.url} casa={casa} id={id} /></Suspense>
+          </Dobra>
         )}
-      </Suspense>
 
-      <div ref={alvo} className="mt-8 scroll-mt-4">
-        <H className="mb-1 text-lg font-extrabold">{t('Quem votou o quê?', 'Who voted for what?')}</H>
-        <Abas itens={itensAbas()} atual={aba} muda={mostra} rotulo={t('Ver os votos', 'See the votes')} ids={{ pessoas: pagina ? 'quem' : 'votos-pessoas', partidos: pagina ? 'partidos' : 'votos-partidos' }}>
-          {aba === 'pessoas' ? (
-            <Quem
-              gente={gente}
-              f={f}
-              comUf
-              intro={
-                casa === 'camara'
-                  ? t('Todos que registraram voto. Toque numa pessoa para ver quem é.', 'Everyone who registered a vote. Tap a person to see who they are.')
-                  : t('Os 81 senadores da época, com o voto ou o motivo de não terem votado. Toque numa pessoa para ver quem é.', 'The 81 senators at the time, with their vote or the reason they did not vote. Tap a person to see who they are.')
-              }
-            />
-          ) : (
-            <Suspense fallback={<Carregando />}>
-              <Colunas partidos={partidos} a={casa === 'camara' ? 3 : 2} pedidos={temPedido ? pedidos : undefined} toca={(s) => { f.escolhe({ partido: s, voto: '' }); mostra('pessoas', true) }}>
-                <p className="mt-4 max-w-prose text-sm text-muted-foreground">
-                  {t('O partido é o que a pessoa tinha no dia da votação.', 'The party is the one each person belonged to on the day of the vote.')}{' '}
-                  {!temPedido && t('Para esta votação, a Casa não publicou orientações.', 'For this vote, the house did not publish any orientations.')}
-                </p>
-              </Colunas>
-              {temPedido && <Orientacoes l={d.orientacoes!} casa={casa} H={pagina ? 'h3' : 'h4'} id={ancora('orientacoes')} />}
-            </Suspense>
-          )}
-        </Abas>
-      </div>
-
-      <div id={ancora('fontes')} className="mt-8 max-w-prose scroll-mt-4 space-y-2 border-t pt-4 text-sm text-muted-foreground">
-        <NotaVoto obstrucao={!!d.placar['Obstrução']} />
-        {pagina ? <Fontes l={fontes} atualizado={d.atualizado} /> : <p><Fonte de={fontes} atualizado={d.atualizado} /></p>}
-      </div>
+        {pagina && (
+          <Dobra id="fontes" H={H} titulo={t('De onde vêm estes dados?', 'Where does this data come from?')} dica={t('Todas as fontes, uma por uma.', 'All the sources, one by one.')}>
+            <div className="max-w-prose space-y-2 text-sm text-muted-foreground"><Fontes l={fontes} atualizado={d.atualizado} /></div>
+          </Dobra>
+        )}
+      </SaberMais>
     </div>
   )
 }
@@ -242,7 +252,7 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
 export function Fontes({ l, atualizado }: { l: TFonte[]; atualizado?: string }) {
   return (
     <>
-      <h2 className="pt-2 text-lg font-extrabold text-foreground">{t('Todas as fontes desta página', 'All the sources on this page')}</h2>
+      <h3 className="text-base font-bold text-foreground">{t('Todas as fontes desta página', 'All the sources on this page')}</h3>
       <ul>
         {l.map((x) => (
           <li key={x.url}>

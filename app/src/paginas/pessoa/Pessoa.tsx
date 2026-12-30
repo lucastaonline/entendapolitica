@@ -1,34 +1,36 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
-import { FileText, History, UserRound, Vote, Wallet } from 'lucide-react'
+import { ArrowRight, FileText, History, UserRound, Vote, Wallet } from 'lucide-react'
 import { cn } from 'cn'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Aviso, Carregando, Externo, Falhou, Fonte, Ir } from '@/componentes/basico'
 import { Fatos } from '@/componentes/Gaveta'
-import { Folha, h2de3, Palco, seletorNoPalco } from '@/componentes/Palco'
+import { botaoGrande, Dobra, fraseGrande, SaberMais } from '@/componentes/Dobra'
+import { Folha, Palco, seletorNoPalco } from '@/componentes/Palco'
 import { constituicao } from '@/diagramas/pecas'
 import { useCabeca } from '@/lib/cabeca'
 import { listaFontes } from '@/lib/gente'
 import type { Achado } from '@/lib/gente'
 import { campo, frase, t } from '@/lib/idioma'
-import { data, dataLonga, hoje, idade, nomeUf, num, partido } from '@/lib/formato'
-import { oQueFazCargo } from '@/lib/cargos'
+import { data, dataLonga, doEstado, hoje, idade, nomeUf, num, partido } from '@/lib/formato'
+import { esfera, oQueFazCargo, trabalho } from '@/lib/cargos'
 import { fatos, type Fato, type Secao } from '@/lib/fatos'
 import { dentro, perfilDeHoje, resumoDe, todasAsFontes, usePessoa, useVista, type Vazio } from '@/lib/pessoa'
 import { cargoLugar, fontesItem, periodoT, resultadoT, rotuloT, useHistoria, type Historia, type MandatoT } from '@/lib/trajetoria'
 import { useTrilha } from '@/lib/trilha'
 import { url, useMonta, useTrocaParams } from '@/lib/urls'
 import type { Perfil } from '@/lib/tipos'
-import { OndeVer, SemDados } from './OndeVer'
+import { OndeVer, SemDados, temOndeVer } from './OndeVer'
 import { Comissoes, Gastos } from './Outros'
 import { LeisAssinadas, Propostas } from './Propostas'
-import { Topo, TodasAsFontes } from './Topo'
+import { ListaFontes, Topo } from './Topo'
 import { useDaPessoa, useSemNome } from './cabecalho'
 import { Trajetoria } from './Trajetoria'
 import { VotosDaPessoa } from './Votos'
 const Resumo4 = lazy(() => import('@/diagramas/Resumo4'))
+const Mais4 = lazy(() => import('@/diagramas/Resumo4').then((m) => ({ default: m.Mais4 })))
 const Stf = lazy(() => import('./Stf'))
 const Eleito26 = lazy(() => import('./Eleito26'))
 
@@ -252,6 +254,10 @@ export function Completo({ base, a }: { base: Perfil; a: Achado }) {
   const faz = oQueFazCargo(p)
   const m = a.ministerio
   const hojeNaoPassado = !md
+  const trab = trabalho(p)
+  const temDesenho = !min && !!(p.propostas?.resumo.total || p.votacoes?.resumo?.total || p.executivo?.leisSancionadas != null || p.executivo?.vetos != null)
+  const cidade = typeof p.municipio === 'object' ? p.municipio : undefined
+  const lugar = cidade?.ibge ? { nome: t(`Ver a política de ${cidade.nome}`, `See politics in ${cidade.nome}`), para: url.cidade(cidade.ibge) } : p.uf && esfera(p.tipo) === 'estado' ? { nome: t(`Ver a política ${doEstado(p.uf)}`, `See politics in ${nomeUf(p.uf)}`), para: url.estado(p.uf) } : { nome: t('Ver quem governa o Brasil', 'See who governs Brazil'), para: url.brasil() }
   useDaPessoa({ ...base, pasta: min && m ? campo(m.ministerio, m.ministerio_en) : undefined }, md && h ? { cargo: cargoLugar(md, base.genero, h.arq), periodo: periodoT(md) } : undefined, !proximo)
   if (proximo) return <Suspense fallback={<Esperando />}><Eleito26 id={base.id} de={base} /></Suspense>
   return (
@@ -273,48 +279,50 @@ export function Completo({ base, a }: { base: Perfil; a: Achado }) {
           <>
             <TabsContent value="sobre" className="text-[0.9375rem]">
               {hojeNaoPassado && p.avisoLista && <Aviso className="mb-6">{frase('aviso', p.avisoLista, p.avisoLista_en)}</Aviso>}
-              {!min && <div className="mb-10 empty:hidden"><Suspense fallback={<div className="h-96" />}><Resumo4 p={p} abre={vai} /></Suspense></div>}
+              {trab && <p className={cn(fraseGrande, 'max-w-4xl')}>{trab}</p>}
               {min && m && (
-                <section className="mb-8 max-w-3xl">
-                  <h2 className={h2de3}>{t('O que o ministério faz', 'What the ministry does')}</h2>
-                  <p className="mt-1 max-w-prose text-base">{campo(m.oQueFaz, m.oQueFaz_en)}</p>
-                  {m.nota && <p className="mt-1 max-w-prose text-muted-foreground">{campo(m.nota, m.nota_en)}</p>}
+                <section className="mt-6 max-w-3xl">
+                  <h2 className="font-bold text-muted-foreground">{t('O que o ministério faz', 'What the ministry does')}</h2>
+                  <p className="mt-0.5 max-w-prose text-lg leading-snug font-semibold md:text-xl">{campo(m.oQueFaz, m.oQueFaz_en)}</p>
+                  {m.nota && <p className="mt-2 max-w-prose text-base text-muted-foreground">{campo(m.nota, m.nota_en)}</p>}
                 </section>
               )}
-              <div className={cn('grid gap-x-14 gap-y-8', p.comissoes?.length ? 'lg:grid-cols-[1.15fr_1fr]' : 'max-w-3xl')}>
-                <section>
-                  <h2 className={h2de3}>{md ? t('Este mandato', 'This term') : t('Quem é', 'Who they are')}</h2>
-                  <Fatos lista={md && h ? fatosDoMandato(p, md, h) : fatos(p).filter((x) => !x.tempo || x.nota || !p.mandato?.fim)} className="mt-1" />
-                  {hojeNaoPassado && <Contato p={p} className="mt-3 border-t pt-2" />}
-                </section>
+              {temDesenho && <div className="mt-7 md:mt-8"><Suspense fallback={<div className="h-96" />}><Resumo4 p={p} abre={vai} passado={!!md} /></Suspense></div>}
+              {!temDesenho && hojeNaoPassado && (
+                <Button asChild className={cn(botaoGrande, 'mt-6 max-sm:w-full')}><Ir para={lugar.para}>{lugar.nome}<ArrowRight aria-hidden="true" className="size-6" strokeWidth={2.6} /></Ir></Button>
+              )}
+              <SaberMais>
+                {!min && (p.propostas || p.votacoes || p.gastos) && <Suspense><Mais4 p={p} abre={vai} passado={!!md} /></Suspense>}
+                <Dobra aberta={!temDesenho} titulo={md ? t('Este mandato', 'This term') : t('Quem é', 'Who they are')} dica={md ? t('Período, votos e partido na época.', 'Period, votes and party at the time.') : t('Como chegou ao cargo e mais sobre a pessoa.', 'How they took office and more about them.')}>
+                  <div className="max-w-3xl">
+                    <Fatos lista={md && h ? fatosDoMandato(p, md, h) : fatos(p).filter((x) => !x.tempo || x.nota || !p.mandato?.fim)} />
+                    {hojeNaoPassado && <Contato p={p} className="mt-3 border-t pt-2" />}
+                  </div>
+                </Dobra>
                 {!!p.comissoes?.length && (
-                  <section>
-                    <h2 className={h2de3}>{t('Comissões', 'Committees')}</h2>
-                    <Comissoes p={p} />
-                  </section>
+                  <Dobra titulo={t('Comissões', 'Committees')} dica={t('Os grupos de trabalho de que participa.', 'The working groups they take part in.')}>
+                    <div className="max-w-3xl"><Comissoes p={p} /></div>
+                  </Dobra>
                 )}
-              </div>
-              {faz && (
-                <section className="mt-10 max-w-3xl">
-                  <h2 className={h2de3}>{faz.pergunta}</h2>
-                  <p className="mt-1 max-w-prose">{faz.txt}</p>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-5 text-sm">
-                    <Ir para={url.entenda + '#parte-4'} className="min-h-11 content-center font-semibold underline underline-offset-3 md:min-h-8">{t('Entenda os cargos', 'Learn about the offices')}</Ir>
-                    <Fonte de={min ? constituicao('art. 84, I', 'o presidente escolhe os ministros', 'the president chooses the ministers') : constituicao(poderesArt(p), 'o que faz cada cargo', 'what each office does')} />
-                  </p>
-                </section>
-              )}
-              {hojeNaoPassado && <div className="mt-10 max-w-3xl"><OndeVer p={p} /></div>}
-              <TodasAsFontes
-                titulo={md ? t('Todas as fontes deste mandato', 'All the sources for this term') : undefined}
-                l={md && h ? todasAsFontes([fontesItem(md.it, h.arq), p.propostas?.fonte, p.votacoes?.fonte, p.gastos?.fonte]) : todasAsFontes([p, p.eleicao2026?.fonte && listaFontes(p.eleicao2026.fonte)])}
-              >
-                <div className="mt-3 space-y-1">
-                  {hojeNaoPassado && <DadosDe p={p} />}
-                  {p.atualizado && hojeNaoPassado && <p className="text-sm text-muted-foreground">{t('Perfil atualizado em', 'Profile updated on')} {data(p.atualizado)}.</p>}
-                  {p.fotoCredito && <p className="text-sm text-muted-foreground">{t('Foto:', 'Photo:')} <span lang="pt-BR">{p.fotoCredito}</span></p>}
-                </div>
-              </TodasAsFontes>
+                {faz && (
+                  <Dobra titulo={faz.pergunta}>
+                    <p className="max-w-prose text-base">{faz.txt}</p>
+                    <p className="mt-2 flex flex-wrap items-center gap-x-5 text-sm">
+                      <Ir para={url.entenda + '#parte-4'} className="min-h-11 content-center font-semibold underline underline-offset-3 md:min-h-8">{t('Entenda os cargos', 'Learn about the offices')}</Ir>
+                      <Fonte de={min ? constituicao('art. 84, I', 'o presidente escolhe os ministros', 'the president chooses the ministers') : constituicao(poderesArt(p), 'o que faz cada cargo', 'what each office does')} />
+                    </p>
+                  </Dobra>
+                )}
+                {hojeNaoPassado && temOndeVer(p) && <Dobra id="onde-ver" titulo={t('Onde ver mais', 'Where to find more')} dica={t('O que o site não tem desta pessoa e onde procurar.', 'What this site does not have about this person and where to look.')}><OndeVer p={p} /></Dobra>}
+                <Dobra id="fontes" titulo={md ? t('Todas as fontes deste mandato', 'All the sources for this term') : t('Todas as fontes desta página', 'All the sources on this page')} dica={t('De onde vem cada informação.', 'Where each piece of information comes from.')}>
+                  <ListaFontes l={md && h ? todasAsFontes([fontesItem(md.it, h.arq), p.propostas?.fonte, p.votacoes?.fonte, p.gastos?.fonte]) : todasAsFontes([p, p.eleicao2026?.fonte && listaFontes(p.eleicao2026.fonte)])} />
+                  <div className="mt-3 space-y-1">
+                    {hojeNaoPassado && <DadosDe p={p} />}
+                    {p.atualizado && hojeNaoPassado && <p className="text-sm text-muted-foreground">{t('Perfil atualizado em', 'Profile updated on')} {data(p.atualizado)}.</p>}
+                    {p.fotoCredito && <p className="text-sm text-muted-foreground">{t('Foto:', 'Photo:')} <span lang="pt-BR">{p.fotoCredito}</span></p>}
+                  </div>
+                </Dobra>
+              </SaberMais>
             </TabsContent>
             {l.map((x) => (
               <TabsContent key={x.id} value={x.id} className="text-[0.9375rem]">

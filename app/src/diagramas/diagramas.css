@@ -74,6 +74,15 @@
 .sobe {
   animation: sobe 480ms var(--curva) backwards;
 }
+/* o que estava guardado aparece devagar */
+.dobra[open] > :not(summary) {
+  animation: aparece 260ms var(--curva);
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes sobe {
   from {
     opacity: 0;

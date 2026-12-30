@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Aviso, Externo } from '@/componentes/basico'
-import { h2de3 } from '@/componentes/Palco'
 import { esfera, poderes } from '@/lib/cargos'
 import { data, hoje, num } from '@/lib/formato'
 import { campo, idioma, t } from '@/lib/idioma'
@@ -54,13 +53,15 @@ const PedirInformacao = () => (
   </Dobra>
 )
 
+export const temOndeVer = (p: Perfil) =>
+  (/^(dest|ver)$/.test(p.tipo) && !p.propostas) || (/^(gov|pref)$/.test(p.tipo) && (!p.propostas || (p.executivo?.leisSancionadas == null && p.executivo?.vetos == null)))
 /** O que o site não tem desta pessoa, por quê, e em que endereço oficial procurar. */
 export function OndeVer({ p }: { p: Perfil }) {
+  if (!temOndeVer(p)) return null
   const k = p.tipo
   const ex = p.executivo
   const semProp = !p.propostas
   const semExec = ex?.leisSancionadas == null && ex?.vetos == null
-  if (!(/^(dest|ver)$/.test(k) && semProp) && !(/^(gov|pref)$/.test(k) && (semProp || semExec))) return null
   const i = p.infoCasa
   const cam = p.onde?.camara ?? {}
   const pre = p.onde?.prefeitura ?? {}
@@ -126,9 +127,8 @@ export function OndeVer({ p }: { p: Perfil }) {
   }
   const conferido = cam.conferido || pre.conferido
   return (
-    <section id="onde-ver" className="scroll-mt-20">
-      <h2 className={h2de3}>{t('Onde ver mais', 'Where to find more')}</h2>
-      <p className="mt-1 max-w-prose">{txt}</p>
+    <div className="max-w-3xl">
+      <p className="max-w-prose">{txt}</p>
       {!!ns.length && (
         <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-muted-foreground">
           {ns.map(([a, b]) => <li key={a}><Pt pt={a} en={b} /></li>)}
@@ -137,7 +137,7 @@ export function OndeVer({ p }: { p: Perfil }) {
       <Links l={l} />
       {!!l.length && conferido && <p className="mt-2 text-sm text-muted-foreground">{t('Endereços oficiais conferidos em', 'Official addresses checked on')} {data(conferido)}.</p>}
       <PedirInformacao />
-    </section>
+    </div>
   )
 }
 

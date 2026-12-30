@@ -23,6 +23,20 @@
     var hh = +m[1] % 12 || 12;
     return hh + ":" + m[2] + (+m[1] < 12 ? " AM" : " PM");
   };
+  // a Câmara às vezes vota uma proposta que anda junto com outra (campo "votada"): o nome, o texto e o link são os da que foi
+  // votada, e "junto" guarda a outra. Serve para o catálogo (votada = o número) e para o arquivo da votação (proposta.votada)
+  V.comVotada = function (d) {
+    var p = d.proposta;
+    if (typeof d.votada === "string") return Object.assign({}, d, { proposta: d.votada, propostaId: null, junto: p });
+    if (p && p.votada) return Object.assign({}, d, { proposta: Object.assign({}, p.votada, { junto: p.sigla }) });
+    return d;
+  };
+  V.notaNumero = function (p) {
+    var t = p.junto ? EP.tr("No site da Câmara, esta votação aparece na página de outra proposta (" + p.junto + "), porque as duas andaram no mesmo processo.",
+      "On the Chamber's website, this vote appears on the page of another proposal (" + p.junto + "), because the two moved through the same process.") :
+      p.numeroNaVotacao ? EP.tr("No dia da votação, esta proposta tinha outro número: " + p.numeroNaVotacao + ".", "On the day of the vote, this proposal had another number: " + p.numeroNaVotacao + ".") : "";
+    return t ? '<p class="nota-lista vot-numero">' + esc(t) + "</p>" : "";
+  };
   V.id = function (chave) { return String(chave || "").split(":").pop(); };
   // um texto oficial longo, cortado numa palavra (o texto inteiro fica no "Saber mais")
   V.curto = function (t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n - 10).replace(/\s+\S*$/, "") + "…" : t; };
@@ -138,7 +152,7 @@
         var l = [];
         [["camara", r[0]], ["senado", r[1]]].forEach(function (x) {
           var vs = (x[1] || {}).votacoes || {}, k = 0;
-          Object.keys(vs).forEach(function (chave) { l.push(Object.assign({ casa: x[0], chave: chave, ordem: k++ }, vs[chave])); });
+          Object.keys(vs).forEach(function (chave) { l.push(V.comVotada(Object.assign({ casa: x[0], chave: chave, ordem: k++ }, vs[chave]))); });
         });
         l.sort(function (a, b) {
           return (b.data || "").localeCompare(a.data || "") || (b.hora || "").localeCompare(a.hora || "") || a.casa.localeCompare(b.casa) || a.ordem - b.ordem;
@@ -317,6 +331,7 @@
         (oficial ? '<details class="d-saiba vt-oficial"><summary><span aria-hidden="true">📄</span> ' + EP.tr("Ver o texto oficial", "See the official text") + '</summary><div class="d-saiba-corpo"><p>' + EP.pt(esc(oficial)) + "</p></div></details>" : "") :
         (oficial ? '<div class="vot-oficial vt-ementa"><span class="rot-texto">' + (ementa ? EP.tr("Texto oficial da proposta (ementa)", "Official text of the proposal (in Portuguese)") :
           EP.tr("Texto oficial do que foi votado", "Official text of what was voted on (in Portuguese)")) + "</span>" + EP.pt(esc(oficial)) + "</div>" : "")) +
+      (o.nota || "") +
       (desc2 ? '<details class="d-saiba vt-desc"><summary><span aria-hidden="true">🗳️</span> ' + EP.tr("Ver a descrição oficial desta votação", "See the official description of this vote") +
         '</summary><div class="d-saiba-corpo"><p>' + EP.pt(esc(desc2)) + "</p></div></details>" : "") +
       (tipo ? '<p class="vt-tipo"><span class="d-ic peq" aria-hidden="true">📘</span><span>' + (o.sigla ? "<b>" + EP.pt(esc(o.sigla)) + "</b> " + EP.tr("é ", "is ") : "") + "<b>" +
@@ -435,7 +450,7 @@
       pagina: { href: V.url(casa, id), t: EP.tr("Ver a votação inteira", "See the whole vote") },
       carrega: function () {
         return Promise.all([EP.json("dados/votacoes/" + casa + "/" + id + ".json"), EP.json("dados/" + casa + ".json").catch(function () { return {}; })]).then(function (r) {
-          var d = r[0], membros = {}, p = typeof d.proposta === "object" ? d.proposta || {} : { sigla: d.proposta };
+          var d = V.comVotada(r[0]), membros = {}, p = typeof d.proposta === "object" ? d.proposta || {} : { sigla: d.proposta };
           (r[1].membros || []).forEach(function (y) { membros[y.id] = y; });
           var pessoas = (d.votos || []).map(function (y) {
             var mm = membros[y[0]];
@@ -445,7 +460,7 @@
           return {
             titHtml: esc(p.sigla || EP.tr("Votação no Plenário", "Vote in the full house")), subTxt: V.casaNome(casa) + " · " + EP.data(d.data) + (d.hora ? " · " + V.hora(d.hora) : ""),
             chips: V.chipCat(d.categoria) + " " + V.chipRes(d.resultado, d.descricao), placar: d.placar,
-            oque: { sigla: p.sigla, s: p.s, s_en: p.s_en, ementa: p.ementa, descricao: d.descricao, cat: d.categoria, casa: casa, urlProposta: p.url, urlVotacao: d.url,
+            oque: { sigla: p.sigla, s: p.s, s_en: p.s_en, ementa: p.ementa, nota: V.notaNumero(p), descricao: d.descricao, cat: d.categoria, casa: casa, urlProposta: p.url, urlVotacao: d.url,
               site: casa === "senado" ? EP.tr("no site do Senado", "on the Senate website") : EP.tr("no site da Câmara", "on the Chamber's website") },
             pessoas: pessoas, gente: gente, orient: d.orientacaoPartidos || {},
             pOpts: { semRegistro: casa === "camara" ? Math.max(0, V.TOTAL.camara - ((d.placar || {}).total || pessoas.length)) : 0, gente: gente, legenda: d.legenda, filtroUF: true },
@@ -762,7 +777,7 @@
         if ((f.casa && v.casa !== f.casa) || (f.ano && (v.data || "").slice(0, 4) !== f.ano) || (f.cat && v.categoria !== f.cat)) return false;
         if (f.res && EP.norm(v.resultado).indexOf(f.res.slice(0, 7)) !== 0) return false;
         if (!pal.length) return true;
-        var t = v._busca || (v._busca = " " + EP.norm((v.proposta || "") + " " + (v.descricao || "").replace(/\s*Sim:\s*\d[\s\S]*$/i, ""))
+        var t = v._busca || (v._busca = " " + EP.norm((v.proposta || "") + " " + (v.junto || "") + " " + (v.descricao || "").replace(/\s*Sim:\s*\d[\s\S]*$/i, ""))
           .replace(/[^a-z0-9]+/g, " ") + " ");
         return pal.every(function (p) { return t.indexOf(" " + p + (/^\d+$/.test(p) ? " " : "")) > -1; });
       });

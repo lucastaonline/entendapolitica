@@ -63,7 +63,7 @@
         "In this vote, one piece of the text was voted on separately: those who voted “Yes” wanted it to stay in the proposal; those who voted “No” wanted to take it out.") + "</p>" : "") +
       (p.sigla || p.ementa ? '<div class="vot-prop"><h3>' + EP.tr("A proposta", "The proposal") + (p.sigla ? ": " + esc(p.sigla) : "") + "</h3>" +
         (s ? '<p class="vot-simples"><span class="rot-texto">' + EP.tr("Em palavras simples (feita por IA)", "In plain words (written by AI)") + "</span>" + esc(s) + "</p>" : "") +
-        (p.ementa ? '<div class="vot-oficial"><span class="rot-texto">' + EP.tr("Texto oficial (ementa)", "Official summary (ementa, in Portuguese)") + "</span>" + EP.pt(esc(p.ementa)) + "</div>" : "") +
+        (p.ementa ? '<div class="vot-oficial"><span class="rot-texto">' + EP.tr("Texto oficial (ementa)", "Official summary (ementa, in Portuguese)") + "</span>" + EP.pt(esc(p.ementa)) + "</div>" : "") + V.notaNumero(p) +
         "</div>" : "") +
       '<p class="vot-links">' + (d.url ? linkFora(d.url, EP.tr("Ver esta votação ", "See this vote ") + site) : "") +
       (p.url ? linkFora(p.url, EP.tr("Ver a proposta ", "See the proposal ") + site) : "") + "</p>" +
@@ -347,7 +347,7 @@
 
   // ---------------------------------------------------------------- montar
   function render(d) {
-    DADO = d;
+    DADO = d = V.comVotada(d);
     d.votos = d.votos || [];
     d.placar = d.placar || { "Sim": 0, "Não": 0, "Abstenção": 0, "Obstrução": 0, "Outro": 0, total: d.votos.length };
     var t = document.querySelector("title"), quando = EP.data(d.data);

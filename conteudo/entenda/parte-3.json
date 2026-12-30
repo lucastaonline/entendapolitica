@@ -166,27 +166,6 @@
    "data": "2026-08-28"
   },
   {
-   "id": "plen-republica",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "O que é a República Federativa do Brasil",
-   "url": "https://plenarinho.leg.br/index.php/2018/11/o-que-e-a-republica-federativa-do-brasil/",
-   "data": "2018-11-12"
-  },
-  {
-   "id": "plen-governador",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "A Turma explica as eleições – Governadores",
-   "url": "https://plenarinho.leg.br/index.php/2022/08/turma-explica-eleicoes-governadores/",
-   "data": "2022-08-29"
-  },
-  {
-   "id": "plen-tres-poderes",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Os Três Poderes",
-   "url": "https://plenarinho.leg.br/index.php/2017/09/os-tres-poderes/",
-   "data": "2017-09-07"
-  },
-  {
    "id": "ibge-dtb",
    "veiculo": "IBGE",
    "titulo": "Divisão Territorial Brasileira",
@@ -199,6 +178,27 @@
    "titulo": "Estimativas da população residente para os municípios e para as unidades da federação",
    "url": "https://www.ibge.gov.br/estatisticas/sociais/populacao/9103-estimativas-de-populacao.html",
    "data": "2026-08-28"
+  },
+  {
+   "id": "tse-cargos",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "Faltam 21 dias: conheça os cargos em disputa nas Eleições 2026",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2026/Setembro/faltam-21-dias-conheca-os-cargos-em-disputa-nas-eleicoes-2026",
+   "data": "2026-09-13"
+  },
+  {
+   "id": "tse-prefeito-vereador",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "O que fazem o prefeito e o vereador? Confira quais são as funções desses cargos",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2024/Novembro/o-que-fazem-o-prefeito-e-o-vereador-confira-quais-sao-as-funcoes-desses-cargos",
+   "data": "2024-11-08"
+  },
+  {
+   "id": "lei-12379",
+   "veiculo": "Planalto",
+   "titulo": "Lei nº 12.379/2011 (Sistema Nacional de Viação), art. 2º",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12379.htm",
+   "data": "2011-01-06"
   }
  ],
  "glossario": [
@@ -343,8 +343,8 @@
     "cf-art25",
     "cf-art29",
     "cf-art145",
-    "plen-republica",
-    "plen-tres-poderes"
+    "tse-cargos",
+    "tse-prefeito-vereador"
    ]
   },
   {
@@ -375,7 +375,7 @@
    ],
    "nota": "Números do **IBGE**. Municípios: conta de março de 2026. Pessoas: cálculo para 1º de julho de 2026. Fernando de Noronha (PE) não é município: é um distrito do estado.",
    "fontes": [
-    "plen-republica",
+    "tse-cargos",
     "ibge-dtb",
     "ibge-estimativas",
     "ab-municipios",
@@ -450,7 +450,7 @@
     "cf-art211",
     "ldb",
     "lei-8080",
-    "plen-governador"
+    "tse-cargos"
    ]
   },
   {
@@ -606,8 +606,7 @@
     "cf-art32",
     "cf-art18",
     "cf-art21",
-    "plen-governador",
-    "plen-tres-poderes"
+    "tse-cargos"
    ]
   },
   {
@@ -624,7 +623,7 @@
     "lei-6766",
     "cf-art30",
     "cf-art144",
-    "plen-governador"
+    "lei-12379"
    ]
   },
   {

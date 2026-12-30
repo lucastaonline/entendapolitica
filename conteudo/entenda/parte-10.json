@@ -204,7 +204,7 @@
     { "ic": "🔁", "txt": "**2015 a 2020**: a Lei 13.165 volta a prever a impressão do registro de cada voto (a presidente vetou, e o Congresso derrubou o veto). O STF suspende o artigo (2018, por maioria) e depois o declara inconstitucional (2020, por unanimidade, ADI 5889), por risco ao sigilo e à liberdade do voto." },
     { "ic": "🏛️", "txt": "**2021**: a Câmara vota a PEC 135/2019, com cédulas físicas conferíveis pelo eleitor: 229 sim, 218 não e 1 abstenção. Uma PEC precisava de 308 votos sim (três quintos dos 513 deputados). Foi rejeitada e arquivada." }
    ],
-   "moral": "Pela Constituição, o Congresso faz as leis e as emendas à Constituição, e o STF confere se elas respeitam a Constituição. Este slide só conta o que foi decidido.",
+   "moral": "Pela Constituição, o Congresso faz as leis e as emendas à Constituição, e o STF confere se elas respeitam a Constituição. Esta página só conta o que foi decidido.",
    "fontes": ["lei10408", "je-impressao", "lei10740", "je-evolucoes", "lei12034", "stf-adi4543-2011", "stf-adi4543-2013", "lei13165", "cf", "stf-adi5889-2018", "stf-adi5889-2020", "camara-pec135", "camara-pec135-votacao", "lcp78"]
   },
   {

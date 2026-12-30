@@ -98,3 +98,6 @@ export const bola = () => new Forma().bola(0, 0, 3, 3, tijolo).disco(0, 0, 3, 3.
 export function mastro() {
   return new Forma().bloco(-15, -15, 0, 30, 30, 5, branco).bloco(-10, -10, 5, 20, 20, 5, azul).cil(0, 0, 10, 1.1, 74, cinza, 0.9, 12).bola(0, 0, 85, 2, ouro)
 }
+/** Rolo que alisa o asfalto, andando para x. */
+export const rolo = () => new Forma().bloco(-8, -5, 3, 11, 10, 6, ouro).bloco(-7.5, -4.6, 9, 7, 9.2, 5, vidro).bloco(-8.2, -5.2, 14, 8.4, 10.4, 1.2, ouro).bloco(3, -5.6, 5.4, 4.6, 1, 1.4, ouro).bloco(3, 4.6, 5.4, 4.6, 1, 1.4, ouro).disco(6.5, 0, 3.6, 3.6, 9, grafite).disco(-4.5, 4.6, 2.9, 2.9, 1.8, '#2f3743').disco(-4.5, -4.6, 2.9, 2.9, 1.8, '#2f3743')
+export const capacete = () => new Forma().cil(0, 0, 12.4, 3.7, 0.7, ouro, 3.7).bola(0, 0, 12.8, 3.05, ouro, 0.85)

@@ -2,7 +2,8 @@ import { CanvasTexture, DoubleSide, Mesh, MeshLambertMaterial, PlaneGeometry, SR
 import type { Montador, Vista } from '../palco3d'
 import * as Cidade from '../cidade3d'
 import { arco, caminho, entre, macio, mistura, prende, pula, trilho, vistaEm, vive, type Ponto } from '../linha'
-import { anel, cartaz, clarao, cresce, em, Forma, grupo, levanta, PELE, pessoa, poeCartaz, ROUPAS, T3 } from '../pecas3d'
+import { anel, cartaz, clarao, cresce, em, Forma, grupo, levanta, luz, PELE, pessoa, poeCartaz, ROUPAS, T3 } from '../pecas3d'
+import { acena, balanca, cede, ciclo, circula, fala as conversa, flutua, fonte, jorra, mao, morro, onda, passeia, peso, pulsa, respira, segue, tremula, vez, voa } from '../vivo'
 
 // Parte 1: O que é política? Um bairro só, do primeiro ao último passo. Cada número é o momento (a frase) da história.
 const MEIO: Ponto = [0, 46, 0]
@@ -172,6 +173,19 @@ export const monta: Montador = ({ en }) => {
   const mastro = poe(Cidade.mastro().peca(), MEIO)
   const bandeira = poe(bandeiraDoBrasil())
 
+  // o que só aparece para dar vida a uma cena
+  const copias = (o: Object3D, n: number) => Array.from({ length: n }, () => poe(o.clone()))
+  const agua = poe(fonte(), PRACA)
+  const cedulas = copias(votos[0], 5)
+  const moedas = copias(entram[0], 6)
+  const vale = poe(anel(36))
+  const rolo = poe(Cidade.rolo().peca())
+  const buraco = poe(new Forma().bloco(0, -8, 1.35, 1, 16, 0.25, '#c9a67b').peca(false))
+  const obra = poe(pessoa(T3.tijolo, PELE[2]))
+  obra.children[0].add(Cidade.capacete().peca())
+  const luzes = postes.map((p) => poe(luz(17), [p.position.x, RUA - 5, 1.75]))
+
+  const perto = (n: number, z = 14) => [gente[n].position.x, gente[n].position.z, gente[n].position.y + z] as Ponto
   const some = (o: Object3D, k: number) => cresce(o, k)
   function quadro(T: number, s: Record<string, number>): Vista {
     const q9 = s.q9 ?? 0
@@ -195,8 +209,6 @@ export const monta: Montador = ({ en }) => {
       const mao = (k: number) => (MAOS[k]?.(n) ? 1 : 0)
       levanta(g, Math.max(mistura(mao(i), mao(i + 1), anda), T > 22.5 && T < 23.6 ? bem9 : 0))
     }
-    const perto = (n: number, z = 14) => [gente[n].position.x, gente[n].position.z, gente[n].position.y + z] as Ponto
-
     // o que é de todos: miniaturas na mesa que depois viram o bairro
     const naMesa = Math.max(1 - entre(T, 0.25, 0.8), entre(T, 22.5, 23) * bem9 * (1 - entre(T, 23.2, 23.6)))
     for (const { o, lugar, entra, mini } of coisas) {
@@ -263,7 +275,7 @@ export const monta: Montador = ({ en }) => {
     })
     cresce(tribuna, vive(T, 9.35, 10.2))
     em(certo, la(0, 0, 21)); poeCartaz(certo, vive(T, 9.65, 10.15))
-    anos.forEach((a, n) => cresce(a, vive(T, 10.2 + n * 0.11, 11.25)))
+    anos.forEach((a, n) => { a.position.y = 0; cresce(a, vive(T, 10.2 + n * 0.11, 11.25)) })
     if (T > 10 && T < 11) {
       const k = prende((T - 10.12) / 0.8)
       em(gente[5], caminho(k, [[0, la(0, 0, 6)], [0.22, la(-42.5, 9, 2)], [0.48, la(-22, 9, 2)], [0.74, la(-1.5, 9, 2)], [1, la(19, 9, 2)]]))
@@ -347,11 +359,256 @@ export const monta: Montador = ({ en }) => {
     return vistaEm(T, VISTAS)
   }
 
+  /** Em cada momento, um movimento que repete a ideia dele. O resto só respira. */
+  function vida(T: number, t: number, forca: number, s: Record<string, number>) {
+    const P = (n: number, m = n) => forca * peso(T, n, m)
+    const cada = (de: number, ate: number, f: (g: (typeof gente)[number], n: number) => void) => { for (let n = de; n < ate; n++) if (gente[n].visible) f(gente[n], n) }
+    gente.forEach((g, n) => respira(g, n, t, forca))
+    arvores.forEach((a, n) => balanca(a, n, t, forca))
+    jorra(agua, t, forca * entre(T, 6.55, 6.9))
+    for (const o of [...cedulas, ...moedas, vale, rolo, buraco, obra, ...luzes]) o.visible = false
+    let k: number
+
+    // em volta da mesa, um fala de cada vez
+    if ((k = P(0))) {
+      cada(0, 8, (g, n) => { const v = k * vez(t, 8, 1.7, (n * 3) % 8); conversa(g, t, v); mao(g, v) })
+      onibus.position.x += k * 2.6 * onda(t, 7)
+    }
+    // zoológico ou museu: os dois grupos se revezam
+    if ((k = P(1))) {
+      cada(0, 8, (g, n) => { const v = k * vez(t, 2, 2.8, n > 1 && n < 6 ? 0 : 1); conversa(g, t, v * (n % 2 ? 0.45 : 1), n); if (n === 3 || n === 0) mao(g, v) })
+      pulsa(girafa, k * 0.17 * vez(t, 2, 2.8, 0))
+      pulsa(museu, k * 0.17 * vez(t, 2, 2.8, 1))
+    }
+    // um voto de cada pessoa; o bloco dela na contagem dá um pulinho
+    if ((k = P(2))) {
+      const x = ciclo(t, 11) * 11
+      const blocos = [vence[0], perde[0], vence[1], vence[2], perde[1], vence[3], perde[2], vence[4]]
+      cada(0, 8, (g, n) => {
+        const a = x - n * 1.05
+        acena(g, n, t, k)
+        levanta(g, 1 - k * morro(a, 0, 0.25, 0.8, 1.05))
+        if (a > 0 && a < 1.05) voa(cedulas[n % 2], a / 0.95, perto(n, 17), la(0, 0, 18.5), 10, 0.62 * k)
+        blocos[n].position.y += k * 3.4 * Math.sin(prende((a - 0.9) / 0.45) * Math.PI)
+      })
+    }
+    // quem foi escolhido fala; a turma responde
+    if ((k = P(3))) {
+      cada(0, 8, (g, n) => { conversa(g, t, k * (n === 2 ? 1 : 0.5 * vez(t, 7, 1.3, n > 2 ? n - 1 : n)), n); if (n !== 2) acena(g, n, t, k) })
+      pulsa(fala, k * 0.1 * onda(t, 1.5))
+    }
+    // cada criança leva a comida à boca
+    if ((k = P(4))) cada(0, 2, (g, n) => {
+      const v = k * vez(t, 2, 2.2, n)
+      mao(g, v * 0.95)
+      g.children[0].rotation.x += v * 0.2
+      pratos[n].position.y += v * 0.7
+    })
+    // o ônibus para, as pessoas sobem, ele vai; chegam outras
+    if ((k = P(5))) {
+      const x = ciclo(t, 13, 0.1)
+      const [lugar, tam] = circula(x, -26, 118)
+      segue(onibus, k, [lugar, RUA, 1.4 + 0.25 * Math.abs(onda(t, 0.8)) * prende(Math.abs(lugar + 26))], tam)
+      ;[2, 3].forEach((n, i) => {
+        const casa = poses[5][n]!
+        const porta: Ponto = [-17, RUA + 8.5, 1.4]
+        const sobe = entre(x, 0.1 + i * 0.09, 0.22 + i * 0.09)
+        const chega = entre(x, 0.55 + i * 0.06, 0.7 + i * 0.06)
+        passeia(gente[n], k, x, x < 0.45 ? [[0.1 + i * 0.09, casa], [0.22 + i * 0.09, porta]] : [[0.55 + i * 0.06, [casa[0] + 22 - i * 40, casa[1] + 14, 0]], [0.7 + i * 0.06, casa]], 1)
+        cresce(gente[n], mistura(1, x < 0.45 ? 1 - entre(sobe, 0.75, 1) : entre(chega, 0, 0.25), k))
+      })
+    }
+    // um entra no posto, é atendido e sai; depois o outro
+    if ((k = P(6))) [4, 5].forEach((n, i) => {
+      const x = ciclo(t, 11, i * 0.5)
+      const casa = poses[6][n]!
+      passeia(gente[n], k, x, [[0.04, casa], [0.17, [0, -52, 1]], [0.22, [0, -60, 1]], [0.32, [0, -60, 1]], [0.37, [0, -52, 1]], [0.5, casa]])
+      cresce(gente[n], mistura(1, 1 - morro(x, 0.18, 0.22, 0.32, 0.36), k))
+    })
+    // escorregador
+    if ((k = P(7))) {
+      const casa = poses[7][8]!
+      passeia(gente[8], k, ciclo(t, 8.5), [[0.03, casa], [0.14, [98.5, 69, 1]], [0.17, [98.5, 70, 1]], [0.32, [98.5, 75.5, 13]], [0.4, [98.5, 76.5, 13]], [0.52, [98.5, 91, 1.6]], [0.6, [98.5, 92, 1]], [0.7, [109, 86, 1]], [0.86, [109, 60, 1]], [0.97, casa]])
+      const desce = k * morro(ciclo(t, 8.5), 0.36, 0.42, 0.5, 0.56)
+      gente[8].children[0].rotation.x -= desce * 0.45
+      mao(gente[8], desce)
+      cada(6, 8, (g, n) => conversa(g, t, k * 0.7 * vez(t, 2, 2, n - 6), n))
+    }
+    // o rolo alisa a rua e as luzes acendem, uma por uma
+    if ((k = P(8))) {
+      const x = ciclo(t, 13)
+      const anda = -50 + 66 * entre(x, 0.08, 0.72)
+      const tem = k * morro(x, 0.0, 0.07, 0.8, 0.88)
+      const resto = Math.max(0, 16 - anda - 5)
+      em(rolo, [anda, RUA, 1.4 + 0.12 * onda(t, 0.35)]); cresce(rolo, tem)
+      em(obra, [anda - 15, RUA + 1, 1.4 + (x > 0.08 && x < 0.72 ? 0.7 * Math.abs(onda(t, 0.95)) : 0)]); cresce(obra, tem); respira(obra, 1, t, k)
+      em(buraco, [anda + 5, RUA, 0])
+      buraco.visible = tem > 0.02 && resto > 0.2
+      buraco.scale.set(Math.max(resto, 0.01), tem, 1)
+      postes.forEach((p, n) => {
+        const acesa = morro(ciclo(t, 13, 0.02), 0.12 + n * 0.13, 0.22 + n * 0.13, 0.88, 0.98)
+        pulsa(p.children[1], -k * 0.75 * (1 - acesa))
+        cresce(luzes[n], k * acesa)
+      })
+    }
+    // a fila anda: quem vota segue em frente e outra pessoa chega atrás
+    if ((k = P(9))) {
+      const x = t / 2.8
+      const f = entre(x % 1, 0, 0.62)
+      const fila = [4, 3, 2, 1, 0, 5, 6, 7, 8]
+      fila.forEach((n, i) => {
+        const s = (i + Math.floor(x)) % 9
+        const a = poses[9][fila[s]]!
+        const b = poses[9][fila[(s + 1) % 9]]!
+        const anda = f > 0.02 && f < 0.98 ? 0.9 * Math.abs(Math.sin(f * 9)) : 0
+        const q = s === 4 ? caminho(f, [[0, a], [0.5, la(9, 18)], [1, b]]) : s === 8 ? (f < 0.5 ? em3(a, la(76, 9), f * 2) : em3(la(-72, 7), b, f * 2 - 1)) : em3(a, b, f)
+        segue(gente[n], k, [q[0], q[1], q[2] + anda])
+        cresce(gente[n], mistura(1, s === 8 ? Math.abs(1 - f * 2) : 1, k))
+        if (s === 4) { voa(cedulas[0], ((x % 1) - 0.2) / 0.34, la(9, 18, 16), la(12, 0, 25), 12, 0.95 * k); mao(gente[n], k * morro(x % 1, 0.12, 0.22, 0.34, 0.46)) }
+      })
+      caindo.forEach((v) => cede(v, k))
+    }
+    // quem ganhou fala para todos os lados
+    if ((k = P(10))) {
+      conversa(gente[5], t, k)
+      gente[5].rotation.y += k * 0.7 * onda(t, 6)
+      pulsa(certo, k * 0.06 * onda(t, 3))
+      cada(0, 10, (g, n) => { if (n !== 5) { const v = k * vez(t, 9, 1.4, ((n > 5 ? n - 1 : n) * 4) % 9); conversa(g, t, v * 0.7); mao(g, v) } })
+    }
+    // os 4 anos passam, o povo vota de novo e o tempo recomeça
+    if ((k = P(11))) {
+      const x = ciclo(t, 14)
+      const ano = (n: number) => la(-42.5 + n * 20.5, 9, 2)
+      passeia(gente[5], k, x < 0.9 ? x : 0, [[0.05, ano(0)], [0.1, ano(1)], [0.18, ano(1)], [0.23, ano(2)], [0.31, ano(2)], [0.36, ano(3)]])
+      cresce(gente[5], mistura(1, 1 - morro(x, 0.5, 0.56, 0.9, 0.97), k))
+      anos.forEach((a, n) => { a.position.y = k * 2 * Math.sin(prende((x - [-0.03, 0.09, 0.22, 0.35][n]) / 0.07) * Math.PI) })
+      ;[0, 2, 4, 7, 9].forEach((n, i) => { const v = (x - 0.56 - i * 0.055) / 0.11; voa(cedulas[i], v, perto(n, 16), la(43, 14, 24), 14, 0.9 * k); mao(gente[n], k * morro(v, -0.5, -0.1, 0.3, 0.7)) })
+      caindo.forEach((v) => cede(v, k))
+    }
+    // a vez passa de mão em mão: cada pessoa, um voto
+    if ((k = P(12))) {
+      const x = ciclo(t, N * 1.15) * N
+      cada(0, N, (g, n) => {
+        const v = x - n
+        g.children[0].position.y += k * 3 * Math.sin(prende(v / 0.5) * Math.PI)
+        acena(g, n, t, k * 0.8)
+        if (v > 0 && v < 1.2) voa(cedulas[n % 2], (v - 0.15) / 1, perto(n, 17), la(0, 0, 24), 14, 0.9 * k)
+      })
+      caindo.forEach((v) => cede(v, k))
+    }
+    // o livro flutua e as pessoas olham para ele
+    livro.rotation.y = P(13, 14) * 0.06 * onda(t, 8)
+    if ((k = P(13))) {
+      flutua(livro, t, k, 2.2, 5)
+      cada(0, N, (g, n) => conversa(g, t, k * 0.6 * vez(t, 7, 1.4, (n * 3) % 7), n))
+    }
+    // a lei que vai contra tenta chegar perto e volta
+    if ((k = P(14))) {
+      const x = ciclo(t, 6.5)
+      const tenta = k * 9 * morro(x, 0.1, 0.36, 0.44, 0.58)
+      const l = leis[2]
+      l.position.x -= tenta
+      l.position.z += tenta
+      l.rotation.z += k * 0.12 * morro(x, 0.4, 0.46, 0.56, 0.72)
+      em(nao, [l.position.x, l.position.z, 20])
+      pulsa(nao, k * 0.3 * morro(x, 0.34, 0.42, 0.6, 0.75))
+      ;[0, 1].forEach((n) => { flutua(leis[n], t, k, 0.5, 4.2, n * 0.4); flutua(sins[n], t, k, 0.7, 4.2, n * 0.4) })
+    }
+    // a mesma regra para um, para outro e para quem governa
+    if ((k = P(15))) {
+      const lugares = [la(-37, 44), LOJA, PALACIO, la(37, 44), POSTO]
+      const n = Math.floor(ciclo(t, 11) * 5)
+      const v = vez(t, 5, 2.2, n)
+      em(vale, [lugares[n][0], lugares[n][1], 0.8])
+      cresce(vale, k * v * (n % 3 ? 1.08 : 0.8))
+      cada(0, 9, (g, i) => conversa(g, t, k * v * (n === 0 && i < 4 ? 1 : n === 3 && i > 4 ? 1 : 0), i))
+    }
+    // moedas: uma da loja, uma de uma pessoa, sempre em pares
+    if ((k = P(16))) {
+      moedas.forEach((m, i) => {
+        const x = ciclo(t, 6, i / 6)
+        const de: Ponto = i % 2 ? perto([0, 2, 6][(i - 1) / 2], 16) : [LOJA[0] + 8, LOJA[1] + 12, 20]
+        voa(m, x * 1.15, de, [COFRE[0], COFRE[1], 34], 20, 1.45 * k)
+        m.rotation.y = Math.PI / 4
+        if (i % 2) mao(gente[[0, 2, 6][(i - 1) / 2]], k * morro(x, 0, 0.06, 0.16, 0.26))
+      })
+      entram.forEach((m) => cede(m, k))
+    }
+    if ((k = P(17))) {
+      moedas.forEach((m, i) => {
+        const [x, y] = i % 2 ? ESCOLA : HOSPITAL
+        voa(m, ciclo(t, 6, Math.floor(i / 2) / 3) * 1.1, [COFRE[0], COFRE[1], 34], [x, y, i % 2 ? 32 : 50], 44, 1.7 * k)
+        m.rotation.y = Math.PI / 4
+      })
+      aneis.forEach((a) => pulsa(a, k * 0.06 * onda(t, 2, 0.1)))
+      saem.forEach((m) => cede(m, k))
+    }
+    // as mãos sobem uma a uma: a votação do plano
+    if ((k = P(18))) {
+      const x = ciclo(t, 9)
+      cada(0, 8, (g, n) => { if (MAOS[18](n)) { levanta(g, mistura(1, morro(x, 0.06 + n * 0.055, 0.12 + n * 0.055, 0.88, 0.97), k)); acena(g, n, t, k * 0.6) } })
+      pulsa(plano, k * 0.05 * morro(x, 0.52, 0.6, 0.78, 0.88))
+    }
+    // cada direito chega perto da pessoa
+    if ((k = P(19))) {
+      direitos.forEach((o, n) => {
+        const v = k * vez(t, 4, 1.9, n)
+        segue(o, v * 0.2, la(0, 6, 7))
+        o.position.y += v * 5
+        pulsa(o, v * 0.12)
+        gente[0].rotation.y += v * [-0.9, -0.4, 0.4, 0.9][n]
+        conversa(gente[0], t, v * 0.6)
+      })
+    }
+    // ir à escola e votar: primeiro um, depois o outro. Quem vota é sempre outra pessoa
+    if ((k = P(20))) {
+      const x = ciclo(t, 10)
+      passeia(gente[0], k, x, [[0.04, poses[20][0]!], [0.36, [-62, -53, 1]], [0.4, [-62, -56, 1]], [0.44, [-62, 8, 0]], [0.52, poses[20][0]!]])
+      cresce(gente[0], mistura(1, 1 - morro(x, 0.35, 0.39, 0.45, 0.5), k))
+      const vota = Math.floor(t / 10) % 3
+      for (const [i, sai] of [[vota, true], [(vota + 1) % 3, false]] as const) {
+        const g = gente[1 + i]
+        const anda = sai ? entre(x, 0.8, 0.92) : entre(x, 0.84, 0.97)
+        const tam = sai ? 1 - entre(anda, 0.6, 1) : entre(anda, 0, 0.4)
+        if (!sai && x < 0.84) continue
+        em(g, sai ? em3(la(24, 2), la(32, 24), anda) : em3(la(2, 14), la(24, 2), anda))
+        g.position.y += 0.9 * Math.abs(Math.sin(anda * 9.42))
+        respira(g, i + 1, t, k)
+        cresce(g, k * tam)
+      }
+      cresce(gente[1], Math.max(gente[1].visible ? gente[1].scale.x : 0, 1 - k))
+      const v = (x - 0.56) / 0.2
+      voa(cedulas[0], v, la(26, 2, 15), la(46, 2, 24), 11, 1.05 * k)
+      mao(gente[1 + vota], k * morro(x, 0.52, 0.57, 0.66, 0.74))
+      cede(votoDele, k)
+    }
+    // cada um fala na sua vez
+    if ((k = P(21))) cada(0, 6, (g, n) => { const v = k * vez(t, 6, 2, [0, 2, 4, 1, 3, 5][n]); conversa(g, t, v); mao(g, v * 0.9); pulsa(ideias[n], v * 0.24); flutua(ideias[n], t, k, 0.4, 3.4, n * 0.2) })
+    // todos na mesma altura, cada um com a sua ideia
+    if ((k = P(22))) cada(0, 6, (g, n) => { const v = k * morro(ciclo(t, 7) * 7 - n * 0.75, 0, 0.5, 0.9, 1.6); ideias[n].position.y += v * 4; pulsa(ideias[n], v * 0.12); mao(g, k * morro(ciclo(t, 7) * 7 - n * 0.75, 0, 0.5, 2, 2.6)) })
+    // perguntas
+    const [q9, q10] = [prende(s.q9 ?? 0), prende(s.q10 ?? 0)]
+    if ((k = P(23, 24))) { flutua(duvida, t, k, 1.8, 3.4); flutua(acerto, t, k, 1.2, 3.4) }
+    if ((k = P(23))) {
+      cada(0, 8, (g, n) => { conversa(g, t, k * (1 - q9) * 0.6 * vez(t, 4, 1.8, (n * 3) % 4), n); acena(g, n, t, k * q9) })
+      mini.forEach((m, n) => flutua(m, t, k * q9, 1, 2.4, n / 3))
+    }
+    if ((k = P(24))) {
+      pulsa(aneis[0], k * 0.05 * onda(t, 3))
+      cada(0, 7, (g, n) => conversa(g, t, k * 0.6 * vez(t, 4, 1.8, (n * 3) % 4), n))
+      moedas.forEach((m, i) => { voa(m, ciclo(t, 6, i / 6) * 1.15, perto([0, 5, 2, 6, 3, 1][i], 16), [ESCOLA[0], ESCOLA[1], 30], 22, 1.4 * k * q10); m.rotation.y = Math.PI / 4 })
+      entram.forEach((m) => cede(m, k * q10))
+    }
+    // a bandeira ao vento
+    tremula(bandeira.children[0] as Mesh, t, forca, 40)
+    if ((k = P(25))) cada(0, N, (g, n) => { acena(g, n, t, k); g.children[0].position.y += k * 1.6 * Math.max(0, onda(t, 3.4, -n / N)) })
+  }
+
   // miniaturas da resposta certa
   const mini = [
     poe(Cidade.escola().peca(), la(-2, -8, 7.3)), poe(Cidade.praca().peca(), la(9, 5, 7.3)), poe(Cidade.onibus().peca(), la(-13, 8, 7.3)),
   ]
-  return { raiz, quadro, tema(escuro) { piso.material.color.set(escuro ? '#66789f' : '#ffffff') } }
+  return { raiz, quadro, vida, tema(escuro) { piso.material.color.set(escuro ? '#66789f' : '#ffffff') } }
 }
 
 const em3 = (a: Ponto, b: Ponto, k: number): Ponto => [mistura(a[0], b[0], k), mistura(a[1], b[1], k), mistura(a[2], b[2], k)]

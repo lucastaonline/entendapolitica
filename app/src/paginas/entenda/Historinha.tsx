@@ -42,6 +42,7 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
   const T = useRef(0)
   const [sinais, setSinais] = useState<Record<string, number>>({})
   const [coberto, setCoberto] = useState(false)
+  const [tapada, setTapada] = useState(false)
   const [andou, setAndou] = useState(m > 0)
   if (m > 0 && !andou) setAndou(true)
   // depois do primeiro passo a dica some, mas guarda o lugar para a página não pular
@@ -65,6 +66,8 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
       })
       const b = document.querySelector('.doca .andar')?.getBoundingClientRect()
       setCoberto(!!b && [...el.querySelectorAll('.detalhes:not([hidden])')].some((d) => { const r = d.getBoundingClientRect(); return r.top < b.bottom - 8 && r.bottom > b.top + 8 }))
+      const c = el.parentElement?.querySelector('.cena')?.getBoundingClientRect()
+      setTapada(!!c && [...el.querySelectorAll('.detalhes:not([hidden])')].some((d) => { const r = d.getBoundingClientRect(); return r.top < c.top + c.height * 0.4 && r.bottom > c.top + c.height * 0.6 }))
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) soma = Math.ceil(soma)
       if (soma === T.current) return
       T.current = soma
@@ -114,7 +117,7 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
   return (
     <>
       <div className={cn('ceu relative', apertado && 'apertado', apertado)}>
-        <Cena parte={parte.parte} T={T} ouvintes={ouvintes} sinais={sinais} en={en} />
+        <Cena parte={parte.parte} T={T} ouvintes={ouvintes} sinais={sinais} en={en} coberto={tapada} />
         <div ref={caixa} className="historinha relative">
           {passos.map((s, i) => {
             const k = i + 1

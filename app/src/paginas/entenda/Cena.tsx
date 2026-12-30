@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObj
 import type { Montador, Palco3d } from '@/cena3d/palco3d'
 import { CENAS_PARADAS } from '@/diagramas/entenda/historias'
 import { laje } from '@/diagramas/iso'
+import { Switch } from '@/components/ui/switch'
 import { Iso } from '@/diagramas/pecas'
 import { guarda, lembra } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
@@ -23,7 +24,7 @@ export function useAnimacao(): [boolean, (v: boolean) => void] {
   return [v, (n) => { guarda(CHAVE, n ? 'sim' : 'nao'); avisa.forEach((f) => f()) }]
 }
 // placa de vídeo de verdade: sem ela, os desenhos parados ficam melhores e mais leves
-const forca = () => lembra('ep-3d-teste') === 'forca'
+const forca = () => /^(forca|lento)$/.test(lembra('ep-3d-teste') ?? '')
 function temPlaca() {
   try {
     const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !forca() })
@@ -34,12 +35,13 @@ function temPlaca() {
   }
 }
 
-export function Cena({ parte, T, ouvintes, sinais, en }: { parte: number; T: RefObject<number>; ouvintes: RefObject<Set<(T: number) => void>>; sinais: Record<string, number>; en: boolean }) {
-  const [quer] = useAnimacao()
+export function Cena({ parte, T, ouvintes, sinais, en, coberto }: { coberto: boolean; parte: number; T: RefObject<number>; ouvintes: RefObject<Set<(T: number) => void>>; sinais: Record<string, number>; en: boolean }) {
+  const [quer, setQuer] = useAnimacao()
   const chao = useRef<HTMLDivElement>(null)
   const palco = useRef<Palco3d>(null)
   const [vivo, setVivo] = useState(false)
   const [caiu, setCaiu] = useState(false)
+  const [pode, setPode] = useState(false)
   const [momento, setMomento] = useState(() => Math.round(T.current))
   const agora = useRef(sinais)
   useEffect(() => {
@@ -54,6 +56,13 @@ export function Cena({ parte, T, ouvintes, sinais, en }: { parte: number; T: Ref
     return () => void conjunto.delete(f)
   }, [ouvintes, T])
 
+  useEffect(() => palco.current?.cobre(coberto), [coberto, vivo])
+  useEffect(() => {
+    if (quer || !CENAS[parte]) return
+    const id = setTimeout(() => setPode(temPlaca()), 300)
+    return () => clearTimeout(id)
+  }, [quer, parte])
+
   useEffect(() => {
     const el = chao.current
     if (!quer || caiu || !el || !CENAS[parte]) return
@@ -62,11 +71,12 @@ export function Cena({ parte, T, ouvintes, sinais, en }: { parte: number; T: Ref
     const limpa: (() => void)[] = []
     const comeca = async () => {
       if (!vale || !temPlaca()) return
+      setPode(true)
       try {
         const [{ criaPalco }, { monta }] = await Promise.all([import('@/cena3d/palco3d'), CENAS[parte]()])
         if (!vale) return
         const escuro = () => document.documentElement.classList.contains('dark')
-        p = criaPalco(el, monta, { en, escuro: escuro(), forca: forca(), T: T.current, sinais: agora.current, aoCair: () => { palco.current = null; setVivo(false); setCaiu(true) } })
+        p = criaPalco(el, monta, { en, escuro: escuro(), forca: forca(), insiste: lembra('ep-3d-teste') === 'forca', T: T.current, sinais: agora.current, aoCair: () => { palco.current = null; setVivo(false); setCaiu(true) } })
         palco.current = p
         const cor = new MutationObserver(() => p?.tema(escuro()))
         cor.observe(document.documentElement, { attributeFilter: ['class'] })
@@ -97,9 +107,12 @@ export function Cena({ parte, T, ouvintes, sinais, en }: { parte: number; T: Ref
   }, [quer, caiu, parte, en, T])
 
   return (
-    <div className="cena" role="img" aria-label={t('Desenho que acompanha a história.', 'Drawing that follows the story.')} data-3d={vivo ? 'sim' : 'nao'}>
-      <div ref={chao} className="tela" />
-      {!vivo && <Parado parte={parte} i={momento} sinais={sinais} />}
+    <div className="cena" data-3d={vivo ? 'sim' : 'nao'}>
+      <div role="img" aria-label={t('Desenho que acompanha a história.', 'Drawing that follows the story.')} className="contents">
+        <div ref={chao} className="tela" />
+        {!vivo && <Parado parte={parte} i={momento} sinais={sinais} />}
+      </div>
+      {pode && !caiu && <label className="liga-animacao">{t('Animação', 'Animation')}<Switch checked={quer} onCheckedChange={setQuer} /></label>}
     </div>
   )
 }

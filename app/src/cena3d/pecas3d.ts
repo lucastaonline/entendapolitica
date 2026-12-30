@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace,
+  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace,
   TorusGeometry, type Material, type Object3D, type Scene,
 } from 'three'
 import { C, PELE, type Cor } from '@/diagramas/iso'
@@ -117,6 +117,13 @@ export function anel(r: number) {
 }
 export function clarao(r: number, opacidade = 0.35) {
   return new Mesh(new SphereGeometry(r, 16, 12), new MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: opacidade, depthWrite: false }))
+}
+
+/** Luz que a lâmpada joga no chão. */
+export function luz(r: number, opacidade = 0.4) {
+  const m = new Mesh(new CircleGeometry(r, 32).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: '#ffd968', transparent: true, opacity: opacidade, depthWrite: false }))
+  m.renderOrder = 1
+  return m
 }
 
 /** Cartaz que sempre olha para a pessoa: balões, números, sinais. Desenhado em código, num quadro de 256. */

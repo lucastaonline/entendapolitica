@@ -4,22 +4,25 @@ import { solta } from './pecas3d'
 /** Para onde a câmera olha (chão x e y, altura z), quanto precisa caber na tela e o giro em graus. */
 export type Vista = readonly [x: number, y: number, z: number, largura: number, altura: number, giro: number]
 export type Sinais = Record<string, number>
-/** Uma cena é uma conta: o mesmo T dá sempre o mesmo desenho, indo ou voltando. */
-export type CenaPronta = { raiz: Object3D; quadro(T: number, sinais: Sinais): Vista; tema?(escuro: boolean): void }
+/** Uma cena é uma conta: o mesmo T dá sempre o mesmo desenho, indo ou voltando. `vida` soma, por cima, o que se mexe sozinho com o relógio t. */
+export type CenaPronta = { raiz: Object3D; quadro(T: number, sinais: Sinais): Vista; vida?(T: number, t: number, forca: number, sinais: Sinais): void; tema?(escuro: boolean): void }
 export type Montador = (o: { en: boolean }) => CenaPronta
 export type Palco3d = {
   vai(T: number, sinais?: Sinais): void
   tema(escuro: boolean): void
   mostra(v: boolean): void
+  /** Os detalhes cobrem a cena: ninguém vê, nada se mexe sozinho. */
+  cobre(v: boolean): void
   fim(): void
-  /** Só para os testes. */
-  mede(): { T: number; parado: boolean; quadros: number; triangulos: number; chamadas: number; geometrias: number; texturas: number; simples: boolean; ms: number[]; olho: number[] }
+  /** Só para os testes: prende o relógio da vida num instante, ou solta. */
+  relogio(t?: number): void
+  mede(): { T: number; parado: boolean; quadros: number; triangulos: number; chamadas: number; geometrias: number; texturas: number; simples: boolean; ms: number[]; olho: number[]; vida: { t: number; forca: number; cansou: boolean } }
 }
 
 const FOV = 16
 const chega = (de: number, para: number, k: number, perto: number) => (Math.abs(para - de) < perto ? para : de + (para - de) * k)
 
-export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; escuro: boolean; forca: boolean; T: number; sinais: Sinais; aoCair(): void }): Palco3d {
+export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; escuro: boolean; forca: boolean; insiste?: boolean; T: number; sinais: Sinais; aoCair(): void }): Palco3d {
   const tela = document.createElement('canvas')
   tela.className = 'block size-full'
   const r = new WebGLRenderer({ canvas: tela, antialias: true, alpha: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !o.forca })
@@ -54,6 +57,16 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
   let quadros = 0
   let lentos = 0
   const ms: number[] = []
+  // a vida: um relógio próprio, a uns 30 quadros por segundo, que só anda quando há quem veja
+  let relogio = 0
+  let preso = false
+  let forca = 0
+  let coberto = false
+  let cansou = false
+  let espera = 0
+  let quieto = true
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)')
+  const animado = () => !!cena.vida && !calmo.matches && !cansou && !preso
 
   function tema(escuro: boolean) {
     ceu.color.set(escuro ? '#c3d4f5' : '#ffffff')
@@ -76,6 +89,7 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
   }
   function desenha() {
     const [x, y, z, largura, altura, giro] = cena.quadro(T, agora)
+    cena.vida?.(T, relogio, forca, agora)
     const meia = Math.tan((FOV / 2) * (Math.PI / 180))
     const longe = Math.max(altura / 2 / meia, largura / 2 / meia / camera.aspect)
     const a = Math.PI / 4 + (giro * Math.PI) / 180
@@ -108,33 +122,50 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
       agora[n] = chega(agora[n] ?? 0, querSinais[n], k * 0.6, 0.004)
       parado &&= agora[n] === querSinais[n]
     }
+    if (!preso) {
+      relogio += Math.min(passou, 100) / 1000
+      forca = chega(forca, animado() ? 1 : 0, 1 - Math.exp(-Math.min(passou, 100) / 350), 0.004)
+    }
     const c = performance.now()
     desenha()
     ms.push(performance.now() - c)
     if (ms.length > 240) ms.shift()
-    // aparelho que não acompanha: tira a sombra e baixa a nitidez, uma vez só
-    if (antes && !simples && quadros > 12) {
-      lentos = passou > 38 ? lentos + 1 : Math.max(0, lentos - 1)
+    // aparelho que não acompanha: tira a sombra e baixa a nitidez; se ainda pesar, a vida para e a história continua
+    if (antes && quadros > 12) {
+      lentos = passou > (quieto ? 75 : 38) ? lentos + 1 : Math.max(0, lentos - 1)
       if (lentos > 14) {
-        simples = true
-        r.shadowMap.enabled = false
-        sol.castShadow = false
-        tamanho()
+        lentos = 0
+        if (!simples) {
+          simples = true
+          r.shadowMap.enabled = false
+          sol.castShadow = false
+          tamanho()
+        } else if (quieto && !o.insiste) cansou = true
       }
     }
-    antes = parado ? 0 : t
+    if (quieto !== parado) lentos = 0
+    quieto = parado
+    const mexe = animado() ? !coberto : !preso && forca > 0
+    antes = parado && !mexe ? 0 : t
     if (!parado) pede()
+    else if (mexe) espera = setTimeout(pede, 28)
   }
   function pede() {
+    clearTimeout(espera)
     if (vivo && naTela && !document.hidden) id ||= requestAnimationFrame(roda)
   }
-  const olha = () => { antes = 0; pede() }
+  function dorme() {
+    clearTimeout(espera)
+    cancelAnimationFrame(id)
+    id = 0
+  }
+  const olha = () => { antes = 0; if (document.hidden) dorme(); else pede() }
   const caiu = (e: Event) => { e.preventDefault(); fim(); o.aoCair() }
   const medidor = new ResizeObserver(tamanho)
   function fim() {
     if (!vivo) return
     vivo = false
-    cancelAnimationFrame(id)
+    dorme()
     medidor.disconnect()
     document.removeEventListener('visibilitychange', olha)
     tela.removeEventListener('webglcontextlost', caiu)
@@ -149,8 +180,7 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
   try {
     tema(o.escuro)
     tamanho()
-    cancelAnimationFrame(id)
-    id = 0
+    dorme()
     desenha()
   } catch (e) {
     fim()
@@ -159,10 +189,12 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
   el.append(tela)
   medidor.observe(el)
   return {
-    vai(t, s) { quer = t; if (s) querSinais = s; pede() },
+    vai(t, s) { quer = t; if (s) querSinais = s; if (T !== quer || s) quieto = false; pede() },
     tema,
-    mostra(v) { naTela = v; if (v) olha(); else { cancelAnimationFrame(id); id = 0 } },
+    mostra(v) { naTela = v; if (v) olha(); else dorme() },
+    cobre(v) { if (v !== coberto) { coberto = v; olha() } },
+    relogio(t) { preso = t !== undefined; if (preso) { relogio = t!; forca = 1 } olha() },
     fim,
-    mede: () => ({ T, parado: T === quer && !id, quadros, triangulos: r.info.render.triangles, chamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, simples, ms: [...ms], olho: [...camera.position.toArray(), ...cena.raiz.children.flatMap((c) => (c.visible ? [...c.position.toArray(), c.scale.x] : [-1]))].map((v) => +v.toFixed(3)) }),
+    mede: () => ({ T, parado: T === quer && quieto, quadros, triangulos: r.info.render.triangles, chamadas: r.info.render.calls, geometrias: r.info.memory.geometries, texturas: r.info.memory.textures, simples, ms: [...ms], olho: [...camera.position.toArray(), ...cena.raiz.children.flatMap((c) => (c.visible ? [...c.position.toArray(), c.scale.x] : [-1]))].map((v) => +v.toFixed(3)), vida: { t: relogio, forca, cansou } }),
   }
 }

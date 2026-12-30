@@ -1,0 +1,97 @@
+import { useCallback, useEffect } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useSite } from './contexto'
+
+/**
+ * Todos os endereços do site saem daqui. São os mesmos do site atual (indexados e compartilhados):
+ * brasil.html, cidade.html?ibge=, pessoa.html?id=, ?ver=, ?mandato=, ?lang=.
+ */
+export const SITE_ATUAL = 'https://entendapolitica.vercel.app'
+export const url = {
+  inicio: '/',
+  brasil: (secao?: string) => '/brasil.html' + (secao ? '#' + secao : ''),
+  cidade: (ibge?: string) => '/cidade.html' + (ibge ? '?ibge=' + ibge : ''),
+  pessoa: (id: string) => '/pessoa.html?id=' + encodeURIComponent(id),
+  // ainda no site atual
+  entenda: '/entenda.html',
+  estado: (uf?: string) => '/estado.html' + (uf ? '?uf=' + uf : ''),
+  votacoes: '/votacoes.html',
+  imparcialidade: '/imparcialidade.html',
+}
+export const noSiteAtual = (caminho: string, en: boolean) => {
+  const u = new URL(caminho, SITE_ATUAL)
+  if (en) u.searchParams.set('lang', 'en')
+  return u.href
+}
+
+/** Mantém layout e idioma ao navegar dentro do protótipo. */
+export function useMonta() {
+  const { versao, en } = useSite()
+  return useCallback(
+    (caminho: string) => {
+      const u = new URL(caminho, 'http://x')
+      u.searchParams.set('layout', String(versao))
+      if (en) u.searchParams.set('lang', 'en')
+      return u.pathname + u.search + u.hash
+    },
+    [versao, en],
+  )
+}
+
+/** ?ver= abre uma pessoa (gaveta) ou uma votação (janela: vot:<casa>:<id>). Voltar fecha. */
+let origem: HTMLElement | null = null
+export function useVer() {
+  const [q] = useSearchParams()
+  const loc = useLocation()
+  const navega = useNavigate()
+  // p:, stf: e min: são os endereços que o site antigo já compartilhou
+  const ver = q.get('ver')?.replace(/^(p|stf|min):/, '') ?? null
+  const abre = useCallback(
+    (v: string) => {
+      const nova = new URLSearchParams(loc.search)
+      if (!nova.get('ver')) origem = document.activeElement as HTMLElement | null
+      if (nova.get('ver') === v) return
+      nova.set('ver', v)
+      navega({ pathname: loc.pathname, search: '?' + nova, hash: loc.hash }, { preventScrollReset: true, state: { aberto: true } })
+    },
+    [loc, navega],
+  )
+  const fecha = useCallback(() => {
+    if ((loc.state as { aberto?: boolean } | null)?.aberto) return navega(-1)
+    const nova = new URLSearchParams(loc.search)
+    nova.delete('ver')
+    navega({ pathname: loc.pathname, search: '?' + nova, hash: loc.hash }, { replace: true, preventScrollReset: true })
+  }, [loc, navega])
+  return { ver, abre, fecha }
+}
+/** Devolve o foco a quem abriu a primeira janela da pilha. */
+export function devolveFoco(e: Event) {
+  e.preventDefault()
+  if (new URLSearchParams(location.search).get('ver')) return
+  if (origem?.isConnected) origem.focus({ preventScroll: true })
+  else document.getElementById('conteudo')?.focus({ preventScroll: true })
+}
+
+/** Filtros guardados no endereço (somem quando vazios). */
+export function useTrocaParams() {
+  const loc = useLocation()
+  const navega = useNavigate()
+  return useCallback(
+    (novos: Record<string, string>) => {
+      // lê do navegador: duas trocas seguidas podem chegar antes de a tela ser redesenhada
+      const nova = new URLSearchParams(location.search)
+      for (const [k, v] of Object.entries(novos)) {
+        if (v) nova.set(k, v)
+        else nova.delete(k)
+      }
+      navega({ pathname: loc.pathname, search: '?' + nova, hash: loc.hash }, { replace: true, preventScrollReset: true, state: loc.state })
+    },
+    [loc, navega],
+  )
+}
+
+export function useTitulo(titulo: string) {
+  useEffect(() => {
+    document.title = titulo ? `${titulo} · Entenda Política` : 'Entenda Política'
+  }, [titulo])
+}

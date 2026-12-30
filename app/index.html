@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/img/icone.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Quem governa, quem faz as leis e o que cada político fez, com a fonte oficial de cada informação." />
+    <meta name="robots" content="noindex" />
+    <title>Entenda Política</title>
+    <script>
+      // antes da primeira pintura: layout e tema, para a tela não piscar
+      ;(function () {
+        var h = document.documentElement
+        var le = function (k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+        var l = new URLSearchParams(location.search).get('layout') || le('ep-layout4')
+        h.dataset.layout = l === '1' || l === '2' ? l : '3'
+        var tema = le('ep-tema')
+        if (tema === 'escuro') h.classList.add('dark')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

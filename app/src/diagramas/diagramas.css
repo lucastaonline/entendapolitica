@@ -1,0 +1,159 @@
+:root {
+  --laje-a: #dce7f7;
+  --laje-b: #a9c0e2;
+  --laje-c: #86a3cf;
+}
+.dark {
+  --laje-a: #55729f;
+  --laje-b: #3f5a86;
+  --laje-c: #2e4469;
+}
+.palco {
+  --laje-a: #6f91c4;
+  --laje-b: #4b6da3;
+  --laje-c: #365382;
+  /* no azul do palco, os votos usam os tons claros do modo escuro */
+  --voto-sim: #8fb3ea;
+  --voto-nao: #f0a35e;
+  --voto-abs: #a9b4c4;
+  --voto-obs: #b99ff2;
+  --voto-outro: #cdb98a;
+}
+:root {
+  --linha-votos: #e0a800;
+}
+.palco,
+.dark {
+  --linha-votos: #ffd84d;
+}
+
+@layer components {
+/* um bloco: o chão sobe com ele quando alguém aponta, e fica amarelo quando está aberto */
+.bloco .bloco-peca {
+  transition: transform var(--dur-longa) var(--curva);
+}
+.bloco:hover .bloco-peca,
+.bloco:focus-visible .bloco-peca {
+  transform: translateY(-5px);
+}
+.bloco[data-state='open'] .bloco-peca {
+  --laje-a: #fbd564;
+  --laje-b: #e9b832;
+  --laje-c: #c08f16;
+  transform: translateY(-14px);
+}
+.bloco .bloco-sombra {
+  opacity: 0;
+  transition: opacity var(--dur-longa);
+}
+.bloco:hover .bloco-sombra,
+.bloco[data-state='open'] .bloco-sombra {
+  opacity: 1;
+}
+/* na cidade os blocos encostam uns nos outros: quem recebe o toque é o desenho, não a caixa em volta dele */
+.bloco-solto {
+  pointer-events: none;
+}
+.bloco-solto:focus-visible polygon:last-child {
+  stroke: var(--destaque);
+  stroke-width: 2.5;
+}
+.bloco-outro {
+  --laje-a: #b9bfc9;
+  --laje-b: #8d95a3;
+  --laje-c: #6d7584;
+}
+.bloco-nome {
+  background: color-mix(in srgb, var(--palco) 88%, transparent);
+  color: var(--palco-texto);
+}
+.bloco-nome-aberto {
+  background: var(--destaque);
+  color: var(--destaque-texto);
+}
+.sobe {
+  animation: sobe 480ms var(--curva) backwards;
+}
+@keyframes sobe {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+/* a estrada do tempo: tampo claro, frente mais escura */
+.trecho {
+  border-radius: 4px;
+  box-shadow: 0 5px 0 rgb(0 0 0 / 0.38);
+}
+
+.trecho-claro {
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--primary) 22%, var(--background));
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--primary) 40%, var(--background));
+}
+.cresce {
+  transform-origin: left;
+  animation: cresce 700ms var(--curva) backwards;
+}
+@keyframes cresce {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.seta {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  border-radius: var(--radius);
+  padding: 0.25rem 0.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  outline: none;
+}
+.seta:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.palco .seta:focus-visible {
+  box-shadow: 0 0 0 3px var(--destaque);
+}
+.seta-verbo {
+  text-decoration: underline dotted currentColor;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.seta-ponta {
+  width: 4rem;
+  fill: var(--assento);
+  transition: transform var(--dur-media) var(--curva), fill var(--dur-media);
+  animation: seta 600ms 250ms var(--curva) backwards;
+}
+.seta:hover .seta-ponta,
+.seta[data-state='open'] .seta-ponta {
+  fill: var(--destaque);
+}
+.seta-baixo {
+  flex-direction: row;
+  text-align: left;
+  gap: 0;
+}
+.seta-baixo .seta-ponta {
+  order: -1;
+  width: 2.75rem;
+  rotate: 90deg;
+}
+.seta-cima .seta-ponta {
+  rotate: -90deg;
+}
+/* só anda, nunca some: uma seta invisível deixaria o caminho sem sentido */
+@keyframes seta {
+  from {
+    transform: translateX(-1.25rem);
+  }
+}
+}

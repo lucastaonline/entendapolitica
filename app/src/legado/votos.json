@@ -1,0 +1,202 @@
+{
+ "fontes": {
+  "nominal": [
+   {
+    "veiculo": "Câmara dos Deputados",
+    "titulo": "Regimento Interno da Câmara dos Deputados, arts. 184 a 188 (votação simbólica, nominal e secreta)",
+    "url": "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-normaatualizada-pl.html",
+    "data": "1989-09-21"
+   },
+   {
+    "veiculo": "Senado Federal",
+    "titulo": "Regimento Interno do Senado Federal, arts. 289 a 294 (votação ostensiva e secreta; processos simbólico e nominal)",
+    "url": "https://www25.senado.leg.br/web/atividade/regimento-interno",
+    "data": "1970-11-27"
+   }
+  ],
+  "orientacao": [
+   {
+    "veiculo": "Câmara dos Deputados",
+    "titulo": "Regimento Interno da Câmara dos Deputados, art. 10, IV (o líder encaminha a votação para orientar a sua bancada)",
+    "url": "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-normaatualizada-pl.html",
+    "data": "1989-09-21"
+   },
+   {
+    "veiculo": "Câmara dos Deputados",
+    "titulo": "Regimento Interno da Câmara dos Deputados, arts. 11 a 13 (liderança do Governo e da Minoria, blocos e Maioria)",
+    "url": "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-normaatualizada-pl.html",
+    "data": "1989-09-21"
+   },
+   {
+    "veiculo": "Senado Federal",
+    "titulo": "Regimento Interno do Senado Federal, arts. 61 a 66-C (blocos, Maioria, Minoria, Governo, Oposição e bancada feminina)",
+    "url": "https://www25.senado.leg.br/web/atividade/regimento-interno",
+    "data": "1970-11-27"
+   },
+   {
+    "veiculo": "Planalto",
+    "titulo": "Lei nº 9.096/1995 (partidos políticos), art. 11-A: federação de partidos (incluído pela Lei nº 14.208/2021)",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/l9096.htm",
+    "data": "2021-09-28"
+   }
+  ],
+  "pec": [
+   {
+    "veiculo": "Planalto",
+    "titulo": "Constituição Federal, art. 60, § 2º (PEC: dois turnos em cada Casa, com três quintos dos votos)",
+    "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "data": "1988-10-05"
+   }
+  ],
+  "plp": [
+   {
+    "veiculo": "Planalto",
+    "titulo": "Constituição Federal, art. 69 (lei complementar: maioria absoluta)",
+    "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "data": "1988-10-05"
+   }
+  ],
+  "urgencia155": [
+   {
+    "veiculo": "Câmara dos Deputados",
+    "titulo": "Regimento Interno da Câmara dos Deputados, art. 155 (urgência aprovada pela maioria absoluta dos deputados)",
+    "url": "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-normaatualizada-pl.html",
+    "data": "1989-09-21"
+   }
+  ],
+  "maioria": {
+   "camara": [
+    {
+     "veiculo": "Planalto",
+     "titulo": "Constituição Federal, art. 47 (maioria dos votos, com a maioria absoluta presente)",
+     "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+     "data": "1988-10-05"
+    },
+    {
+     "veiculo": "Câmara dos Deputados",
+     "titulo": "Regimento Interno da Câmara dos Deputados, art. 183 (maioria de votos, presente a maioria absoluta)",
+     "url": "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-normaatualizada-pl.html",
+     "data": "1989-09-21"
+    }
+   ],
+   "senado": [
+    {
+     "veiculo": "Planalto",
+     "titulo": "Constituição Federal, art. 47 (maioria dos votos, com a maioria absoluta presente)",
+     "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+     "data": "1988-10-05"
+    },
+    {
+     "veiculo": "Senado Federal",
+     "titulo": "Regimento Interno do Senado Federal, art. 288 (maioria de votos, presente a maioria absoluta)",
+     "url": "https://www25.senado.leg.br/web/atividade/regimento-interno",
+     "data": "1970-11-27"
+    }
+   ]
+  }
+ },
+ "categorias": {
+  "principal": {
+   "nome": [
+    "Texto principal",
+    "Main text"
+   ],
+   "explica": [
+    "Votação do texto inteiro: o projeto, a PEC (que tem duas votações, os “turnos”), a medida provisória ou um texto novo que troca o original inteiro (o “substitutivo”).",
+    "A vote on the whole text: the bill, the constitutional amendment (which is voted twice, in two “rounds”), the provisional measure, or a new text that replaces the whole original one (the “substitute”)."
+   ],
+   "fontes": [
+    {
+     "veiculo": "Câmara dos Deputados",
+     "titulo": "Regimento Interno da Câmara dos Deputados, arts. 118, § 4º, e 195 (substitutivo e redação final)",
+     "url": "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-normaatualizada-pl.html",
+     "data": "1989-09-21"
+    },
+    {
+     "veiculo": "Senado Federal",
+     "titulo": "Regimento Interno do Senado Federal, art. 300 (na votação, primeiro vem o projeto)",
+     "url": "https://www25.senado.leg.br/web/atividade/regimento-interno",
+     "data": "1970-11-27"
+    },
+    {
+     "veiculo": "Planalto",
+     "titulo": "Constituição Federal, art. 60, § 2º (PEC: dois turnos)",
+     "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+     "data": "1988-10-05"
+    }
+   ]
+  },
+  "mudanca": {
+   "nome": [
+    "Mudança no texto",
+    "Change to the text"
+   ],
+   "explica": [
+    "Votação de uma mudança numa parte do texto: uma emenda (uma sugestão de mudança) ou um destaque (um pedaço do texto votado sozinho, para decidir se fica ou sai).",
+    "A vote on changing one part of the text: an amendment (a suggested change) or a separate vote on one piece of the text, to decide whether it stays or goes."
+   ],
+   "fontes": [
+    {
+     "veiculo": "Câmara dos Deputados",
+     "titulo": "Regimento Interno da Câmara dos Deputados, arts. 118 e 161 (emendas e destaques)",
+     "url": "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-normaatualizada-pl.html",
+     "data": "1989-09-21"
+    },
+    {
+     "veiculo": "Senado Federal",
+     "titulo": "Regimento Interno do Senado Federal, arts. 312 e 314 (destaques)",
+     "url": "https://www25.senado.leg.br/web/atividade/regimento-interno",
+     "data": "1970-11-27"
+    }
+   ]
+  },
+  "procedimento": {
+   "nome": [
+    "Procedimento",
+    "Procedure"
+   ],
+   "explica": [
+    "Votação sobre o caminho, e não sobre o texto: pedidos para votar com urgência, adiar, tirar da pauta, encerrar a discussão ou mudar a ordem da votação.",
+    "A vote on the process, not on the text: requests to vote urgently, postpone, take the item off the agenda, end the debate or change the voting order."
+   ],
+   "fontes": [
+    {
+     "veiculo": "Câmara dos Deputados",
+     "titulo": "Regimento Interno da Câmara dos Deputados, arts. 117 e 155 (requerimentos e urgência)",
+     "url": "https://www2.camara.leg.br/legin/fed/rescad/1989/resolucaodacamaradosdeputados-17-21-setembro-1989-320110-normaatualizada-pl.html",
+     "data": "1989-09-21"
+    },
+    {
+     "veiculo": "Senado Federal",
+     "titulo": "Regimento Interno do Senado Federal, arts. 279 e 336 (adiamento e urgência)",
+     "url": "https://www25.senado.leg.br/web/atividade/regimento-interno",
+     "data": "1970-11-27"
+    }
+   ]
+  },
+  "outra": {
+   "nome": [
+    "Outra decisão",
+    "Other decision"
+   ],
+   "explica": [
+    "Outras decisões, como dizer se uma medida provisória é mesmo urgente e importante para ser analisada, ou casos sobre o mandato de um parlamentar.",
+    "Other decisions, such as whether a provisional measure really is urgent and important enough to be considered, or cases about a member's term in office."
+   ],
+   "fontes": [
+    {
+     "veiculo": "Planalto",
+     "titulo": "Constituição Federal, art. 62, § 5º (medida provisória: relevância e urgência)",
+     "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+     "data": "1988-10-05"
+    },
+    {
+     "veiculo": "Planalto",
+     "titulo": "Constituição Federal, art. 53, §§ 2º e 3º (prisão de parlamentar e sustação de ação penal)",
+     "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+     "data": "1988-10-05"
+    }
+   ]
+  }
+ }
+}

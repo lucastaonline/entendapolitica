@@ -1,0 +1,264 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/nunito";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--fonte);
+    --color-palco: var(--palco);
+    --color-palco-2: var(--palco-2);
+    --color-palco-texto: var(--palco-texto);
+    --color-palco-suave: var(--palco-suave);
+    --color-destaque: var(--destaque);
+    --color-destaque-texto: var(--destaque-texto);
+    --color-assento: var(--assento);
+    --color-assento-2: var(--assento-2);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Layout 1, "Limpo": branco, neutro e um só tom de destaque. */
+:root {
+    --fonte: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+    --radius: 0.625rem;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.21 0.025 258);
+    --card: oklch(1 0 0);
+    --card-foreground: var(--foreground);
+    --popover: oklch(1 0 0);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(0.4 0.115 258);
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary: oklch(0.965 0.005 258);
+    --secondary-foreground: oklch(0.27 0.03 258);
+    --muted: oklch(0.97 0.004 258);
+    --muted-foreground: oklch(0.49 0.02 258);
+    --accent: oklch(0.96 0.008 258);
+    --accent-foreground: oklch(0.25 0.03 258);
+    --destructive: oklch(0.55 0.2 27);
+    --border: oklch(0.92 0.006 258);
+    --input: oklch(0.88 0.008 258);
+    --ring: oklch(0.55 0.13 258);
+    /* cores dos votos: nenhuma lembra "certo" ou "errado", nem um partido */
+    --voto-sim: #1f3a5f;
+    --voto-nao: #9a4f00;
+    --voto-abs: #5b6573;
+    --voto-obs: #6a3fb0;
+    --voto-outro: #6b5a33;
+    --palco: oklch(0.965 0.008 258);
+    --palco-2: oklch(0.93 0.012 258);
+    --palco-texto: var(--foreground);
+    --palco-suave: var(--muted-foreground);
+    --destaque: var(--primary);
+    --destaque-texto: var(--primary-foreground);
+    --assento: oklch(0.72 0.03 258);
+    --assento-2: oklch(0.84 0.02 258);
+    /* usadas pelas cenas 3D do site atual (css/tres*.css) */
+    --dur-curta: 150ms;
+    --dur-media: 250ms;
+    --dur-longa: 300ms;
+    --curva: cubic-bezier(.2, .8, .2, 1);
+}
+.dark {
+    --background: oklch(0.17 0.018 258);
+    --foreground: oklch(0.95 0.008 258);
+    --card: oklch(0.21 0.02 258);
+    --popover: oklch(0.21 0.02 258);
+    --primary: oklch(0.8 0.09 250);
+    --primary-foreground: oklch(0.2 0.04 258);
+    --secondary: oklch(0.27 0.022 258);
+    --secondary-foreground: oklch(0.95 0.008 258);
+    --muted: oklch(0.24 0.02 258);
+    --muted-foreground: oklch(0.75 0.018 258);
+    --accent: oklch(0.29 0.025 258);
+    --accent-foreground: oklch(0.96 0.008 258);
+    --destructive: oklch(0.72 0.17 22);
+    --border: oklch(1 0 0 / 12%);
+    --input: oklch(1 0 0 / 20%);
+    --ring: oklch(0.72 0.1 250);
+    --voto-sim: #8fb3ea;
+    --voto-nao: #f0a35e;
+    --voto-abs: #a9b4c4;
+    --voto-obs: #b99ff2;
+    --voto-outro: #cdb98a;
+    --palco: oklch(0.21 0.02 258);
+    --palco-2: oklch(0.26 0.025 258);
+    --assento: oklch(0.62 0.03 258);
+    --assento-2: oklch(0.45 0.025 258);
+}
+
+/* Layout 2, "Lúdico": um palco azul-marinho onde ficam as pessoas, amarelo só para o que está escolhido. */
+[data-layout="2"] {
+    --fonte: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+    --radius: 1rem;
+    --background: oklch(0.988 0.007 88);
+    --foreground: oklch(0.27 0.055 258);
+    --card: oklch(1 0 0);
+    --popover: oklch(0.995 0.004 88);
+    --primary: oklch(0.345 0.075 256);
+    --primary-foreground: oklch(0.99 0.005 88);
+    --secondary: oklch(0.95 0.014 86);
+    --secondary-foreground: oklch(0.29 0.055 258);
+    --muted: oklch(0.96 0.011 86);
+    --muted-foreground: oklch(0.47 0.035 258);
+    --accent: oklch(0.94 0.03 88);
+    --accent-foreground: oklch(0.27 0.055 258);
+    --border: oklch(0.9 0.014 84);
+    --input: oklch(0.85 0.018 84);
+    --ring: oklch(0.6 0.13 250);
+    --palco: #15294a;
+    --palco-2: #20395f;
+    --palco-texto: #ffffff;
+    --palco-suave: #bccbe2;
+    --destaque: #f6c026;
+    --destaque-texto: #1b2b47;
+    --assento: #86a5d2;
+    --assento-2: #5273a6;
+}
+.dark[data-layout="2"] {
+    --background: oklch(0.2 0.035 258);
+    --foreground: oklch(0.96 0.01 88);
+    --card: oklch(0.25 0.04 258);
+    --popover: oklch(0.24 0.04 258);
+    --primary: oklch(0.86 0.15 88);
+    --primary-foreground: oklch(0.24 0.05 258);
+    --secondary: oklch(0.3 0.042 258);
+    --secondary-foreground: oklch(0.96 0.01 88);
+    --muted: oklch(0.27 0.04 258);
+    --muted-foreground: oklch(0.79 0.03 258);
+    --accent: oklch(0.33 0.045 258);
+    --accent-foreground: oklch(0.96 0.01 88);
+    --border: oklch(1 0 0 / 13%);
+    --input: oklch(1 0 0 / 22%);
+    --palco: #0b1629;
+    --palco-2: #192c4b;
+}
+
+/* Layout 3, a mistura: em cima o palco do 2; embaixo o branco, as linhas finas e as tabelas do 1. */
+[data-layout="3"] {
+    --fonte: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+    --radius: 0.75rem;
+    --primary: oklch(0.345 0.075 256);
+    --ring: oklch(0.6 0.13 250);
+    --palco: #15294a;
+    --palco-2: #20395f;
+    --palco-texto: #ffffff;
+    --palco-suave: #bccbe2;
+    --destaque: #f6c026;
+    --destaque-texto: #1b2b47;
+    --assento: #86a5d2;
+    --assento-2: #5273a6;
+}
+.dark[data-layout="3"] {
+    --primary: oklch(0.82 0.075 250);
+    --palco: #0b1629;
+    --palco-2: #192c4b;
+    --assento: #7d9ccb;
+    --assento-2: #4a6997;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans;
+    }
+  body {
+    @apply antialiased;
+    text-size-adjust: 100%;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@utility sem-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+/* o alvo do clique cobre a linha inteira, mas o link continua sendo só o nome */
+@utility linha-inteira {
+  &::after { content: ""; position: absolute; inset: 0; }
+}
+
+/* no palco escuro, os votos usam os tons claros */
+.palco {
+  --muted: var(--palco-2);
+  --muted-foreground: var(--palco-suave);
+  --secondary: var(--palco-2);
+  --secondary-foreground: var(--palco-texto);
+  --voto-sim: #8fb3ea;
+  --voto-nao: #f0a35e;
+  --voto-abs: #a9b4c4;
+  --voto-obs: #b99ff2;
+  --voto-outro: #cdb98a;
+}
+
+/* um cartão claro dentro do palco volta às cores do papel */
+.palco .papel {
+  --muted: oklch(0.96 0.011 86);
+  --muted-foreground: oklch(0.47 0.035 258);
+}
+.dark .palco .papel {
+  --muted: oklch(0.27 0.04 258);
+  --muted-foreground: oklch(0.79 0.03 258);
+}
+
+[data-layout="3"] .palco .papel {
+  --muted: oklch(0.97 0.004 258);
+  --muted-foreground: oklch(0.49 0.02 258);
+}
+.dark[data-layout="3"] .palco .papel {
+  --muted: oklch(0.24 0.02 258);
+  --muted-foreground: oklch(0.75 0.018 258);
+}
+
+/* As cenas 3D têm tamanho fixo no site atual: aqui elas são reduzidas pelo recipiente. */
+.cena { pointer-events: none; }
+.cena .rotulo3d { font-family: var(--fonte); }
+.cena .niveis3d .fr span { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

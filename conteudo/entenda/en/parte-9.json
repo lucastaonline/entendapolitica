@@ -118,39 +118,39 @@
   {
    "id": "plenarinho",
    "veiculo": "Câmara dos Deputados (Plenarinho)",
-   "titulo": "Plenarinho: the Legislature for children (in Portuguese)",
-   "url": "https://plenarinho.leg.br/",
-   "data": "2026-10-15",
+   "titulo": "Portal Plenarinho: what it is and what it offers (in Portuguese)",
+   "url": "https://www2.camara.leg.br/plenarinho",
+   "data": "2026-12-29",
    "lang": "en"
   },
   {
    "id": "plenarinho-eleitor-mirim",
    "veiculo": "Câmara dos Deputados (Plenarinho)",
-   "titulo": "Vote no Eleitor Mirim 2026! (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2026/07/vote-no-eleitor-mirim-2026/",
-   "data": "2026-07-27"
+   "titulo": "Eleitor Mirim: como funciona (in Portuguese)",
+   "url": "https://www2.camara.leg.br/plenarinho/eleitor-mirim",
+   "data": "2026-12-29"
   },
   {
    "id": "plenarinho-camara-mirim",
    "veiculo": "Câmara dos Deputados (Plenarinho)",
-   "titulo": "Câmara Mirim: who can take part (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/camara-mirim/",
-   "data": "2026-10-15",
+   "titulo": "Câmara Mirim: what it is and who takes part (in Portuguese)",
+   "url": "https://www2.camara.leg.br/plenarinho/camara-mirim",
+   "data": "2026-12-29",
    "lang": "en"
   },
   {
    "id": "plenarinho-camara-mirim-2026",
    "veiculo": "Câmara dos Deputados (Plenarinho)",
-   "titulo": "Câmara Mirim 2026: edição especial (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2026/05/camara-mirim-2026-edicao-especial/",
-   "data": "2026-05-06"
+   "titulo": "Câmara Mirim leva jornada parlamentar para dentro das escolas em edição do bicentenário (in Portuguese)",
+   "url": "https://www.camara.leg.br/noticias/1316564-camara-mirim-leva-jornada-parlamentar-para-dentro-das-escolas-em-edicao-do-bicentenario",
+   "data": "2026-11-06"
   },
   {
    "id": "plenarinho-camara-mirim-2027",
    "veiculo": "Câmara dos Deputados (Plenarinho)",
-   "titulo": "Câmara Mirim 2026: novidade para estudantes do 9º ano (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2026/08/camara-mirim-2026-novidade-para-estudantes-do-9o-ano/",
-   "data": "2026-08-17"
+   "titulo": "Câmara Mirim 2026: inscrições estão abertas para educadores (in Portuguese)",
+   "url": "https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/releases/07-05-26-camara-mirim-2026-inscricoes-estao-abertas-para-educadores",
+   "data": "2026-05-07"
   },
   {
    "id": "jovem-senador",
@@ -183,11 +183,11 @@
    "data": "2026-10-15"
   },
   {
-   "id": "plenarinho-fake",
-   "veiculo": "Câmara dos Deputados (Plenarinho)",
-   "titulo": "Fake News: como identificar notícias falsas na rede (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2018/03/fake-news-como-identificar-noticias-falsas-na-rede/",
-   "data": "2018-03-20"
+   "id": "tse-fato-boato",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "Fato ou Boato: saiba o que é verdade e o que é mentira sobre o processo eleitoral (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/fato-ou-boato-veja-como-verificar-noticias-sobre-a-justica-eleitoral",
+   "data": "2026-10-07"
   },
   {
    "id": "je-fato-boato",
@@ -466,16 +466,16 @@
     {
      "ic": "🎮",
      "titulo": "{{Plenarinho}}",
-     "txt": "The Chamber of Deputies' website for children, with games, news and contests."
+     "txt": "The Chamber of Deputies' website for children, with games, comic books and contests."
     },
     {
      "ic": "🗳️",
      "titulo": "{{Eleitor Mirim}} (Kid Voter)",
-     "txt": "A make-believe election run by {{Plenarinho}}, open to all ages.",
+     "txt": "A make-believe election for elementary and middle school students, with made-up candidates and a virtual voting machine.",
      "dados": [
       {
-       "rot": "In 2026",
-       "val": "voting ended on October 25"
+       "rot": "When",
+       "val": "every 4 years"
       }
      ]
     },
@@ -489,7 +489,7 @@
        "val": "5th to 9th grade"
       }
      ],
-     "mais": "In 2026, there was a special edition, held inside the schools. In 2027, the program goes back to its usual format."
+     "mais": "In 2026, there was a special edition, held inside the schools."
     },
     {
      "ic": "🎓",
@@ -585,7 +585,7 @@
    "fontes": [
     "camara-dicas",
     "camara-comprove",
-    "plenarinho-fake",
+    "tse-fato-boato",
     "je-fato-boato"
    ]
   },
@@ -615,7 +615,7 @@
    "explica": "An alarmist message that asks to be spread deserves suspicion. When in doubt, don't share it, even if you agree with it.",
    "fontes": [
     "camara-dicas",
-    "plenarinho-fake"
+    "tse-fato-boato"
    ]
   }
  ]

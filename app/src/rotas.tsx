@@ -6,6 +6,7 @@ const Inicio = lazy(() => import('./paginas/inicio/Inicio'))
 const Brasil = lazy(() => import('./paginas/brasil/Brasil'))
 const Cidade = lazy(() => import('./paginas/cidade/Cidade'))
 const Pessoa = lazy(() => import('./paginas/pessoa/Pessoa'))
+const Entenda = lazy(() => import('./paginas/entenda/Entenda'))
 const AindaNao = lazy(() => import('./paginas/AindaNao'))
 
 /** votacao.html?casa=&id= continua valendo: abre a mesma votação por cima da página do Brasil. */
@@ -41,6 +42,8 @@ export function Rotas() {
       <Route path="/pessoa.html" element={<Pessoa />} />
       <Route path="/pessoa/:id" element={<Atalho para={url.pessoa} />} />
       <Route path="/votacao.html" element={<AbreVotacao />} />
+      <Route path="/entenda.html" element={<Entenda />} />
+      <Route path="/entenda" element={<Atalho para={() => url.entenda} />} />
       <Route path="*" element={<AindaNao />} />
     </Routes>
   )

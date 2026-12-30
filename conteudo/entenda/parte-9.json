@@ -18,16 +18,16 @@
   { "id": "ldb-art14", "veiculo": "Planalto", "titulo": "Lei 9.394/1996 (LDB), art. 14 (conselhos escolares), com redação da Lei 14.644/2023", "url": "https://www.planalto.gov.br/ccivil_03/leis/l9394.htm", "data": "2023-08-02" },
   { "id": "lei8142", "veiculo": "Planalto", "titulo": "Lei 8.142/1990, art. 1º (conselhos de saúde)", "url": "https://www.planalto.gov.br/ccivil_03/leis/l8142.htm", "data": "1990-12-28" },
   { "id": "lei7398", "veiculo": "Planalto", "titulo": "Lei 7.398/1985 (grêmios estudantis)", "url": "https://www.planalto.gov.br/ccivil_03/leis/l7398.htm", "data": "1985-11-04" },
-  { "id": "plenarinho", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Plenarinho: o Legislativo para crianças", "url": "https://plenarinho.leg.br/", "data": "2026-10-15" },
-  { "id": "plenarinho-eleitor-mirim", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Vote no Eleitor Mirim 2026!", "url": "https://plenarinho.leg.br/index.php/2026/07/vote-no-eleitor-mirim-2026/", "data": "2026-07-27" },
-  { "id": "plenarinho-camara-mirim", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Câmara Mirim: quem pode participar", "url": "https://plenarinho.leg.br/index.php/camara-mirim/", "data": "2026-10-15" },
-  { "id": "plenarinho-camara-mirim-2026", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Câmara Mirim 2026: edição especial", "url": "https://plenarinho.leg.br/index.php/2026/05/camara-mirim-2026-edicao-especial/", "data": "2026-05-06" },
-  { "id": "plenarinho-camara-mirim-2027", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Câmara Mirim 2026: novidade para estudantes do 9º ano", "url": "https://plenarinho.leg.br/index.php/2026/08/camara-mirim-2026-novidade-para-estudantes-do-9o-ano/", "data": "2026-08-17" },
+  { "id": "plenarinho", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Portal Plenarinho: o que é e o que oferece", "url": "https://www2.camara.leg.br/plenarinho", "data": "2026-12-29" },
+  { "id": "plenarinho-eleitor-mirim", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Eleitor Mirim: como funciona", "url": "https://www2.camara.leg.br/plenarinho/eleitor-mirim", "data": "2026-12-29" },
+  { "id": "plenarinho-camara-mirim", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Câmara Mirim: o que é e quem participa", "url": "https://www2.camara.leg.br/plenarinho/camara-mirim", "data": "2026-12-29" },
+  { "id": "plenarinho-camara-mirim-2026", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Câmara Mirim leva jornada parlamentar para dentro das escolas em edição do bicentenário", "url": "https://www.camara.leg.br/noticias/1316564-camara-mirim-leva-jornada-parlamentar-para-dentro-das-escolas-em-edicao-do-bicentenario", "data": "2026-11-06" },
+  { "id": "plenarinho-camara-mirim-2027", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Câmara Mirim 2026: inscrições estão abertas para educadores", "url": "https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/releases/07-05-26-camara-mirim-2026-inscricoes-estao-abertas-para-educadores", "data": "2026-05-07" },
   { "id": "jovem-senador", "veiculo": "Senado Federal", "titulo": "Programa Jovem Senador: apresentação", "url": "https://www12.senado.leg.br/jovemsenador/menu/quem-somos/apresentacao", "data": "2026-10-15" },
   { "id": "jovem-senador-2026", "veiculo": "Agência Senado", "titulo": "Jovem Senador 2026 termina com projetos aprovados e relatos emocionantes", "url": "https://www12.senado.leg.br/jovemsenador/home/noticias-1/externas/2026/08/jovem-senador-2026-termina-com-projetos-aprovados-e-relatos-emocionantes", "data": "2026-08-21" },
   { "id": "camara-comprove", "veiculo": "Câmara dos Deputados", "titulo": "Comprove: canal de checagem de notícias sobre a Câmara", "url": "https://www.camara.leg.br/comprove", "data": "2026-10-15" },
   { "id": "camara-dicas", "veiculo": "Câmara dos Deputados", "titulo": "Comprove: dicas de checagem", "url": "https://www.camara.leg.br/comprove/dicas-de-checagem", "data": "2026-10-15" },
-  { "id": "plenarinho-fake", "veiculo": "Câmara dos Deputados (Plenarinho)", "titulo": "Fake News: como identificar notícias falsas na rede", "url": "https://plenarinho.leg.br/index.php/2018/03/fake-news-como-identificar-noticias-falsas-na-rede/", "data": "2018-03-20" },
+  { "id": "tse-fato-boato", "veiculo": "Tribunal Superior Eleitoral", "titulo": "Fato ou Boato: saiba o que é verdade e o que é mentira sobre o processo eleitoral", "url": "https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/fato-ou-boato-veja-como-verificar-noticias-sobre-a-justica-eleitoral", "data": "2026-10-07" },
   { "id": "je-fato-boato", "veiculo": "Justiça Eleitoral (TSE)", "titulo": "Fato ou Boato: checagens sobre as eleições", "url": "https://www.justicaeleitoral.jus.br/fato-ou-boato/", "data": "2026-10-15" }
  ],
  "glossario": [
@@ -159,20 +159,20 @@
     {
      "ic": "🎮",
      "titulo": "Plenarinho",
-     "txt": "Site da Câmara para crianças, com jogos, notícias e concursos."
+     "txt": "Site da Câmara para crianças, com jogos, revistas em quadrinhos e concursos."
     },
     {
      "ic": "🗳️",
      "titulo": "Eleitor Mirim",
-     "txt": "Eleição de mentirinha do Plenarinho, aberta a todas as idades.",
-     "dados": [ { "rot": "Em 2026", "val": "a votação terminou em 25 de outubro" } ]
+     "txt": "Eleição de mentirinha para estudantes do ensino fundamental, com candidatos inventados e urna virtual.",
+     "dados": [ { "rot": "Quando", "val": "a cada 4 anos" } ]
     },
     {
      "ic": "🏛️",
      "titulo": "Câmara Mirim",
      "txt": "Estudantes enviam projetos de lei. Os autores dos melhores vão defendê-los na Câmara.",
      "dados": [ { "rot": "Quem", "val": "5º ao 9º ano" } ],
-     "mais": "Em 2026, houve uma edição especial, feita dentro das escolas. Em 2027, o programa volta ao formato de sempre."
+     "mais": "Em 2026, houve uma edição especial, feita dentro das escolas."
     },
     {
      "ic": "🎓",
@@ -209,7 +209,7 @@
     { "ic": "✅", "titulo": "Use os checadores", "txt": "A Justiça Eleitoral tem o Fato ou Boato. A Câmara tem o Comprove." },
     { "ic": "🛑", "titulo": "Na dúvida, não compartilhe", "txt": "Mesmo que você concorde com a mensagem." }
    ],
-   "fontes": ["camara-dicas", "camara-comprove", "plenarinho-fake", "je-fato-boato"]
+   "fontes": ["camara-dicas", "camara-comprove", "tse-fato-boato", "je-fato-boato"]
   },
   {
    "tipo": "quiz",
@@ -233,7 +233,7 @@
    ],
    "certa": 1,
    "explica": "Mensagem alarmista que pede para ser espalhada merece desconfiança. Na dúvida, não compartilhe, mesmo se concordar.",
-   "fontes": ["camara-dicas", "plenarinho-fake"]
+   "fontes": ["camara-dicas", "tse-fato-boato"]
   }
  ]
 }

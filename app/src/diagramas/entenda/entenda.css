@@ -1,0 +1,28 @@
+@layer components {
+  .lugar-proximo .bloco-peca {
+    --laje-a: #fbd564;
+    --laje-b: #e9b832;
+    --laje-c: #c08f16;
+  }
+  /* a estrada entre um passo e outro */
+  .estrada {
+    background: repeating-linear-gradient(to bottom, var(--linha-votos) 0 10px, transparent 10px 20px) center / 3px 100% no-repeat;
+  }
+  .estrada-deitada {
+    background: repeating-linear-gradient(to right, var(--linha-votos) 0 8px, transparent 8px 16px) center / 100% 3px no-repeat;
+  }
+  .pedra {
+    border-radius: 9999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 4px 0 color-mix(in oklab, var(--primary) 60%, black);
+  }
+  .pedra-aqui {
+    background: #f6c026;
+    color: #1b2b47;
+    box-shadow: 0 4px 0 #b98a0f;
+  }
+  .assento-votos {
+    transition: background-color 300ms;
+  }
+}

@@ -101,61 +101,63 @@
    "lang": "en"
   },
   {
-   "id": "plen-tres-poderes",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Os Três Poderes (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2017/09/os-tres-poderes/",
-   "data": "2017-09-07"
-  },
-  {
-   "id": "plen-vogel",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Os Três Poderes e suas atribuições, por Luiz Vogel (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2020/09/os-tres-poderes-e-suas-atribuicoes-por-luiz-vogel/",
-   "data": "2020-09-08"
-  },
-  {
-   "id": "plen-3poderes-casa",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Os 3 Poderes dentro de casa (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2018/01/os-3-poderes-dentro-de-casa/",
-   "data": "2018-01-03"
-  },
-  {
-   "id": "plen-brasilia",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Brasília: cidade planejada (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2018/04/brasilia-cidade-planejada/",
-   "data": "2018-04-03"
-  },
-  {
-   "id": "plen-mudanca-capital",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "A mudança da capital para Brasília (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2018/04/a-mudanca-da-capital-para-brasilia/",
-   "data": "2018-04-11"
-  },
-  {
-   "id": "plen-governador",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "A Turma explica as eleições – Governadores (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2022/08/turma-explica-eleicoes-governadores/",
-   "data": "2022-08-29"
-  },
-  {
-   "id": "plen-prefeito-vereador",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Vereador e prefeito – quem faz o quê? (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2024/03/eleicoes-municipais-vem-ai/",
-   "data": "2024-03-06"
-  },
-  {
    "id": "cf-art52",
    "veiculo": "Planalto",
    "titulo": "Federal Constitution, art. 52, II and sole paragraph (in Portuguese)",
    "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
    "data": "1988-10-05",
    "lang": "en"
+  },
+  {
+   "id": "tjdft-tres-poderes",
+   "veiculo": "Tribunal de Justiça do Distrito Federal e dos Territórios",
+   "titulo": "Considerações sobre a Teoria dos freios e contrapesos (in Portuguese)",
+   "url": "https://www.tjdft.jus.br/institucional/imprensa/campanhas-e-produtos/artigos-discursos-e-entrevistas/artigos/2018/consideracoes-sobre-a-teoria-dos-freios-e-contrapesos-checks-and-balances-system-juiza-oriana-piske",
+   "data": "2018-05-21"
+  },
+  {
+   "id": "tse-cargos",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "Faltam 21 dias: conheça os cargos em disputa nas Eleições 2026 (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2026/Setembro/faltam-21-dias-conheca-os-cargos-em-disputa-nas-eleicoes-2026",
+   "data": "2026-09-13"
+  },
+  {
+   "id": "tse-prefeito-vereador",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "O que fazem o prefeito e o vereador? Confira quais são as funções desses cargos (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2024/Novembro/o-que-fazem-o-prefeito-e-o-vereador-confira-quais-sao-as-funcoes-desses-cargos",
+   "data": "2024-11-08"
+  },
+  {
+   "id": "cf-secretarios",
+   "veiculo": "Planalto",
+   "titulo": "Federal Constitution, arts. 28 and 29 (state and city secretaries) (in Portuguese)",
+   "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm#art28",
+   "data": "1988-10-05",
+   "lang": "en"
+  },
+  {
+   "id": "lei-8080-secretarias",
+   "veiculo": "Planalto",
+   "titulo": "Law No. 8,080/1990, art. 9 (health departments) (in Portuguese)",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l8080.htm",
+   "data": "1990-09-19",
+   "lang": "en"
+  },
+  {
+   "id": "senado-brasilia",
+   "veiculo": "Senado Notícias",
+   "titulo": "A “certidão de nascimento” do Congresso em Brasília (in Portuguese)",
+   "url": "https://www12.senado.leg.br/noticias/infomaterias/2025/04/a-2018certidao-de-nascimento2019-do-congresso-em-brasilia",
+   "data": "2025-04-16"
+  },
+  {
+   "id": "senado-brasilia-50",
+   "veiculo": "Senado Federal",
+   "titulo": "Especial 50 anos de Brasília: a história da capital (in Portuguese)",
+   "url": "https://www.senado.gov.br/noticias/especiais/brasilia50anos/not02.asp",
+   "data": "2026-12-29"
   }
  ],
  "glossario": [
@@ -267,8 +269,7 @@
    "fontes": [
     "cf-art2",
     "cf-art60",
-    "plen-tres-poderes",
-    "plen-vogel"
+    "tjdft-tres-poderes"
    ]
   },
   {
@@ -340,8 +341,11 @@
     "cf-art92",
     "cf-art101",
     "cf-art102",
-    "plen-tres-poderes",
-    "plen-prefeito-vereador"
+    "tjdft-tres-poderes",
+    "tse-cargos",
+    "tse-prefeito-vereador",
+    "cf-secretarios",
+    "lei-8080-secretarias"
    ]
   },
   {
@@ -367,8 +371,7 @@
    ],
    "moral": "It's just a comparison! Whoever writes the rules is like the Legislative. Whoever organizes is like the Executive. Whoever referees is like the Judiciary.",
    "fontes": [
-    "plen-3poderes-casa",
-    "plen-tres-poderes"
+    "tjdft-tres-poderes"
    ]
   },
   {
@@ -410,9 +413,9 @@
     "cf-art102",
     "cf-art52",
     "cf-impeachment",
-    "plen-vogel",
-    "plen-governador",
-    "plen-prefeito-vereador"
+    "tjdft-tres-poderes",
+    "tse-cargos",
+    "tse-prefeito-vereador"
    ]
   },
   {
@@ -441,9 +444,8 @@
    "ilustracao": "congresso",
    "coruja": "The capital is the city where the seat of government is. Brasília is the capital of Brazil.",
    "fontes": [
-    "plen-tres-poderes",
-    "plen-brasilia",
-    "plen-mudanca-capital",
+    "senado-brasilia",
+    "senado-brasilia-50",
     "cf-art18"
    ]
   },
@@ -485,7 +487,9 @@
     "cf-art92",
     "cf-art125",
     "cf-estados-cidades",
-    "plen-tres-poderes"
+    "tjdft-tres-poderes",
+    "tse-cargos",
+    "tse-prefeito-vereador"
    ]
   },
   {
@@ -499,7 +503,7 @@
    "certa": 1,
    "explica": "The Legislative makes the laws: Congress in the country, the Legislative Assembly in the state and the City Council in the city.",
    "fontes": [
-    "plen-tres-poderes",
+    "tjdft-tres-poderes",
     "cf-art44"
    ]
   },
@@ -528,8 +532,8 @@
    "certa": 1,
    "explica": "The mayor heads the city government. City councilors make the city's laws and can oversee the city government.",
    "fontes": [
-    "plen-prefeito-vereador",
-    "plen-tres-poderes"
+    "tse-prefeito-vereador",
+    "tjdft-tres-poderes"
    ]
   }
  ]

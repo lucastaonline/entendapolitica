@@ -132,67 +132,77 @@
    "data": "2026-10-15"
   },
   {
-   "id": "plen-politica",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "O que é Política? (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2019/11/o-que-e-politica/",
-   "data": "2019-11-07"
-  },
-  {
-   "id": "plen-democracia",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Democracia Direta X Indireta ou Representativa (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2021/03/democracia-direta-x-indireta-ou-representativa/",
-   "data": "2021-03-04"
-  },
-  {
-   "id": "plen-constituicao",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Constituição: o que é? (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2017/09/constituicao-o-que-e/",
-   "data": "2017-09-15"
-  },
-  {
-   "id": "plen-republica",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "O que é a República Federativa do Brasil (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2018/11/o-que-e-a-republica-federativa-do-brasil/",
-   "data": "2018-11-12"
-  },
-  {
-   "id": "plen-orcamento",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "O Orçamento é uma lei muito importante (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2017/10/o-orcamento-e-uma-lei-muito-importante/",
-   "data": "2017-10-27"
-  },
-  {
-   "id": "plen-tributo",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Turma do Tributo (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2017/02/turma-do-tributo/",
-   "data": "2017-02-02"
-  },
-  {
-   "id": "plen-prefeito-vereador",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Vereador e prefeito – quem faz o quê? (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2024/03/eleicoes-municipais-vem-ai/",
-   "data": "2024-03-06"
-  },
-  {
-   "id": "plen-cidadania",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "A cidadania além das urnas (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2024/06/cidadania-alem-das-urnas/",
-   "data": "2024-06-17"
-  },
-  {
    "id": "ibge-estimativas",
    "veiculo": "IBGE",
    "titulo": "Population estimates for municipalities and states (in Portuguese)",
    "url": "https://www.ibge.gov.br/estatisticas/sociais/populacao/9103-estimativas-de-populacao.html",
    "data": "2026-08-28",
+   "lang": "en"
+  },
+  {
+   "id": "tse-politica",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "Justiça Eleitoral estimula debate sobre política e eleição entre crianças e adolescentes (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2021/Setembro/justica-eleitoral-estimula-debate-sobre-politica-e-eleicao-entre-criancas-e-adolescentes-1",
+   "data": "2021-09-24"
+  },
+  {
+   "id": "tse-democracia",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "Glossário Eleitoral destaca conceito de democracia (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2023/Janeiro/glossario-eleitoral-destaca-conceito-de-democracia",
+   "data": "2023-01-18"
+  },
+  {
+   "id": "tse-prefeito-vereador",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "O que fazem o prefeito e o vereador? Confira quais são as funções desses cargos (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2024/Novembro/o-que-fazem-o-prefeito-e-o-vereador-confira-quais-sao-as-funcoes-desses-cargos",
+   "data": "2024-11-08"
+  },
+  {
+   "id": "cf-secretarios",
+   "veiculo": "Planalto",
+   "titulo": "Federal Constitution, arts. 28 and 29 (state and city secretaries) (in Portuguese)",
+   "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm#art28",
+   "data": "1988-10-05",
+   "lang": "en"
+  },
+  {
+   "id": "lei-8080-secretarias",
+   "veiculo": "Planalto",
+   "titulo": "Law No. 8,080/1990, art. 9 (health departments) (in Portuguese)",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l8080.htm",
+   "data": "1990-09-19",
+   "lang": "en"
+  },
+  {
+   "id": "tse-constituicao",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "Pilar da democracia, Constituição Federal completa 35 anos (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2023/Outubro/pilar-da-democracia-constituicao-federal-completa-35-anos",
+   "data": "2023-10-05"
+  },
+  {
+   "id": "cgu-orcamento",
+   "veiculo": "Portal da Transparência (CGU)",
+   "titulo": "Orçamento público (in Portuguese)",
+   "url": "https://portaldatransparencia.gov.br/entenda-a-gestao-publica/orcamento-publico",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "senado-orcamento",
+   "veiculo": "Senado Federal",
+   "titulo": "Orçamento Fácil (in Portuguese)",
+   "url": "https://www12.senado.leg.br/orcamentofacil",
+   "data": "2026-12-29"
+  },
+  {
+   "id": "camara-dicas",
+   "veiculo": "Câmara dos Deputados",
+   "titulo": "Comprove: fact-checking tips (in Portuguese)",
+   "url": "https://www.camara.leg.br/comprove/dicas-de-checagem",
+   "data": "2026-12-29",
    "lang": "en"
   }
  ],
@@ -308,8 +318,8 @@
    ],
    "moral": "Talking, voting, agreeing on rules and choosing someone to speak for everyone: that is already politics!",
    "fontes": [
-    "plen-politica",
-    "plen-democracia"
+    "tse-politica",
+    "tse-democracia"
    ]
   },
   {
@@ -354,8 +364,10 @@
     "cf-art30",
     "ms-sus",
     "lei-6766",
-    "plen-prefeito-vereador",
-    "plen-politica"
+    "tse-prefeito-vereador",
+    "cf-secretarios",
+    "lei-8080-secretarias",
+    "tse-politica"
    ]
   },
   {
@@ -387,7 +399,7 @@
     "cf-art1",
     "cf-art14",
     "cf-mandatos",
-    "plen-democracia",
+    "tse-democracia",
     "ibge-estimativas"
    ]
   },
@@ -425,8 +437,7 @@
     "cf-art5",
     "cf-art6",
     "cf-art60",
-    "plen-constituicao",
-    "plen-republica"
+    "tse-constituicao"
    ]
   },
   {
@@ -456,10 +467,10 @@
    "coruja": "In the city, the budget is voted on by the city councilors ({{vereadores}}). In the country, by the deputies and senators.",
    "fontes": [
     "lei-12741",
-    "plen-tributo",
-    "plen-orcamento",
+    "cgu-orcamento",
+    "senado-orcamento",
     "cf-art165",
-    "plen-prefeito-vereador"
+    "tse-prefeito-vereador"
    ]
   },
   {
@@ -497,7 +508,7 @@
     "cf-art14",
     "cf-art208",
     "ldb-art6",
-    "plen-republica"
+    "tse-constituicao"
    ]
   },
   {
@@ -528,8 +539,8 @@
    "fontes": [
     "cf-art1",
     "cf-art5",
-    "plen-republica",
-    "plen-cidadania"
+    "tse-constituicao",
+    "camara-dicas"
    ]
   },
   {
@@ -543,7 +554,7 @@
    "certa": 1,
    "explica": "Politics is deciding as a group about what belongs to everyone: in your class, in your city and in your country. Children take part too!",
    "fontes": [
-    "plen-politica",
+    "tse-politica",
     "eca-art16"
    ]
   },
@@ -560,8 +571,8 @@
    "fontes": [
     "cf-art208",
     "lei-12741",
-    "plen-tributo",
-    "plen-orcamento"
+    "cgu-orcamento",
+    "senado-orcamento"
    ]
   }
  ]

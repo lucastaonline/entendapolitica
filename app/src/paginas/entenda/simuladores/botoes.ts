@@ -1,0 +1,3 @@
+const base = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-2 text-center text-base leading-tight font-bold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-destaque focus-visible:ring-offset-2 focus-visible:ring-offset-palco disabled:opacity-45 [&_svg]:size-5 [&_svg]:shrink-0'
+export const amarelo = `${base} bg-destaque text-destaque-texto hover:not-disabled:brightness-105`
+export const claro = `${base} border border-white/40 text-palco-texto hover:not-disabled:bg-palco-2`

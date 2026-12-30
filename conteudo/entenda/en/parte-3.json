@@ -185,27 +185,6 @@
    "data": "2026-08-28"
   },
   {
-   "id": "plen-republica",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "O que é a República Federativa do Brasil (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2018/11/o-que-e-a-republica-federativa-do-brasil/",
-   "data": "2018-11-12"
-  },
-  {
-   "id": "plen-governador",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "A Turma explica as eleições – Governadores (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2022/08/turma-explica-eleicoes-governadores/",
-   "data": "2022-08-29"
-  },
-  {
-   "id": "plen-tres-poderes",
-   "veiculo": "Plenarinho (Câmara dos Deputados)",
-   "titulo": "Os Três Poderes (in Portuguese)",
-   "url": "https://plenarinho.leg.br/index.php/2017/09/os-tres-poderes/",
-   "data": "2017-09-07"
-  },
-  {
    "id": "ibge-dtb",
    "veiculo": "IBGE",
    "titulo": "Brazilian Territorial Division (in Portuguese)",
@@ -219,6 +198,28 @@
    "titulo": "Population estimates for municipalities and states (in Portuguese)",
    "url": "https://www.ibge.gov.br/estatisticas/sociais/populacao/9103-estimativas-de-populacao.html",
    "data": "2026-08-28",
+   "lang": "en"
+  },
+  {
+   "id": "tse-cargos",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "Faltam 21 dias: conheça os cargos em disputa nas Eleições 2026 (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2026/Setembro/faltam-21-dias-conheca-os-cargos-em-disputa-nas-eleicoes-2026",
+   "data": "2026-09-13"
+  },
+  {
+   "id": "tse-prefeito-vereador",
+   "veiculo": "Tribunal Superior Eleitoral",
+   "titulo": "O que fazem o prefeito e o vereador? Confira quais são as funções desses cargos (in Portuguese)",
+   "url": "https://www.tse.jus.br/comunicacao/noticias/2024/Novembro/o-que-fazem-o-prefeito-e-o-vereador-confira-quais-sao-as-funcoes-desses-cargos",
+   "data": "2024-11-08"
+  },
+  {
+   "id": "lei-12379",
+   "veiculo": "Planalto",
+   "titulo": "Law No. 12,379/2011 (National Transport System), art. 2 (in Portuguese)",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12379.htm",
+   "data": "2011-01-06",
    "lang": "en"
   }
  ],
@@ -364,8 +365,8 @@
     "cf-art25",
     "cf-art29",
     "cf-art145",
-    "plen-republica",
-    "plen-tres-poderes"
+    "tse-cargos",
+    "tse-prefeito-vereador"
    ]
   },
   {
@@ -396,7 +397,7 @@
    ],
    "nota": "Numbers from the **IBGE**, Brazil's statistics institute. Municipalities: count from March 2026. People: estimate for July 1, 2026. Fernando de Noronha (an island in the state of Pernambuco) is not a municipality: it is a district of the state.",
    "fontes": [
-    "plen-republica",
+    "tse-cargos",
     "ibge-dtb",
     "ibge-estimativas",
     "ab-municipios",
@@ -471,7 +472,7 @@
     "cf-art211",
     "ldb",
     "lei-8080",
-    "plen-governador"
+    "tse-cargos"
    ]
   },
   {
@@ -627,8 +628,7 @@
     "cf-art32",
     "cf-art18",
     "cf-art21",
-    "plen-governador",
-    "plen-tres-poderes"
+    "tse-cargos"
    ]
   },
   {
@@ -645,7 +645,7 @@
     "lei-6766",
     "cf-art30",
     "cf-art144",
-    "plen-governador"
+    "lei-12379"
    ]
   },
   {

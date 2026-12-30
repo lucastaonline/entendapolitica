@@ -9,6 +9,7 @@ import { dataLonga, num } from '@/lib/formato'
 import { campo, oficial, t } from '@/lib/idioma'
 import { motivo } from '@/lib/motivos'
 import type { VotacoesCidade } from '@/lib/tipos'
+import { tipoLocal } from '@/lib/tipoProposta'
 import { catVoto, fontesNominal, type Cat } from '@/lib/votos'
 import { itensAbas, Longo, NotaVoto, porNome, porPartido, porVoto, SemVotacao, useAbas } from './Ficha'
 import { placarLocal } from './ListaLocal'
@@ -53,6 +54,7 @@ export default function Local({ id }: { id: string }) {
     )
 
   const placar = placarLocal(v)
+  const tipo = tipoLocal(v.proposta ?? undefined, v.ementa || v.descricao || undefined, cidade ? 'municipal' : 'estadual')
   const motivos = new Map<string, number>()
   for (const p of gente) if (p.longo) motivos.set(p.longo, (motivos.get(p.longo) ?? 0) + 1)
   const listados = gente.filter((p) => p.voto !== 'Outro').length
@@ -74,6 +76,7 @@ export default function Local({ id }: { id: string }) {
       {[[v.ementa, t('Texto oficial (ementa)', 'Official summary (ementa, in Portuguese)')], [v.descricao, t('Descrição oficial', 'Official description (in Portuguese)')]].map(
         ([x, o]) => x && <p key={o} className="mt-3 max-w-prose leading-relaxed"><Longo txt={x} /><span className="mt-0.5 block text-sm text-muted-foreground">{o}</span></p>,
       )}
+      {tipo && <p className="mt-3 max-w-prose leading-relaxed">{v.proposta && <><span lang="pt-BR">{v.proposta}</span> {t('é', 'is')} </>}{v.proposta ? tipo.nome : tipo.nome[0].toUpperCase() + tipo.nome.slice(1)}. {tipo.oque} <Fonte de={tipo.fontes} /></p>}
       <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <Externo href={v.url}>{t('Ver esta votação no site oficial', 'See this vote on the official website')}</Externo>
         {v.urlProposta && <Externo href={v.urlProposta}>{t('Ver a proposta', 'See the proposal')}</Externo>}

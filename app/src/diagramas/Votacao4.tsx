@@ -6,6 +6,7 @@ import { LinkVotacao } from '@/componentes/Votacoes'
 import { useDados } from '@/lib/dados'
 import { data, norm, num, partido } from '@/lib/formato'
 import { t } from '@/lib/idioma'
+import { glossario, tipoLocal } from '@/lib/tipoProposta'
 import type { Catalogo, Fonte as TipoFonte, Gente, Placar } from '@/lib/tipos'
 import { casaCurta, nomeVoto, partesPlacar, resultado, type Casa, type Cat } from '@/lib/votos'
 import { Parada, Setas } from './Caminho'
@@ -79,7 +80,6 @@ function Coluna({ s, pl, a, pedido, toca }: { s: string; pl: Placar; a: number; 
 // ---------- o caminho ----------
 type Etapa = Casa | 'presidente' | 'assina' | 'lei' | 'constituicao' | 'decreto' | 'regra'
 type Tipo = { nome: string; oque: string; fontes: TipoFonte[]; via: Etapa[] }
-const glossario = (): TipoFonte => ({ veiculo: 'Congresso Nacional', titulo: t('Glossário Legislativo', 'Legislative Glossary (in Portuguese)'), url: 'https://www.congressonacional.leg.br/legislacao-e-publicacoes/glossario-legislativo' })
 
 /** O que é cada tipo de proposta e por onde ele passa: textos e fontes do site atual (V.tipoProposta, js/votacoes.js). */
 function tipoDe(sigla: string | undefined, casa: Casa): Tipo | null {
@@ -172,6 +172,8 @@ export function CaminhoLei({ sigla, url, casa, id, noPalco }: { sigla?: string; 
     return { camara: de(cam.dado), senado: de(sen.dado) }
   }, [cam.dado, sen.dado, sigla])
   const tipo = tipoDe(sigla, casa)
+  const pedido = tipo ? null : tipoLocal(sigla, undefined, 'federal')
+  if (pedido) return <p className="max-w-prose">{sigla} {t('é', 'is')} {pedido.nome}. {pedido.oque} <Fonte de={pedido.fontes} /></p>
   if (!tipo || !sigla) return <p className="text-sm text-muted-foreground">{t('Não sabemos o caminho deste tipo de proposta.', 'We do not know the path of this kind of proposal.')}</p>
   const pronto = cam.dado && sen.dado
   const suave = noPalco ? 'text-palco-suave' : 'text-muted-foreground'

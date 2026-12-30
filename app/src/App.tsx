@@ -54,7 +54,7 @@ function Site() {
     const sinais = ['pointermove', 'pointerdown', 'keydown', 'scroll'] as const
     const busca = () => {
       sinais.forEach((s) => removeEventListener(s, busca))
-      void import('@/componentes/Janelas')
+      void import('@/componentes/Janelas').then((m) => m.adianta())
     }
     sinais.forEach((s) => addEventListener(s, busca, { passive: true }))
     return () => sinais.forEach((s) => removeEventListener(s, busca))

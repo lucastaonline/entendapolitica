@@ -1,19 +1,17 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { ChevronDown, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Aviso, Carregando, Externo, Falhou, Fonte, LinkPessoa, Mais } from '@/componentes/basico'
-import { Barra, placarTxt } from '@/componentes/Votacoes'
+import { Aviso, Externo, Fonte } from '@/componentes/basico'
+import { ComVotos } from '@/componentes/votacao/ListaLocal'
 import { acha } from '@/lib/acha'
 import { useDados } from '@/lib/dados'
-import { data, nomeUf, norm, num, partido } from '@/lib/formato'
+import { nomeUf, norm } from '@/lib/formato'
 import { campo, idioma, t } from '@/lib/idioma'
-import { COR, nomeVoto, type Cat } from '@/lib/votos'
-import type { Cidade, Fonte as TFonte, VotacoesCidade } from '@/lib/tipos'
+import type { Cidade } from '@/lib/tipos'
 import { url, useMonta } from '@/lib/urls'
 
 type Cid = [string | number, string, string]
@@ -161,7 +159,7 @@ export function OndeConferir({ c, titulo }: { c: Cidade; titulo: string }) {
 /** O voto de cada vereador, onde a Câmara publica. Onde não publica, o motivo. */
 export function VotosDaCamara({ c }: { c: Cidade }) {
   const info = c.vereadores.infoCasa
-  if (info?.cobertura?.votacoes) return <ComVotos arquivo={`votacoes/camaras/${c.ibge}.json`} noSite={t('Votação no site da Câmara', 'Vote on the council’s website')} />
+  if (info?.cobertura?.votacoes) return <ComVotos arquivo={`votacoes/camaras/${c.ibge}.json`} />
   const notas = (idioma.en && info?.notas_en?.length === info?.notas?.length ? info?.notas_en : info?.notas)?.filter((x) => /vota|voto|vote|roll-call/i.test(x)) ?? []
   const semLeitura = !info?.cobertura
   const motivoCamara = semLeitura && campo(c.onde?.camara?.motivo ?? undefined, c.onde?.camara?.motivo_en ?? undefined)
@@ -177,74 +175,6 @@ export function VotosDaCamara({ c }: { c: Cidade }) {
       {notas.map((x) => <p key={x}>{x}</p>)}
       {motivoCamara && <p>{motivoCamara}</p>}
       {site && <p><Externo href={site}>{t('Ver no site da Câmara', 'See on the council’s website')}</Externo></p>}
-    </div>
-  )
-}
-
-const ORDEM = ['Sim', 'Não', 'Abstenção', 'NR'] as const
-const nomeGrupo = (g: string) => (g === 'NR' ? t('Não registrou voto', 'No vote recorded') : nomeVoto(g))
-/** Algumas Casas publicam só a lista de votos, sem o placar: aí a conta é a da lista. */
-function Contagem({ v }: { v: VotacoesCidade['votacoes'][number] }) {
-  const n = (k: string) => v.votos[k]?.length ?? 0
-  const p = v.placar ?? { Sim: n('Sim'), Não: n('Não'), Abstenção: n('Abstenção'), Obstrução: n('Obstrução'), Outro: n('Outro'), total: 0 }
-  if (!p.Sim && !p.Não) return null
-  return <><span className="mb-1.5 block text-muted-foreground tabular-nums">{placarTxt(p)}</span><Barra placar={p} /></>
-}
-
-/** As votações de uma Assembleia ou Câmara Municipal, com o voto de cada um. */
-export function ComVotos({ arquivo, noSite }: { arquivo: string; noSite: string }) {
-  const { dado: d, erro } = useDados<VotacoesCidade>(arquivo)
-  const [n, setN] = useState(5)
-  if (erro) return <Falhou erro={erro} />
-  if (!d) return <Carregando linhas={4} />
-  const fontes: TFonte[] = d.fontes
-  return (
-    <div>
-      <ul className="divide-y border-y">
-        {d.votacoes.slice(0, n).map((v) => (
-          <li key={v.id}>
-            <Collapsible>
-              <CollapsibleTrigger className="group grid w-full gap-x-8 gap-y-2 rounded-md py-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:grid-cols-[1fr_13rem_1rem] sm:items-center">
-                <span className="min-w-0">
-                  <span className="text-sm text-muted-foreground">{data(v.data)}</span>
-                  <span className="block font-semibold">{v.proposta}</span>
-                  <span lang="pt-BR" className="mt-0.5 line-clamp-2 text-sm text-muted-foreground group-data-[state=open]:line-clamp-none">{v.descricao}</span>
-                </span>
-                <span className="text-sm">
-                  <span lang="pt-BR" className="block font-semibold">{v.resultado || t('Resultado não informado', 'Result not reported')}</span>
-                  <Contagem v={v} />
-                </span>
-                <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 max-sm:hidden" />
-              </CollapsibleTrigger>
-              <CollapsibleContent className="pb-5">
-                <div className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
-                  {ORDEM.filter((g) => v.votos[g]?.length).map((g) => (
-                    <div key={g}>
-                      <p className="flex items-center gap-2 text-sm font-semibold">
-                        <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: COR[(g === 'NR' ? 'Outro' : g) as Cat] }} />
-                        {nomeGrupo(g)} <span className="font-normal text-muted-foreground tabular-nums">{num(v.votos[g].length)}</span>
-                      </p>
-                      <ul className="mt-1 text-sm">
-                        {v.votos[g].map((i) => d.pessoas[i]).sort((a, b) => norm(a[1]).localeCompare(norm(b[1]))).map((p) => (
-                          <li key={p[0]} className="py-1"><LinkPessoa p={{ id: p[0], nome: p[1] }} className="underline decoration-current/30 underline-offset-3 hover:decoration-current" /> <span className="text-muted-foreground">{partido(p[2])}</span></li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                  <Externo href={v.url}>{noSite}</Externo>
-                  {v.urlProposta && <Externo href={v.urlProposta}>{t('A proposta', 'The proposal')}</Externo>}
-                </p>
-              </CollapsibleContent>
-            </Collapsible>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-4"><Mais resta={d.votacoes.length - n} passo={10} mais={() => setN(n + 10)} /></div>
-      {d.total > d.votacoes.length && n >= d.votacoes.length && <p className="mt-2 text-sm text-muted-foreground">{t(`Aqui estão as ${num(d.votacoes.length)} mais recentes, de ${num(d.total)}.`, `These are the ${num(d.votacoes.length)} most recent, out of ${num(d.total)}.`)}</p>}
-      <p className="mt-3 max-w-prose text-sm text-muted-foreground">{campo(d.escopo, d.escopo_en)}</p>
-      <Fonte de={fontes} atualizado={d.atualizado} className="mt-1 block" />
     </div>
   )
 }

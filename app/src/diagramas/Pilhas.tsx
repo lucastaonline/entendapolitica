@@ -41,7 +41,7 @@ export function torre(partes: Parte[], a: number, minimo?: number) {
 }
 export const alturaTorre = (n: number, a: number) => (Math.ceil(n / (a * a)) * LADO) / a
 /** Na Câmara cada andar tem 25 cubos; no Senado, 9: assim as duas torres cheias têm quase a mesma altura. */
-export const lado = (total: number) => (total > 120 ? 5 : 3)
+export const lado = (total: number) => (total > 120 ? 5 : total > 40 ? 3 : 2)
 
 /** As torres de uma votação, lado a lado e na mesma escala. */
 export function Pilhas({ partes, total, minimo, toca, ligado, className, largura = 'w-20 md:w-24' }: { partes: Parte[]; total: number; minimo?: number; toca?(c: Cat): void; ligado?: Cat | ''; className?: string; largura?: string }) {

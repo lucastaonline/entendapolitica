@@ -14,8 +14,8 @@ export const url = {
   pessoa: (id: string) => '/pessoa.html?id=' + encodeURIComponent(id),
   entenda: '/entenda.html',
   estado: (uf?: string) => '/estado.html' + (uf ? '?uf=' + uf : ''),
-  // ainda no site atual
   votacoes: '/votacoes.html',
+  // ainda no site atual
   imparcialidade: '/imparcialidade.html',
 }
 export const noSiteAtual = (caminho: string, en: boolean) => {
@@ -39,7 +39,13 @@ export function useMonta() {
   )
 }
 
-/** ?ver= abre uma pessoa (gaveta) ou uma votação (janela: vot:<casa>:<id>). Voltar fecha. */
+/** Os filtros de "Quem votou o quê" são da votação aberta: não passam para a próxima nem ficam na página ao fechar. */
+export const FILTROS_QUEM = ['quem-voto', 'quem-partido', 'quem-uf', 'quem-nome'] as const
+const semFiltros = (caminho: string, q: URLSearchParams) => {
+  if (caminho !== '/votacao.html') FILTROS_QUEM.forEach((k) => q.delete(k))
+}
+
+/** ?ver= abre uma pessoa (gaveta) ou uma votação (janela: vot:<casa>:<id> no Congresso, vl:<id> na Assembleia e na Câmara Municipal). Voltar fecha. */
 let origem: HTMLElement | null = null
 export function useVer() {
   const [q] = useSearchParams()
@@ -53,6 +59,7 @@ export function useVer() {
       if (!nova.get('ver')) origem = document.activeElement as HTMLElement | null
       if (nova.get('ver') === v) return
       nova.set('ver', v)
+      semFiltros(loc.pathname, nova)
       navega({ pathname: loc.pathname, search: '?' + nova, hash: loc.hash }, { preventScrollReset: true, state: { aberto: true } })
     },
     [loc, navega],
@@ -61,6 +68,7 @@ export function useVer() {
     if ((loc.state as { aberto?: boolean } | null)?.aberto) return navega(-1)
     const nova = new URLSearchParams(loc.search)
     nova.delete('ver')
+    semFiltros(loc.pathname, nova)
     navega({ pathname: loc.pathname, search: '?' + nova, hash: loc.hash }, { replace: true, preventScrollReset: true })
   }, [loc, navega])
   return { ver, abre, fecha }

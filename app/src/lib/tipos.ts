@@ -57,8 +57,16 @@ export type Votacao = {
   quorum?: { regra: string; minimoSim?: number; presentes?: number } | null
   orientacaoPartidos?: Record<string, { orientacao: string | null; lideranca?: string; tipo?: string }>
   votos: [string, string, string, string, string][]
-  aviso?: string | null; aviso_en?: string | null; fontes?: Fonte[]; atualizado?: string
+  /** O pedido de cada liderança, do jeito que a Casa publicou. `partidos` só quando o nome dela mostra quais são. */
+  orientacoes?: Orientacao[]
+  /** O que quer dizer cada código de voto do Senado. */
+  legenda?: Record<string, string> | null
+  presidente?: string | null
+  /** A descrição oficial traz um placar que não bate com a soma dos votos de cada um. */
+  aviso?: { oficial: Placar; contado: Placar } | null
+  fontes?: Fonte[]; atualizado?: string
 }
+export type Orientacao = { lideranca: string; orientacao: string | null; tipo: string; partidos?: string[] }
 
 export type Proposta = {
   id: string; sigla: string; tipo: string; data: string; ementa: string; status: string; statusTxt?: string; dataStatus?: string
@@ -142,13 +150,18 @@ export type Prefeitura = Gente & {
   deixou?: { txt?: string; txt_en?: string; fontes?: Fonte[] }; aConfirmar?: boolean; votosDaChapa?: boolean
   executivo?: { leisSancionadas?: number; periodo?: { inicio?: string }; nota?: string; nota_en?: string; fonte?: Fonte }
 }
+/** Votações de uma Assembleia (dados/votacoes/assembleias) ou Câmara Municipal (dados/votacoes/camaras). */
 export type VotacoesCidade = {
+  uf?: string; casa: string; nome?: string; nome_en?: string; site?: string
   total: number; recentes: number; atualizado: string; escopo?: string; escopo_en?: string; fontes: Fonte[]
-  pessoas: [string, string, string, ...unknown[]][]
-  votacoes: {
-    id: string; data: string; proposta: string; descricao: string; resultado?: string; url: string; placar: Placar
-    votos: Record<string, number[]>; urlProposta?: string
-  }[]
+  pessoas: [id: string, nome: string, partido: string | null, foto: string | null, genero?: 'M' | 'F' | null][]
+  votacoes: VotacaoLocal[]
+}
+export type VotacaoLocal = {
+  id: string; data: string; proposta?: string | null; descricao?: string | null; ementa?: string | null; resultado?: string | null; url: string; urlProposta?: string | null
+  /** Algumas Casas não publicam a conta: só o voto de cada um. */
+  placar?: Placar | null
+  votos: Record<string, number[]>
 }
 /** Quem foi eleito em 2026 e ainda vai tomar posse (dados/eleitos). */
 export type Eleito = {

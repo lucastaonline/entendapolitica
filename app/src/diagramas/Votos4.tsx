@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Carregando, Falhou, Fonte, Mais } from '@/componentes/basico'
+import { Carregando, Falhou, Fonte, Ir, Mais } from '@/componentes/basico'
 import { ListaVotacoes } from '@/componentes/ListaVotacoes'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
 import { LinkVotacao, useRecentes, type Recente } from '@/componentes/Votacoes'
@@ -10,6 +10,7 @@ import { useDados } from '@/lib/dados'
 import { corta, data, dataLonga, num } from '@/lib/formato'
 import { t } from '@/lib/idioma'
 import type { Votacao } from '@/lib/tipos'
+import { url } from '@/lib/urls'
 import { casaCurta, casaNome, fontesNominal, partesPlacar, resultado, TOTAL, type Casa } from '@/lib/votos'
 import { DesenhoOuLista, Explica, Iso, useModo } from './pecas'
 import { alturaTorre, lado, legendaMinimo, Pilhas, torre } from './Pilhas'
@@ -77,6 +78,7 @@ export default function Votos4() {
           </>
         )}
         <div className="mt-5 max-w-prose space-y-1 text-sm text-muted-foreground">
+          <p><Ir para={url.votacoes} className="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-base font-bold text-foreground underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/60">{t('Todas as votações, com busca e filtros', 'All the votes, with search and filters')} <ArrowRight aria-hidden="true" className="size-4" /></Ir></p>
           {modo !== 'lista' && <p>{t('Votar Sim não é bom e votar Não não é ruim: depende do que estava em votação.', 'Voting Yes is not good and voting No is not bad: it depends on what was being voted on.')}</p>}
           <Explica
             titulo={t('Por que algumas votações não aparecem?', 'Why are some votes missing?')}

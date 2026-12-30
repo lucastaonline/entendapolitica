@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { Navigate, Route, Routes, useSearchParams } from 'react-router'
+import { Route, Routes } from 'react-router'
 
 const Inicio = lazy(() => import('./paginas/inicio/Inicio'))
 const Brasil = lazy(() => import('./paginas/brasil/Brasil'))
@@ -7,19 +7,10 @@ const Estado = lazy(() => import('./paginas/estado/Estado'))
 const Cidade = lazy(() => import('./paginas/cidade/Cidade'))
 const Pessoa = lazy(() => import('./paginas/pessoa/Pessoa'))
 const Entenda = lazy(() => import('./paginas/entenda/Entenda'))
+const Votacao = lazy(() => import('./paginas/votacao/Votacao'))
+const Votacoes = lazy(() => import('./paginas/votacoes/Votacoes'))
 const AindaNao = lazy(() => import('./paginas/AindaNao'))
 
-/** votacao.html?casa=&id= continua valendo: abre a mesma votação por cima da página do Brasil. */
-function AbreVotacao() {
-  const [q] = useSearchParams()
-  const nova = new URLSearchParams(q)
-  const casa = q.get('casa')
-  const id = q.get('id')
-  nova.delete('casa')
-  nova.delete('id')
-  if (casa && id) nova.set('ver', `vot:${casa}:${id}`)
-  return <Navigate replace to={{ pathname: '/brasil.html', search: '?' + nova, hash: '#votacoes' }} />
-}
 /** Os endereços são os do site atual, que já estão indexados e compartilhados. */
 export function Rotas() {
   return (
@@ -30,7 +21,8 @@ export function Rotas() {
       <Route path="/estado.html" element={<Estado />} />
       <Route path="/cidade.html" element={<Cidade />} />
       <Route path="/pessoa.html" element={<Pessoa />} />
-      <Route path="/votacao.html" element={<AbreVotacao />} />
+      <Route path="/votacao.html" element={<Votacao />} />
+      <Route path="/votacoes.html" element={<Votacoes />} />
       <Route path="/entenda.html" element={<Entenda />} />
       <Route path="*" element={<AindaNao />} />
     </Routes>

@@ -10,7 +10,7 @@ import { fontesDo, palavrasDo, type Parte, type Slide } from './conteudo'
 import { Texto } from './Texto'
 
 const INTERNO = /^(index|entenda|brasil|estado|cidade|votacoes|votacao|dados|imparcialidade)\.html(\?[\w=&%.-]*)?(#[\w-]*)?$/
-const PRONTAS = /^(index|entenda|brasil|cidade)\.html/
+const PRONTAS = /^(index|entenda|brasil|estado|cidade|votacoes|votacao)\.html/
 function Atalho({ l }: { l: NonNullable<Slide['link']> }) {
   const dentro = INTERNO.test(l.url)
   if (!dentro && !l.url.startsWith('https://')) return null

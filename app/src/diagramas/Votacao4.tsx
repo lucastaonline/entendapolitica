@@ -1,76 +1,76 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { cn } from 'cn'
 import { Externo, Fonte } from '@/componentes/basico'
 import { Hemiciclo } from '@/componentes/Hemiciclo'
 import { LinkVotacao } from '@/componentes/Votacoes'
 import { useDados } from '@/lib/dados'
-import { data, num, partido } from '@/lib/formato'
+import { data, norm, num, partido } from '@/lib/formato'
 import { t } from '@/lib/idioma'
-import type { Catalogo, Fonte as TipoFonte, Gente, Placar, Votacao } from '@/lib/tipos'
-import { casaCurta, categoria, fontesOrientacao, nomeVoto, partesPlacar, quorum, resultado, TOTAL, type Casa, type Cat } from '@/lib/votos'
+import type { Catalogo, Fonte as TipoFonte, Gente, Placar } from '@/lib/tipos'
+import { casaCurta, nomeVoto, partesPlacar, resultado, type Casa, type Cat } from '@/lib/votos'
 import { Parada, Setas } from './Caminho'
 import { casaCamara, casaSenado, constituicaoLivro, folhaLei, palacioPlanalto } from './modelosPoderes'
 import { constituicao, Iso } from './pecas'
 import { alturaTorre, legendaMinimo, Pilhas, torre } from './Pilhas'
 
 // ---------- quantos votos ----------
-type PropsContagem = { d: Votacao; casa: Casa; pessoas: Gente[]; cor(p: Gente): string; cat: Cat | ''; escolhe(c: Cat): void }
-/** As torres de votos, com a placa do mínimo, e cada pessoa no seu lugar. */
-function Contagem({ d, casa, pessoas, cor, cat, escolhe }: PropsContagem) {
-  const q = quorum(d, casa)
-  const min = d.quorum?.minimoSim
-  const faltou = TOTAL[casa] - d.placar.total
-  const partes = useMemo(() => partesPlacar(d.placar), [d.placar])
+type PropsContagem = {
+  placar: Placar; /** quantas pessoas a Casa tem: dá a escala das torres */ total: number; minimo?: number
+  pessoas: Gente[]; cor(p: Gente): string; cat: Cat | ''; escolhe(c: Cat): void
+  H?: 'h2' | 'h3'; id?: string; children?: ReactNode
+}
+/** As torres de votos, com a placa do mínimo quando ele é conhecido, e cada pessoa no seu lugar. */
+export function Contagem({ placar, total, minimo, pessoas, cor, cat, escolhe, H = 'h3', id, children }: PropsContagem) {
+  const partes = useMemo(() => partesPlacar(placar), [placar])
   const toque = t('Toque num ponto para ver quem é.', 'Tap a dot to see who it is.')
   return (
-    <section className="-mx-5 mt-5 bg-secondary px-4 pt-4 pb-5 sm:-mx-8 sm:px-8">
-      <h3 className="text-lg font-extrabold">{t('Quantos votos teve?', 'How many votes were there?')}</h3>
+    <section id={id} className="-mx-5 mt-5 scroll-mt-4 bg-secondary px-4 pt-4 pb-5 sm:-mx-8 sm:px-8">
+      <H className="text-lg font-extrabold">{t('Quantos votos teve?', 'How many votes were there?')}</H>
       <p className="text-sm text-muted-foreground">{t('Cada cubo é um voto. Cada ponto é uma pessoa.', 'Each cube is one vote. Each dot is a person.')} <span className="max-sm:hidden">{toque}</span></p>
       <div className="mt-2 grid items-end gap-x-6 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)] [--palco-2:var(--muted)] [--palco-suave:var(--muted-foreground)] [--palco-texto:var(--foreground)]">
-        <Pilhas partes={partes} total={TOTAL[casa]} minimo={min} toca={escolhe} ligado={cat} largura="w-[4.6rem]" className="gap-x-1 sm:max-w-80" />
-        <Hemiciclo className="mx-auto w-full max-w-md min-w-0" pessoas={pessoas} cor={cor} rotulo={t('Voto de cada pessoa', 'Each person’s vote')} centro={<p className="text-sm text-muted-foreground sm:hidden">{toque}</p>} />
+        {partes.length > 0 && <Pilhas partes={partes} total={total} minimo={minimo} toca={escolhe} ligado={cat} largura="w-[4.6rem]" className="gap-x-1 sm:max-w-80" />}
+        {pessoas.length > 2 && <Hemiciclo className="mx-auto w-full max-w-md min-w-0" enxuto={pessoas.length < 20} pessoas={pessoas} cor={cor} rotulo={t('Voto de cada pessoa', 'Each person’s vote')} centro={<p className="text-sm text-muted-foreground sm:hidden">{toque}</p>} />}
       </div>
-      <div className="mt-2 space-y-1 text-sm sm:mt-4">
-        {min && <p className="font-bold">{legendaMinimo(min)}</p>}
-        <p className="max-w-prose text-muted-foreground">
-          {q ? q.txt : t('Os dados oficiais não dizem quantos votos “Sim” esta votação precisava.', 'The official data does not say how many “Yes” votes this one needed.')}{' '}
-          {faltou > 0 && t(`${num(faltou)} não registraram voto.`, `${num(faltou)} did not record a vote.`)} {q && <Fonte de={q.fontes} />}
-        </p>
+      <div className="mt-2 max-w-prose space-y-1 text-sm text-muted-foreground sm:mt-4">
+        {minimo && <p className="font-bold text-foreground">{legendaMinimo(minimo)}</p>}
+        {children}
       </div>
     </section>
   )
 }
 
 // ---------- por partido ----------
-/** Uma coluna por partido, de A a Z. Tocar mostra as pessoas. */
-export function Colunas({ partidos, casa, orienta, toca }: { partidos: [string, Placar][]; casa: Casa; orienta: NonNullable<Votacao['orientacaoPartidos']>; toca(s: string): void }) {
-  const a = casa === 'camara' ? 3 : 2
-  const tem = Object.values(orienta).some((o) => o?.orientacao)
+export type Pedido = { orientacao: string | null; tipo?: string }
+/** O que se sabe do pedido da liderança, em poucas palavras. Sem registro também é dito. */
+function textoPedido(o: Pedido | undefined) {
+  if (!o) return t('pedido não identificado', 'request not identified')
+  if (!o.orientacao) return t('o líder não registrou pedido', 'the leader did not register a request')
+  const quem = o.tipo === 'federacao' ? t('Federação pediu', 'Federation asked') : o.tipo === 'bloco' ? t('Bloco pediu', 'Bloc asked') : t('Líder pediu', 'Leader asked')
+  return `${quem} ${nomeVoto(o.orientacao)}`
+}
+/** Uma coluna por partido, de A a Z. Tocar mostra as pessoas. Sem `pedidos`, a Casa não publicou orientação nesta votação. */
+export function Colunas({ partidos, a, pedidos, toca, children }: { partidos: [string, Placar][]; /** cubos por lado */ a: number; pedidos?: Map<string, Pedido>; toca(s: string): void; children?: ReactNode }) {
   return (
-    <div className="pt-3">
+    <div className="pt-3 text-[0.9375rem]">
       <p className="text-sm text-muted-foreground">{t('Cada cubo é uma pessoa. Toque num partido para ver quem é.', 'Each cube is a person. Tap a party to see who.')}</p>
       <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-x-2 gap-y-5">
-        {partidos.map(([s, pl]) => <li key={s} className="flex"><Coluna s={s} pl={pl} a={a} pediu={orienta[s]?.orientacao} toca={toca} /></li>)}
+        {partidos.map(([s, pl]) => <li key={s} className="flex"><Coluna s={s} pl={pl} a={a} pedido={pedidos && textoPedido(pedidos.get(norm(s)))} toca={toca} /></li>)}
       </ul>
-      {tem && (
-        <p className="mt-4 text-sm text-muted-foreground">
-          {t('“Líder pediu”: a liderança de cada partido pode pedir um voto antes da votação. Só aparece quando a Casa publicou.', '“Leader asked”: each party’s leadership may ask for a vote beforehand. It only appears when the house published it.')} <Fonte de={fontesOrientacao} />
-        </p>
-      )}
+      {children}
     </div>
   )
 }
-function Coluna({ s, pl, a, pediu, toca }: { s: string; pl: Placar; a: number; pediu?: string | null; toca(s: string): void }) {
+function Coluna({ s, pl, a, pedido, toca }: { s: string; pl: Placar; a: number; pedido?: string; toca(s: string): void }) {
   const partes = useMemo(() => partesPlacar(pl), [pl])
   const svg = useMemo(() => torre(partes, a), [partes, a])
   const alto = alturaTorre(pl.total, a)
   return (
-    <button type="button" onClick={() => toca(s)} className="bloco flex w-full flex-col justify-end rounded-lg pb-1 text-center outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/60">
+    <button type="button" onClick={() => toca(s)} disabled={!s} className="bloco flex w-full flex-col justify-end rounded-lg pb-1 text-center outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/60">
       <span className="mx-auto block w-14"><Iso svg={svg} caixa={`-31 ${-alto - 2} 62 ${alto + 36}`} className="bloco-peca sobe" /></span>
-      <span className="mt-1 block text-sm leading-tight font-bold underline decoration-current/30 underline-offset-3">{partido(s)}</span>
-      <span className="block min-h-[4.6em] text-[0.8125rem] leading-tight text-muted-foreground">
+      <span className="mt-1 block text-sm leading-tight font-bold underline decoration-current/30 underline-offset-3">{partido(s) || t('Sem partido', 'No party')}</span>
+      <span className="block min-h-[5.6em] text-[0.8125rem] leading-tight text-muted-foreground">
         {partes.map((x) => <span key={x.cat} className="block tabular-nums">{num(x.n)} {nomeVoto(x.cat)}</span>)}
-        {pediu && <span className="block">{t('Líder pediu', 'Leader asked')} {nomeVoto(pediu)}</span>}
+        {pedido && <span className="mt-0.5 block border-t pt-0.5">{pedido}</span>}
       </span>
     </button>
   )
@@ -146,10 +146,24 @@ function setaDe(tipo: Tipo, de: Etapa, para: Etapa) {
   return { verbo: t('se passar', 'if it passes'), titulo: t('Se for aprovada, passa a valer', 'If approved, it applies'), txt: tipo.oque, fontes: umaFonte }
 }
 
+/** As listas das duas Casas são grandes: só são baixadas quando o caminho está para aparecer na tela. */
+function usePerto(alvo: RefObject<HTMLElement | null>) {
+  const [perto, setPerto] = useState(false)
+  useEffect(() => {
+    if (!alvo.current) return
+    const olho = new IntersectionObserver(([e]) => e.isIntersecting && setPerto(true), { rootMargin: '300px' })
+    olho.observe(alvo.current)
+    return () => olho.disconnect()
+  }, [alvo])
+  return perto
+}
+
 /** O caminho da proposta. Só tem chão amarelo a parada em que há votação registrada; o resto não é adivinhado. */
 export function CaminhoLei({ sigla, url, casa, id, noPalco }: { sigla?: string; url?: string; casa: Casa; id: string; noPalco?: boolean }) {
-  const cam = useDados<Catalogo>('votacoes/camara.json')
-  const sen = useDados<Catalogo>('votacoes/senado.json')
+  const raiz = useRef<HTMLDivElement>(null)
+  const perto = usePerto(raiz)
+  const cam = useDados<Catalogo>(perto ? 'votacoes/camara.json' : null)
+  const sen = useDados<Catalogo>(perto ? 'votacoes/senado.json' : null)
   const votou = useMemo(() => {
     const de = (c?: Catalogo) =>
       Object.entries(c?.votacoes ?? {})
@@ -194,7 +208,7 @@ export function CaminhoLei({ sigla, url, casa, id, noPalco }: { sigla?: string; 
     regra: [folhaLei, t('Vira regra', 'Becomes a rule')],
   }
   return (
-    <div>
+    <div ref={raiz}>
       <p className={cn('max-w-prose text-sm', suave)}>
         <b className={noPalco ? 'text-palco-texto' : 'text-foreground'}><span lang="pt-BR">{sigla}</span> {t('é', 'is')} {tipo.nome}.</b> {tipo.oque} <Fonte de={tipo.fontes} />
       </p>
@@ -215,20 +229,5 @@ export function CaminhoLei({ sigla, url, casa, id, noPalco }: { sigla?: string; 
         {url && <Externo href={url}>{t('Ver onde ela está hoje', 'See where it stands today')}</Externo>}
       </p>
     </div>
-  )
-}
-
-/** O que o Layout 4 mostra na janela da votação, antes das abas. */
-export function Topo({ id, ...p }: PropsContagem & { id: string }) {
-  const c = categoria(p.d.categoria)
-  return (
-    <>
-      <Contagem {...p} />
-      <p className="mt-5 max-w-prose text-sm text-muted-foreground"><b className="text-foreground">{c.nome}.</b> {c.explica} <Fonte de={c.fontes} /></p>
-      <section className="mt-6 [--suave-aqui:var(--muted-foreground)]">
-        <h3 className="text-lg font-extrabold">{t('Por onde a proposta passa?', 'Where does the proposal go?')}</h3>
-        <CaminhoLei sigla={p.d.proposta?.sigla} url={p.d.proposta?.url} casa={p.casa} id={id} />
-      </section>
-    </>
   )
 }

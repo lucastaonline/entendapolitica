@@ -13,7 +13,7 @@ import { estaduais, eDF, nomeCasa, type Casa, type LugarEstado } from '@/lib/est
 import { data, dataLonga, doEstado, hoje as diaDeHoje, nomeUf, norm, num, quantos, UFS } from '@/lib/formato'
 import { campo, idioma, t } from '@/lib/idioma'
 import { url, useMonta } from '@/lib/urls'
-import { ComVotos } from '@/paginas/cidade/partes'
+import { ComVotos } from '@/componentes/votacao/ListaLocal'
 
 /** Os 27, para quem prefere escrever (ou não acha no mapa). */
 export function EscolheEstado({ className, foca, depois, tudo }: { className?: string; foca?: boolean; depois?(): void; /** mostra a lista antes de digitar */ tudo?: boolean }) {
@@ -194,7 +194,7 @@ export function VotosDaAssembleia({ d, hoje }: { d: LugarEstado; hoje: string })
         <p><Link to={hoje} className="inline-flex min-h-11 items-center font-bold underline underline-offset-3">{t('Ver as votações de hoje', 'See today’s votes')}</Link></p>
       </div>
     )
-  if (i?.cobertura?.votacoes) return <ComVotos arquivo={`votacoes/assembleias/${d.uf}.json`} noSite={t(`Votação no site da ${i.sigla ?? 'Assembleia'}`, `Vote on ${i.sigla ?? 'the assembly'}’s website`)} />
+  if (i?.cobertura?.votacoes) return <ComVotos arquivo={`votacoes/assembleias/${d.uf}.json`} />
   const notas = ((idioma.en && i?.notas_en?.length === i?.notas?.length ? i?.notas_en : i?.notas) ?? []).filter((x) => /vota|voto|vote|roll-call/i.test(x))
   return (
     <div className="max-w-prose space-y-3">

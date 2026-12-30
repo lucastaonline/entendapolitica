@@ -15,7 +15,7 @@ export const abreBusca = () => window.dispatchEvent(new Event('ep-busca'))
 type Destino = { nome: string; para: string; Icone: LucideIcon; caminhos: string[] }
 export const destinos = (): Destino[] => [
   { nome: t('Entenda', 'Learn'), para: url.entenda, Icone: Compass, caminhos: ['/entenda.html'] },
-  { nome: t('Brasil', 'Brazil'), para: url.brasil(), Icone: Landmark, caminhos: ['/brasil.html'] },
+  { nome: t('Brasil', 'Brazil'), para: url.brasil(), Icone: Landmark, caminhos: ['/brasil.html', '/votacoes.html', '/votacao.html'] },
   { nome: t('Estado', 'State'), para: url.estado(), Icone: Map, caminhos: ['/estado.html'] },
   { nome: t('Cidade', 'City'), para: url.cidade(lembra('ep-cidade') ?? undefined), Icone: MapPin, caminhos: ['/cidade.html'] },
 ]
@@ -113,7 +113,7 @@ function Rodape({ className }: { className?: string }) {
       <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-3 px-4 pt-6 pb-36 md:px-6 md:pb-20">
         <p className="w-full md:w-auto md:flex-1">{t('Tudo tem fonte, e ninguém aqui diz em quem você deve votar.', 'Everything has a source, and nobody here tells you who to vote for.')}</p>
         <NoSiteAtual caminho={url.imparcialidade} className={link}>{t('Nossas regras', 'Our rules')}</NoSiteAtual>
-        <NoSiteAtual caminho={url.votacoes} className={link}>{t('Todas as votações', 'All votes')}</NoSiteAtual>
+        <Ir para={url.votacoes} className={link}>{t('Todas as votações', 'All votes')}</Ir>
       </div>
     </footer>
   )

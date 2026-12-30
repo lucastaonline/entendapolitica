@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { cn } from 'cn'
 import { congresso, palacioPlanalto, stf } from '@/diagramas/modelosPoderes'
 import { laje } from '@/diagramas/iso'
-import { Iso, Seta } from '@/diagramas/pecas'
+import { Iso } from '@/diagramas/pecas'
 import { t } from '@/lib/idioma'
 import type { Item } from './conteudo'
 import { Texto } from './Texto'
@@ -23,35 +23,31 @@ const predios = () => [
   <Predio key="s" de="stf" nome="STF" papel={t('Judiciário', 'Judiciary')} />,
 ]
 
-/** Quem freia quem: cada seta é uma das frases da lista que vem depois. */
+const QUEM: [keyof typeof DESENHO, string, string][] = [
+  ['planalto', 'Presidente', 'President'],
+  ['congresso', 'Congresso', 'Congress'],
+  ['stf', 'STF', 'STF'],
+  ['planalto', 'Presidente', 'President'],
+  ['congresso', 'Senado', 'Senate'],
+  ['congresso', 'Câmara e Senado', 'Chamber and Senate'],
+]
+/** Quem freia quem: uma frase inteira de cada vez, ao lado do prédio de quem age. */
 export function Contrapesos({ itens }: { itens: Item[] }) {
-  const seta = (i: number, verbo: string, ida: boolean) =>
-    itens[i] && (
-      <span key={i} className="contents">
-        <Seta verbo={verbo} para={ida ? 'baixo' : 'cima'} titulo={verbo} className="md:hidden"><p><Texto de={itens[i].txt} /></p></Seta>
-        <Seta verbo={verbo} titulo={verbo} className={cn('max-md:hidden', !ida && '[&_.seta-ponta]:-scale-x-100')}><p><Texto de={itens[i].txt} /></p></Seta>
-      </span>
-    )
-  const [planalto, congressoN, supremo] = predios()
-  const grupo = 'flex flex-wrap justify-center gap-1 md:flex-col md:items-center md:gap-3'
   return (
-    <div className="mt-6">
-      <p className="mb-2 text-muted-foreground">{t('Toque numa seta para ver o que ela quer dizer.', 'Tap an arrow to see what it means.')}</p>
-      <div className="grid grid-cols-1 items-center gap-x-4 gap-y-3 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
-        {planalto}
-        <div className={grupo}>{seta(0, t('veta', 'vetoes'), true)}{seta(1, t('derruba o veto', 'overrides the veto'), false)}{seta(5, t('tira do cargo', 'removes'), false)}</div>
-        {congressoN}
-        <div className={grupo}>{seta(4, t('julga', 'judges'), true)}{seta(2, t('anula leis', 'strikes down laws'), false)}</div>
-        {supremo}
-      </div>
-      {itens[3] && (
-        <div className="mt-4 flex items-center justify-center gap-2 text-center leading-tight font-extrabold">
-          <span>{t('Presidente', 'President')}</span>
-          <Seta verbo={t('escolhe', 'chooses')} titulo={t('escolhe', 'chooses')}><p><Texto de={itens[3].txt} /></p></Seta>
-          <span>{t('ministros do STF', 'STF justices')}</span>
-        </div>
-      )}
-    </div>
+    <ul className="mt-6 grid gap-4 lg:grid-cols-2">
+      {itens.map((x, i) => {
+        const [de, pt, en] = QUEM[i] ?? QUEM[1]
+        return (
+          <li key={i} className="flex items-center gap-4 rounded-2xl border bg-card p-4">
+            <div className="w-24 shrink-0 text-center sm:w-32">
+              <Iso svg={DESENHO[de]} caixa="-37 -44 74 92" className="mx-auto w-full" />
+              <p aria-hidden="true" className="leading-tight font-extrabold">{t(pt, en)}</p>
+            </div>
+            <p className="min-w-0 text-lg leading-snug"><Texto de={x.txt} /></p>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

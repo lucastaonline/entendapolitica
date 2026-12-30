@@ -40,24 +40,6 @@ export function Explica(p: Explicacao) {
   return <Suspense fallback={simples}><Balao {...p} aberto={aberto} troca={troca} /></Suspense>
 }
 
-/** Seta larga com o verbo escrito nela: "escolhe", "manda para". Tocar explica a regra. */
-export function Seta({ verbo, para = 'direita', titulo, children, fontes, className }: { verbo: string; para?: 'direita' | 'baixo' | 'cima' | 'dois' | 'dois-baixo'; titulo: string; children: ReactNode; fontes?: TipoFonte[]; className?: string }) {
-  return (
-    <Explica
-      titulo={titulo}
-      fontes={fontes}
-      gatilho={
-        <button type="button" className={cn('seta group', /baixo|cima/.test(para) && 'seta-baixo', para === 'cima' && 'seta-cima', className)}>
-          <span className="seta-verbo">{verbo}</span>
-          <svg aria-hidden="true" viewBox="0 0 64 22" className="seta-ponta"><path d={para.startsWith('dois') ? 'M2 11L18 1v6h28V1l16 10-16 10v-6H18v6z' : 'M2 7h42V1l18 10-18 10v-6H2z'} /></svg>
-        </button>
-      }
-    >
-      {children}
-    </Explica>
-  )
-}
-
 export type Modo = 'desenho' | 'lista'
 export function useModo() {
   const [q] = useSearchParams()

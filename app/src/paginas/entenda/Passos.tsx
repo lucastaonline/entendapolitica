@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowDown, ArrowLeftRight, ArrowRight, Lightbulb, RotateCcw } from 'lucide-react'
+import { Lightbulb, RotateCcw } from 'lucide-react'
 import { cn } from 'cn'
 import { Falhou } from '@/componentes/basico'
 import { Button } from '@/components/ui/button'
@@ -75,6 +75,7 @@ function Explicacao(p: PropsPasso) {
   const itens = s.itens ?? []
   const camadas = chave === '10-4'
   const especial = chave === '2-5' ? <Contrapesos itens={itens} /> : chave === '2-6' ? <Praca /> : null
+  const freios = chave === '2-5'
   const solto = !!especial || !cena
   const lista = (
     <ul className={cn('space-y-1', solto && 'mt-6 grid gap-x-10 lg:grid-cols-2')}>
@@ -87,7 +88,7 @@ function Explicacao(p: PropsPasso) {
     </ul>
   )
   const dica = s.coruja && <Dica><Texto de={s.coruja} /></Dica>
-  if (solto) return <><Cabecalho {...p} />{especial}{lista}{dica}</>
+  if (solto) return <><Cabecalho {...p} />{especial}{!freios && lista}{dica}</>
   return (
     <>
       <Cabecalho {...p} />
@@ -99,7 +100,7 @@ function Explicacao(p: PropsPasso) {
   )
 }
 
-/** A história é uma corrente de cenas: uma leva à outra. */
+/** A história é uma fila de cenas numeradas. */
 function Historia(p: PropsPasso) {
   const s = p.s as TipoDe<'historia'>
   const longa = s.quadros.length > 5 || s.quadros.some((q) => q.txt.length > 180)
@@ -113,8 +114,7 @@ function Historia(p: PropsPasso) {
           return (
             <li key={i} className={cn('relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4', !fim && 'pb-8', !longa && 'md:block md:pb-0')}>
               <Peca ic={q.ic} i={i} className={cn('w-full', !longa && 'md:mx-auto md:max-w-36')} />
-              {!fim && <ArrowDown aria-hidden="true" strokeWidth={3} className={cn('absolute bottom-1 left-8 size-6', FIO, !longa && 'md:hidden')} />}
-              {!fim && !longa && <ArrowRight aria-hidden="true" strokeWidth={3} className={cn('absolute top-16 hidden size-7 md:block', FIO, quatro ? '-right-8' : '-right-7')} />}
+              <span aria-hidden="true" className="absolute top-0 left-0 grid size-9 place-items-center rounded-md bg-primary text-lg font-extrabold text-primary-foreground tabular-nums">{i + 1}</span>
               <p className={cn('text-lg leading-snug', !longa && 'md:mt-3 md:text-center md:text-pretty', !longa && !quatro && 'md:text-base')}><Texto de={q.txt} /></p>
             </li>
           )
@@ -183,7 +183,7 @@ function Comparar(p: PropsPasso) {
       <div className={cn('mt-6 grid gap-y-8', dois ? 'md:grid-cols-[1fr_auto_1fr]' : 'gap-x-8 md:grid-cols-3')}>
         {s.colunas.map((c, i) => (
           <div key={i} className="contents">
-            {dois && i === 1 && <span aria-hidden="true" className="mx-auto grid size-11 rotate-90 place-items-center self-center rounded-full bg-primary text-primary-foreground md:mx-6 md:mt-16 md:rotate-0 md:self-start"><ArrowLeftRight /></span>}
+            {dois && i === 1 && <span aria-hidden="true" className="h-0.5 w-full rounded-full bg-border md:mx-8 md:h-full md:w-0.5" />}
             <div>
               {chave === '6-4' ? <Turma i={i} /> : <Peca ic={c.ic} i={i * 3} desenho={desenhoDoCartao(chave, i)} className="mx-auto w-36 md:w-44" />}
               <h3 className="mt-2 text-center text-xl leading-tight font-extrabold text-balance"><Texto de={c.titulo} /></h3>

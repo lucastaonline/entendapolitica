@@ -21,7 +21,7 @@ export const paraQue = () => [
 
 export default function Inicio() {
   useCabecaFixa(cabeca, url.inicio)
-  return <Suspense fallback={<Palco className="min-h-[40rem]"><h1 className="text-[1.75rem] leading-[1.08] font-extrabold md:text-[2.75rem]">{titulo()}</h1></Palco>}><Inicio4 /></Suspense>
+  return <Suspense fallback={<Palco className="espera min-h-[40rem]"><h1 className="text-[1.75rem] leading-[1.08] font-extrabold md:text-[2.75rem]">{titulo()}</h1></Palco>}><Inicio4 /></Suspense>
 }
 
 function Recentes({ n }: { n: number }) {

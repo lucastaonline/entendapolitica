@@ -81,7 +81,7 @@ export function Moldura({ children }: { children: ReactNode }) {
 }
 
 const Conteudo = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <main id="conteudo" tabIndex={-1} className={cn('min-w-0 flex-1 outline-none', className)}>
+  <main id="conteudo" tabIndex={-1} className={cn('min-w-0 outline-none', className)}>
     {children}
   </main>
 )
@@ -136,17 +136,17 @@ function LinkDestino({ d, className, ativo, children }: { d: Destino; className:
 
 function Rodape({ className }: { className?: string }) {
   const { pathname } = useLocation()
-  const link = 'inline-flex items-center gap-1.5 underline decoration-current/30 underline-offset-3 hover:decoration-current'
+  const link = 'inline-flex items-center gap-1.5 rounded-sm text-palco-texto underline decoration-current/40 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-destaque'
   return (
-    <footer className={cn('mt-16 border-t text-sm text-muted-foreground', className)}>
-      <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-3 px-4 pt-6 pb-36 md:px-6 md:pb-20">
+    <footer className={cn('rodape palco flex-1 border-t border-white/15 bg-palco text-sm text-palco-suave', className)}>
+      <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-3 px-4 pt-7 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-6 md:pb-10">
         <p className="w-full md:w-auto md:flex-1">{t('Tudo tem fonte, e ninguém aqui diz em quem você deve votar.', 'Everything has a source, and nobody here tells you who to vote for.')}</p>
         <Ir para={url.votacoes} className={link}>{t('Todas as votações', 'All votes')}</Ir>
         <Ir para={url.dados} className={link}>{t('De onde vêm os dados', 'Where the data comes from')}</Ir>
         <Ir para={url.imparcialidade} className={link}>{t('Nossas regras', 'Our rules')}</Ir>
         {formularios.erros ? <Externo href={formularios.erros} className={link}>{t('Avisar um erro', 'Report a mistake')}</Externo> : <Ir para={url.imparcialidade + '#avisar'} className={link}>{t('Avisar um erro', 'Report a mistake')}</Ir>}
         {/* o começo já termina com esse mesmo convite, em botão */}
-        {pathname !== url.inicio && <Compartilhar origem="rodape" caminho="/" variant="link" className="h-auto min-h-0! p-0 font-normal text-current underline decoration-current/30 underline-offset-3 hover:decoration-current pointer-coarse:h-auto">{t('Compartilhar o site', 'Share the site')}</Compartilhar>}
+        {pathname !== url.inicio && <Compartilhar origem="rodape" caminho="/" variant="link" className="h-auto min-h-0! p-0 font-normal text-palco-texto underline decoration-current/40 underline-offset-3 hover:decoration-current focus-visible:ring-destaque pointer-coarse:h-auto">{t('Compartilhar o site', 'Share the site')}</Compartilhar>}
         <p className="w-full max-w-3xl">{t('Feito por um cidadão, como pessoa física, sem patrocínio, sem ligação com partidos e sem impulsionamento pago. Quase todos os dados vêm de órgãos oficiais e são atualizados automaticamente.', 'Made by a citizen, as a private individual, with no sponsorship, no ties to any party and no paid promotion. Almost all the data comes from official bodies and is updated automatically.')}</p>
       </div>
     </footer>

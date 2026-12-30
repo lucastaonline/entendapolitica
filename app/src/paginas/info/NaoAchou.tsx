@@ -14,7 +14,7 @@ export default function NaoAchou() {
   const { pathname } = useLocation()
   useCabecaFixa(cabeca, null)
   return (
-    <Palco className="min-h-[70vh] pt-6">
+    <Palco className="pt-6">
       <div className="grid items-center gap-x-10 md:grid-cols-[1fr_16rem]">
         <div>
           <p className="font-bold text-destaque">{t('Erro 404', 'Error 404')}</p>

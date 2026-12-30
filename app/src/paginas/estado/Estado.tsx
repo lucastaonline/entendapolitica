@@ -128,7 +128,7 @@ function ComUf({ uf }: { uf: string }) {
         </nav>
       </Palco>
       {d.erro && !d.hoje && !d.eleitos ? <Folha><Falhou erro={d.erro} /></Folha> : (
-        <Suspense fallback={<Palco className="h-96"><span /></Palco>}>
+        <Suspense fallback={<Palco className="espera h-96"><span /></Palco>}>
           {aba === 'governo' ? <Governo d={d} para={para} /> : aba === 'estaduais' ? <Assembleia d={d} para={para} /> : aba === 'senadores' ? <Brasilia d={d} para={para} /> : aba === 'votacoes' ? <Votacoes d={d} hoje={para('votacoes', true)} /> : df ? <SemCidades para={para} /> : <Cidades d={d} />}
         </Suspense>
       )}

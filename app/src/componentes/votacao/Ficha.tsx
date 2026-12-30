@@ -145,7 +145,7 @@ export function Ficha({ casa, id, Titulo, pagina, abre }: { casa: Casa; id: stri
     mostra('pessoas', !!nova)
   }
   return (
-    <div className="px-4 pb-10 sm:px-8">
+    <div className="px-4 pb-6 sm:px-8">
       <Primeira
         Titulo={Titulo} H={H} pagina={pagina} sigla={nomeDaVotacao(qual, d.categoria)} frase={frase} texto={qual.cita ? qual.ementa : undefined} espera={semLista && !outras.erro}
         numero={numero && !qual.cita && <>{numero} {qual.pagina && d.proposta?.url && <Externo href={d.proposta.url}>{t('Abrir essa página', 'Open that page')}</Externo>}</>}

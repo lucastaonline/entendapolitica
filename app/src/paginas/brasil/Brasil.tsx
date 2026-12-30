@@ -143,7 +143,7 @@ function Partes({ d, secao }: { d: Dados; secao: Secao }) {
           ))}
         </nav>
       </Palco>
-      <Suspense fallback={<Palco className="h-96"><span /></Palco>}>
+      <Suspense fallback={<Palco className="espera h-96"><span /></Palco>}>
         {secao === 'executivo' ? <Governo4 d={d} hoje={nesta('')} />
           : secao === 'judiciario' ? (d.passado ? <RegrasStf hoje={nesta('')} /> : <Stf4 />)
           : secao === 'votacoes' ? (d.passado ? <OutrasVotacoes futuro={d.quando === 'futuro'} hoje={nesta('')} /> : <Votos4 />)

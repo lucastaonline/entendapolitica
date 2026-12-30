@@ -17,7 +17,7 @@ const Papeis = lazy(() => import('@/paginas/cidade/Eleicao').then((m) => ({ defa
 export function SemCidade4({ titulo, txt, alerta }: { titulo: string; txt: string; alerta?: boolean }) {
   return (
     <>
-    <Palco className="min-h-[70dvh] pt-2">
+    <Palco className="pt-2">
       <div className="grid items-center gap-x-10 gap-y-5 lg:grid-cols-[1fr_1.25fr]">
         <div>
           <h1 className="text-3xl leading-tight font-extrabold md:text-5xl">{titulo}</h1>

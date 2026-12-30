@@ -140,7 +140,7 @@ function SemCidade({ naoAchou }: { naoAchou?: boolean }) {
   useCabecaFixa(cabeca, naoAchou ? null : '/cidade.html')
   const titulo = t('Qual é a sua cidade?', 'Which city is yours?')
   const txt = naoAchou ? t('Não encontramos essa cidade. Procure pelo nome.', 'We could not find that city. Search for it by name.') : t('Veja quem é o prefeito e quem são os vereadores.', 'See who the mayor and the city councilors are.')
-  return <Suspense fallback={<Palco className="min-h-[70dvh]">{null}</Palco>}><SemCidade4 titulo={titulo} txt={txt} alerta={naoAchou} /></Suspense>
+  return <Suspense fallback={<Palco className="espera min-h-[70dvh]">{null}</Palco>}><SemCidade4 titulo={titulo} txt={txt} alerta={naoAchou} /></Suspense>
 }
 
 /** Brasília e Fernando de Noronha não têm prefeito nem vereadores: a página explica por quê. */
@@ -162,6 +162,6 @@ function SemPrefeito({ df }: { df: boolean }) {
         'Fernando de Noronha é um arquipélago que pertence a Pernambuco. Ele não é um município: é um distrito do estado. Por isso, não tem prefeito nem vereadores; quem cuida da ilha é o governo de Pernambuco.',
         'Fernando de Noronha is an archipelago that belongs to the state of Pernambuco. It is not a municipality: it is a district of the state. That is why it has no mayor and no city councilors; the island is run by the government of Pernambuco.',
       )
-  return <Suspense fallback={<Palco className="min-h-[70dvh]">{null}</Palco>}><SemPrefeito4 df={df} nome={nome} uf={uf} txt={txt} fonte={fonte} /></Suspense>
+  return <Suspense fallback={<Palco className="espera min-h-[70dvh]">{null}</Palco>}><SemPrefeito4 df={df} nome={nome} uf={uf} txt={txt} fonte={fonte} /></Suspense>
 }
 

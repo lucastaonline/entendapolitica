@@ -25,8 +25,15 @@ export function momentoAtual() {
   ms.forEach((m, i) => { if (m.getBoundingClientRect().top <= linha) k = i })
   return k
 }
+/** No celular, uma pergunta comprida toma um pedaço do lugar da cena, para as respostas caberem. */
+export function sobeDe(m?: HTMLElement) {
+  const { lado, de, ate } = janela()
+  if (!m || lado || !m.querySelector('[role=group] button')) return 0
+  const cena = document.querySelector<HTMLElement>('.cena')?.offsetHeight ?? 0
+  return Math.round(Math.max(0, Math.min(Math.max(cena * 0.5, Math.min(cena * 0.66, 90)), (m.firstElementChild as HTMLElement).offsetHeight + 20 - (ate - de))))
+}
 /** O primeiro momento é o começo da página, com o cabeçalho do site. */
-export const ondeFica = (m: HTMLElement) => (m === momentos()[0] ? 0 : m.getBoundingClientRect().top + scrollY - janela().de)
+export const ondeFica = (m: HTMLElement) => (m === momentos()[0] ? 0 : m.getBoundingClientRect().top + scrollY - janela().de + sobeDe(m))
 /** Pergunta e fim: ali os toques seguidos param, para ninguém pular sem querer. */
 const segura = (m?: HTMLElement) => m?.dataset.segura !== undefined
 
@@ -45,17 +52,20 @@ export function semPular(muda: () => void) {
 }
 
 export type Andar = {
-  anda(d: 1 | -1): void
+  /** `gesto`: a roda ou o dedo, que já contam um por vez. */
+  anda(d: 1 | -1, gesto?: boolean): void
   /** Vai direto para um momento, sem anunciar. */
   leva(i: number): void
   para(): void
   /** Os botões acabaram de mudar embaixo do dedo: um toque agora ainda era do botão de antes. */
   cedo(): boolean
+  /** A página está indo para um momento agora. */
+  viaja(): boolean
   aviso: string
   vezes: number
 }
 
-/** Os botões rolam a página de verdade, uma frase por vez. Quem rola, toca ou aperta outra coisa manda mais. */
+/** Os botões rolam a página de verdade, uma frase por vez. Os gestos (gestos.ts) passam por aqui também. */
 export function useAndar(aoSair: RefObject<(d: 1 | -1, i: number) => void>): Andar {
   const [aviso, setAviso] = useState('')
   const [vezes, setVezes] = useState(0)
@@ -76,7 +86,7 @@ export function useAndar(aoSair: RefObject<(d: 1 | -1, i: number) => void>): And
       return fim()
     }
     let y0 = scrollY
-    const dura = correndo ? 950 : Math.min(1500, 1050 + Math.max(0, Math.abs(destino() - y0) / innerHeight - 0.6) * 500)
+    const dura = Math.abs(destino() - y0) < innerHeight * 0.2 ? 420 : correndo ? 750 : 880
     let t0 = 0
     let posto = y0
     salto = 0
@@ -88,7 +98,8 @@ export function useAndar(aoSair: RefObject<(d: 1 | -1, i: number) => void>): And
       if (Math.abs(scrollY - posto) > 3) return para()
       t0 ||= t
       const x = Math.min(1, (t - t0) / dura)
-      const k = correndo ? 1 - (1 - x) ** 3 : x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2
+      const e = 1 - (1 - x) ** 2.2
+      const k = correndo ? 1 - (1 - x) ** 3 : (e + e * e * (3 - 2 * e)) / 2
       scrollTo({ top: y0 + (destino() - y0) * k, behavior: 'instant' })
       posto = scrollY
       if (x < 1) id.current = requestAnimationFrame(passo)
@@ -102,15 +113,16 @@ export function useAndar(aoSair: RefObject<(d: 1 | -1, i: number) => void>): And
     alvo.current = i
     desliza(() => ondeFica(m))
   }, [desliza])
+  const viaja = useCallback(() => !!id.current, [])
   const cedo = useCallback(() => alvo.current !== undefined || performance.now() - chegou.current < 450, [])
 
-  const anda = useCallback((d: 1 | -1) => {
+  const anda = useCallback((d: 1 | -1, gesto = false) => {
     const ms = momentos()
     const { de, ate } = janela()
     const indo = alvo.current
     const i = indo ?? momentoAtual()
     let j = i + d
-    if (d > 0 && segura(ms[i]) && cedo()) return
+    if (d > 0 && segura(ms[i]) && (gesto ? indo !== undefined : cedo())) return
     if (indo === undefined && d > 0) {
       const falta = ms[i].getBoundingClientRect().top - de
       const sobra = ([...ms[i].querySelectorAll('[data-fala]')].pop()?.getBoundingClientRect().bottom ?? 0) - ate
@@ -122,7 +134,7 @@ export function useAndar(aoSair: RefObject<(d: 1 | -1, i: number) => void>): And
       }
     }
     // depois de rolar muito num momento comprido, voltar mostra primeiro o começo dele
-    if (indo === undefined && d < 0 && de - ms[i].getBoundingClientRect().top > (ate - de) * 0.3) j = i
+    if (indo === undefined && d < 0 && de - sobeDe(ms[i]) - ms[i].getBoundingClientRect().top > (ate - de) * 0.3) j = i
     if (j < 0 || j >= ms.length) return
     aoSair.current(d, i)
     const m = ms[j]
@@ -134,15 +146,6 @@ export function useAndar(aoSair: RefObject<(d: 1 | -1, i: number) => void>): And
     desliza(() => ondeFica(m))
   }, [aoSair, cedo, desliza])
 
-  useEffect(() => {
-    const solta = (e: Event) => {
-      if (!id.current || (e.type !== 'wheel' && e.type !== 'touchmove' && doca()?.contains(e.target as Node))) return
-      if (e instanceof KeyboardEvent && /^(Arrow(Left|Right)|Shift|Control|Alt|Meta)$/.test(e.key)) return
-      para()
-    }
-    const nomes = ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown'] as const
-    nomes.forEach((n) => addEventListener(n, solta, { passive: true }))
-    return () => { para(); nomes.forEach((n) => removeEventListener(n, solta)) }
-  }, [para])
-  return { anda, leva, para, cedo, aviso, vezes }
+  useEffect(() => para, [para])
+  return { anda, leva, para, cedo, viaja, aviso, vezes }
 }

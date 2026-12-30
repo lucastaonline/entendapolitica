@@ -17,6 +17,7 @@ import { useAnimacao } from './Cena'
 import { acertaEndereco, carregaHistoria, carregaParte, endereco, glossarioDe, leEndereco, temAvancado, tituloDoPasso, trilhaDe, type Endereco, type Historia, type Parte as TipoParte, type Slide } from './conteudo'
 import { Fim } from './Fim'
 import { momentoAtual, momentos, ondeFica, useAndar } from './andar'
+import { useGestos } from './gestos'
 import { falasDe, Historinha, passosDosMomentos } from './Historinha'
 import { Ouvir } from './Ouvir'
 import { Passo } from './Passos'
@@ -88,6 +89,7 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
   const aoSair = useRef<(d: 1 | -1, i: number) => void>(() => {})
   const andar = useAndar(aoSair)
   const paraAndar = andar.para
+  useGestos(!!historia, andar)
   const nomes = useMemo(() => passos.map((s) => tituloDoPasso(s, parte)), [passos, parte])
 
   useTitulo(visto === 1 ? parte.nome : `${visto === total ? t('Fim', 'End') : nomes[visto - 1]} · ${parte.nome}`)
@@ -123,7 +125,8 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
     if (moradas) setM(mais ? moradas.lastIndexOf(k) : moradas.indexOf(k))
     let id = 0
     let vivo = true
-    const poe = (behavior: ScrollBehavior) => (k === 1 && !mais ? scrollTo({ top: 0, behavior }) : alvo.scrollIntoView({ behavior, block: 'start' }))
+    const momento = moradas && !mais ? momentos()[moradas.indexOf(k)] : undefined
+    const poe = (behavior: ScrollBehavior) => (momento || (k === 1 && !mais) ? scrollTo({ top: momento ? ondeFica(momento) : 0, behavior }) : alvo.scrollIntoView({ behavior, block: 'start' }))
     const larga = () => {
       vivo = false
       cancelAnimationFrame(id)
@@ -186,7 +189,10 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
       setM(i)
       setVisto(k)
       clearTimeout(espera)
+      const deAntes = location.hash
       espera = window.setTimeout(() => {
+        // o endereço mudou agora mesmo: quem manda é ele
+        if (location.hash !== deAntes) return
         const h = hashVisto(k)
         // só mexe no endereço se ainda estamos nesta parada
         const la = leEndereco(location.hash)
@@ -241,8 +247,14 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
       const i = abertoDe.current
       const alvo = momentos()[moradas && i !== undefined && moradas[i] === k ? i : (moradas?.lastIndexOf(k) ?? 0)]
       if (alvo) scrollTo({ top: ondeFica(alvo), behavior: 'instant' })
-      // os botões voltam a valer no quadro seguinte
-      requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(`abre-${k}`)?.focus({ preventScroll: true })))
+      // os botões voltam a valer uns quadros depois, quando o papel sai de cima deles
+      let falta = 40
+      const foca = () => {
+        const botao = document.getElementById(`abre-${k}`)
+        botao?.focus({ preventScroll: true })
+        if (botao && document.activeElement !== botao && falta--) requestAnimationFrame(foca)
+      }
+      requestAnimationFrame(foca)
     })
   }, [troca, hashDe, moradas])
   const aoMapa = useCallback(() => navega(monta('entenda.html'), { state: { topo: true } }), [navega, monta])

@@ -5,7 +5,7 @@ import { Ir } from '@/componentes/basico'
 import { Button } from '@/components/ui/button'
 import { t } from '@/lib/idioma'
 import { useSite } from '@/lib/contexto'
-import { janela, momentos, semPular, type Andar } from './andar'
+import { janela, momentos, semPular, sobeDe, type Andar } from './andar'
 import { Cena } from './Cena'
 import { fontesDe, paradas, temAvancado, tituloDoPasso, type Historia, type SlideQuiz } from './conteudo'
 import { Controles, Dica, Extras } from './Controles'
@@ -108,6 +108,13 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
     o.observe(document.documentElement)
     return () => o.disconnect()
   }, [apertado])
+
+  useEffect(() => {
+    const poe = () => caixa.current?.parentElement?.style.setProperty('--sobe', `${sobeDe(momentos()[m])}px`)
+    poe()
+    addEventListener('resize', poe)
+    return () => removeEventListener('resize', poe)
+  }, [m, sinais, apertado])
 
   const fontesDoPasso = (k: number) => fontesDe(h.passos[k - 1].fontes ?? passos[k - 1].fontes, parte)
   const prox = proximaDe(parte.parte, feitos)

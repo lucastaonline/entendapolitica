@@ -47,7 +47,7 @@ from comum import *  # noqa: E402,F401,F403
 from comum import (CACHE, FOTOS, PESSOAS, DADOS, RAIZ, STATUS_TXT, TIPOS_PROPOSTA, UA, aplicar_simples,  # noqa: E402
                    baixar, baixar_json, carregar_simples, chave_nome, classificar_situacao, fonte, foto_local,
                    hoje, limpa, log, ler_json, nome_proprio, ordenar_propostas, resumo_propostas, salvar_json,
-                   sem_acento, sem_mudar_data)
+                   sem_acento, sem_documentos, sem_mudar_data)
 import votacoes as V  # noqa: E402  (categoria, placar, orientações e arquivos de cada votação)
 import datetime  # noqa: E402
 from mandatos import mes_ano, vigente  # noqa: E402
@@ -632,6 +632,61 @@ def lote_vot(nome: str, ano: int, idade: float | None = 20) -> Path | None:
     return do_ano(lambda: baixar_lote(f"{ARQ}/{nome}/csv/{arq}", arq, max_idade_h=idade), arq, ano)
 
 
+def _com_numero(tipo: str, num: int, ano: int) -> list[dict]:
+    """As propostas que a Câmara tem hoje com este número. Falha de rede ou resposta estranha = erro."""
+    time.sleep(PAUSA)
+    dados = baixar_json(f"{API}/proposicoes?siglaTipo={tipo}&numero={num}&ano={ano}", tentativas=2, timeout=60,
+                        cache=f"camara/api/numero-{tipo}-{num}-{ano}.json", max_idade_h=20)["dados"]
+    if not isinstance(dados, list):
+        raise ValueError("resposta sem a lista de propostas")
+    return dados
+
+
+def fonte_votada(votada: dict) -> dict:
+    return fonte(VEIC, f"Página da proposta {votada['sigla']} (a que foi votada)", votada["url"], HOJE)
+
+
+def proposta_na_votacao(vid: str, pid: str | None, sigla: str | None, descricao: str | None, data: str) -> dict:
+    """Quando a descrição oficial traz outro número que não o da proposta ligada à votação, diz por quê:
+      {"votada": {sigla, ementa, url}}     foi votada outra proposta, que tramita junto (o número é de outro id);
+      {"numeroNaVotacao": "PEC 383/2017"}  é a mesma proposta: a Câmara dá outro número quando ela vai para o Senado (o
+                                           número antigo não existe mais e ela foi apresentada no ano dele);
+      {}                                   mesmo número, descrição ambígua ou sem certeza.
+    O que o site já publicou para esta votação e este número continua valendo: é um fato do dia da votação, e o número da
+    proposta votada também pode deixar de existir depois. Falha da API nunca apaga nem inventa nada."""
+    alvo = V.proposta_votada(descricao)
+    m = re.fullmatch(r"([A-Z]+) (\d+)/(\d{4})", sigla or "")
+    if not alvo or not m or not pid or int(m[2]) == alvo[1]:   # só o ano diferente: engano de digitação na descrição
+        return {}
+    tipo, num, ano = alvo
+    dito = f"{tipo} {num}/{ano}"
+    try:
+        antes = (ler_json(DADOS / "votacoes" / "camara" / f"{vid}.json") or {}).get("proposta") or {}
+        if antes.get("propostaId") == f"camara:{pid}":
+            if (antes.get("votada") or {}).get("sigla") == dito:
+                return {"votada": antes["votada"]}
+            if antes.get("numeroNaVotacao") == dito:
+                return {"numeroNaVotacao": dito}
+        achadas = _com_numero(tipo, num, ano)
+        if achadas:
+            if any((p["siglaTipo"], p["numero"], p["ano"]) != alvo or str(p["id"]) == str(pid) for p in achadas):
+                return {}
+            # a proposta que volta do Senado ganha outra ficha com o mesmo número: vale a última antes da votação
+            p = max((p for p in achadas if p["dataApresentacao"][:10] <= data), key=lambda p: p["dataApresentacao"], default=None)
+            if not p:
+                return {}
+            return {"votada": {"sigla": dito, "ementa": sem_documentos(limpa(p.get("ementa"))),
+                               "url": f"{PORTAL}/propostas-legislativas/{p['id']}"}}
+        if m[1] == tipo and int(m[3]) > ano:
+            ficha = baixar_json(f"{API}/proposicoes/{pid}", cache=f"camara/api/proposicao-{pid}.json", max_idade_h=None,
+                                tentativas=2, timeout=60)["dados"]
+            if (ficha.get("dataApresentacao") or "")[:4] == str(ano):
+                return {"numeroNaVotacao": dito}
+    except Exception as e:
+        log(f"  [proposta votada] {vid} ({dito}): {e}")
+    return {}
+
+
 def ler_votacoes(ids: set[str], idade: float | None = 20) -> tuple[dict, dict]:
     """Votações nominais do Plenário desde o início da legislatura (arquivos votacoes, votacoesProposicoes,
     votacoesVotos e votacoesOrientacoes). Devolve (itens, {"votos": {deputado: [(id da votação, voto)]}, "secretas"}).
@@ -692,12 +747,15 @@ def ler_votacoes(ids: set[str], idade: float | None = 20) -> tuple[dict, dict]:
         dia = f"{v['data'][8:10]}/{v['data'][5:7]}/{v['data'][:4]}"
         portal = f"{PORTAL}/presenca-comissoes/votacao-portal?reuniao={ev}" if ev else None
         prop_url = f"{PORTAL}/propostas-legislativas/{pid}" if pid else None
+        na_votacao = proposta_na_votacao(vid, pid, sig, v["descricao"], v["data"])
+        votada = na_votacao.get("votada")
         itens[vid] = {
             "data": v["data"], "hora": v["dh"][11:16] or None, "propostaId": f"camara:{pid}" if pid else None,
             "proposta": sig, "descricao": v["descricao"],
             "resultado": {"1": "Aprovado", "0": "Rejeitado"}.get(v["aprovacao"]),
             "url": prop_url or f"{API}/votacoes/{vid}",
-            "_dh": v["dh"],
+            "votada": votada["sigla"] if votada else None, "numeroNaVotacao": na_votacao.get("numeroNaVotacao"),
+            "_votada": votada, "_dh": v["dh"],
             "_votos": todos.get(vid, []), "_orient": orient.get(vid, []),
             "_ementa": limpa(principal["proposicao_ementa"]) if principal else None,
             "_propUrl": prop_url, "_portal": portal,
@@ -706,7 +764,8 @@ def ler_votacoes(ids: set[str], idade: float | None = 20) -> tuple[dict, dict]:
                         if portal else []) +
                        [fonte(VEIC, f"Dados Abertos: votação {vid} (o que foi votado, votos de cada deputado e orientações)",
                               f"{API}/votacoes/{vid}", HOJE)] +
-                       ([fonte(VEIC, f"Página da proposta {sig}", prop_url, HOJE)] if prop_url else []),
+                       ([fonte(VEIC, f"Página da proposta {sig}", prop_url, HOJE)] if prop_url else []) +
+                       ([fonte_votada(votada)] if votada else []),
         }
     return itens, {"votos": votos, "secretas": secretas}
 
@@ -714,6 +773,7 @@ def ler_votacoes(ids: set[str], idade: float | None = 20) -> tuple[dict, dict]:
 ARQ_VOTACOES = "dados/votacoes/camara.json"   # caminho relativo ao site (vai em votacoes.arquivo)
 # "hora", "categoria" e "placar" vêm de scripts/votacoes.py (preparar); os outros campos são os de antes
 CAMPOS_VOTACAO = ("data", "hora", "propostaId", "proposta", "descricao", "resultado", "categoria", "placar", "url")
+CAMPOS_SE_HOUVER = ("votada", "numeroNaVotacao")   # só nas votações em que a descrição traz outro número
 
 
 def _ordem_votacao(itens: dict):
@@ -731,7 +791,8 @@ def catalogo_votacoes(itens: dict) -> dict:
                              f"{HOJE[8:10]}/{HOJE[5:7]}/{ANO} (arquivos votacoes, votacoesProposicoes, votacoesVotos e "
                              "votacoesOrientacoes)",
                        DOC_ARQUIVOS, HOJE),
-        "votacoes": {vid: {k: itens[vid].get(k) for k in CAMPOS_VOTACAO}
+        "votacoes": {vid: {k: itens[vid].get(k) for k in CAMPOS_VOTACAO} |
+                          {k: itens[vid][k] for k in CAMPOS_SE_HOUVER if itens[vid].get(k)}
                      for vid in sorted(itens, key=_ordem_votacao(itens), reverse=True)},
     }
 

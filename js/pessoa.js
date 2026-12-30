@@ -696,7 +696,7 @@
       return dentro(v.votos.map(function (par) {
         var k = String(par[0]);
         var info = tab[k] || tab["camara-vot:" + k] || tab["senado-vot:" + k] || tab[k.replace(/^(camara|senado)-vot:/, "")] || {};
-        return Object.assign({ id: k, voto: par[1], ori: par[2] || null, oriDe: par[3] || null }, info);
+        return Object.assign({ id: k, voto: par[1], ori: par[2] || null, oriDe: par[3] || null }, info, info.votada ? { proposta: info.votada } : null);   // a que foi votada, quando andava junto com outra
       }).sort(function (a, b) { return (b.data || "").localeCompare(a.data || ""); }));
     });
   }

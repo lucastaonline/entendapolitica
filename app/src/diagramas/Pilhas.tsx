@@ -59,7 +59,7 @@ function Torre({ p, a, alto, minimo, toca, ligado, atraso }: { p: Parte; a: numb
     <>
       <Iso svg={svg} caixa={`-31 ${-alto - 3} 62 ${alto + 38}`} className="bloco-peca sobe" style={{ animationDelay: atraso + 'ms' }} />
       <span className="mt-1 block text-xl leading-none font-extrabold tabular-nums">{num(p.n)}</span>
-      <span className={cn('mt-0.5 block text-sm leading-tight', toca && 'underline decoration-current/40 underline-offset-3')}>{nomeVoto(p.cat)}</span>
+      <span className={cn('mt-0.5 block text-sm leading-tight max-[22.5rem]:-mx-1.5 max-[22.5rem]:text-[0.8125rem]', toca && 'underline decoration-current/40 underline-offset-3')}>{nomeVoto(p.cat)}</span>
     </>
   )
   if (!toca) return <p className="text-center">{dentro}</p>

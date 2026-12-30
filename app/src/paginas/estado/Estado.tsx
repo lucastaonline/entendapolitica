@@ -133,7 +133,7 @@ function ComUf({ uf }: { uf: string }) {
         </Suspense>
       )}
       <Folha className="pt-0 empty:hidden">
-        {d.quando === 'agora' && d.termos.some((x) => faltaPosse(x) && x.id === '2027') && <p className="border-t pt-4"><Ir para={`/estado.html?uf=${uf}&mandato=2027${hash}`}>{t('Quem assume em 2027', 'Who takes office in 2027')}</Ir></p>}
+        {d.quando === 'agora' && d.termos.some((x) => faltaPosse(x) && x.id === '2027') && <p className="border-t pt-4"><Ir para={`/estado.html?uf=${uf}&mandato=2027${hash}`} className="inline-flex min-h-11 items-center rounded-sm text-lg font-bold underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/60">{t('Quem assume em 2027', 'Who takes office in 2027')}</Ir></p>}
       </Folha>
       <Vizinhas rotulo={t('Antes e depois', 'Before and after')} antes={ordem[aqui - 1]} depois={ordem[aqui + 1]} />
     </>

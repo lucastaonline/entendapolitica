@@ -5,7 +5,7 @@ import { C, caixa, laje, lin, pol } from './iso'
 import { Explica } from './pecas'
 
 /** Um lugar do quarteirão: um prédio, uma praça... ou um terreno vazio, quando aquilo não existe ali. */
-export type Lote = { id: string; nome: string; titulo: string; lugar: readonly [number, number]; desenho?(): string; jeito?: 'outro' | 'vazio'; selo?: string; corpo: ReactNode; fontes?: TipoFonte[] }
+export type Lote = { id: string; nome: string; titulo: string; lugar: readonly [number, number]; desenho?(): string; jeito?: 'outro' | 'vazio'; /** o terreno vazio também tem dono: chão azul */ chao?: boolean; /** o desenho cobre o terreno todo: encolhe um pouco para a cor do chão aparecer em volta */ recuo?: boolean; selo?: string; corpo: ReactNode; fontes?: TipoFonte[] }
 
 const RUA = 12
 const PASSO = 40 + RUA
@@ -21,6 +21,20 @@ const chao = (n: number) => {
   return s
 }
 const terreno = () => '<path d="M0 0L34.640 20 0 40-34.640 20z" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-width="1.400" stroke-dasharray="4 3"/>'
+
+/** A cor é a do chão de cada bloco: a amostra tem a mesma forma e a mesma cor. A mesma informação está escrita em cada bloco, quando ele abre. */
+export function LegendaChao({ azul, cinza, className }: { azul: string; cinza: string; className?: string }) {
+  return (
+    <ul className={cn('flex flex-wrap gap-x-6 gap-y-1 text-base leading-snug font-semibold', className)}>
+      {[azul, cinza].map((x, i) => (
+        <li key={x} className="flex items-center gap-2">
+          <svg aria-hidden="true" viewBox="-35 -1 70 47" className={cn('w-8 shrink-0', i > 0 && 'bloco-outro')} dangerouslySetInnerHTML={{ __html: laje(40, 40, 4) }} />
+          {x}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 /** n × n lotes com ruas no meio. Cada lote é um botão que se levanta e explica o que é. */
 export function Quarteirao({ n, lotes, rotulo, className }: { n: 2 | 3; lotes: Lote[]; rotulo: string; className?: string }) {
@@ -57,7 +71,7 @@ export function Quarteirao({ n, lotes, rotulo, className }: { n: 2 | 3; lotes: L
 
 function Bloco({ p, onde, aberto, abre }: { p: Lote; onde: CSSProperties; aberto: boolean; abre(v: boolean): void }) {
   const { desenho, jeito } = p
-  const html = useMemo(() => ({ __html: jeito === 'vazio' ? terreno() : laje(40, 40, 4) + (desenho?.() ?? '') }), [desenho, jeito])
+  const html = useMemo(() => ({ __html: jeito === 'vazio' ? (p.chao ? laje(40, 40, 4) : '') + terreno() : laje(40, 40, 4) + (p.recuo ? `<g transform="translate(0 20) scale(.84) translate(0 -20)">${desenho?.() ?? ''}</g>` : desenho?.() ?? '') }), [desenho, jeito, p.chao, p.recuo])
   return (
     <li className="sobe pointer-events-none absolute" style={onde}>
       <Explica aberto={aberto} troca={abre} titulo={p.titulo} fontes={p.fontes} className="w-80" gatilho={

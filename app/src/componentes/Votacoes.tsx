@@ -84,7 +84,7 @@ export function LinhaDeVoto({ casa, chave, v, qual, texto, extra }: { casa: Casa
       <div className="min-w-0">
         <p className="text-sm text-muted-foreground">{data(v.data)} · <Numero q={qual} casa={casa} />{extra && ' · ' + extra}</p>
         <LinkVotacao casa={casa} chave={chave} className="linha-inteira text-lg leading-snug font-bold text-balance">{f.oque}</LinkVotacao>
-        <p className="mt-1 line-clamp-3 leading-snug text-pretty text-muted-foreground">{texto}</p>
+        {texto && <p className="mt-1 line-clamp-3 leading-snug text-pretty text-muted-foreground">{texto}</p>}
       </div>
       <div>
         <p className="mb-1.5 leading-snug font-semibold">{f.deu}{f.nota && <span className="block text-sm font-normal text-muted-foreground">{f.nota}</span>}</p>

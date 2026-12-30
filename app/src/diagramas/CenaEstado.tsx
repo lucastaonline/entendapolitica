@@ -53,8 +53,10 @@ function partes(uf: string): Parte[] {
     },
     {
       id: 'hospital', nome: t('Hospital', 'Hospital'), titulo: t('Hospitais de referência', 'Major hospitals'), dono: 'juntos', desenho: hospital,
-      txt: t('O estado cuida dos hospitais que recebem gente de várias cidades e dos bancos de sangue. Junto com as cidades e o país, ele faz o SUS, o sistema público de saúde.', 'The state takes care of hospitals that serve people from several cities and of blood banks. Together with the cities and the country, it runs the SUS, the public health system.'),
-      fontes: [lei('Lei do SUS', 'https://www.planalto.gov.br/ccivil_03/leis/l8080.htm', 'Lei nº 8.080/1990 (Lei do SUS), arts. 4º, 17 e 18'), constituicao('art. 198', 'o SUS', 'the SUS')],
+      txt: df
+        ? t('O Distrito Federal cuida dos hospitais e também dos postos de saúde. Junto com o país, ele faz o SUS, o sistema público de saúde.', 'The Federal District takes care of hospitals and also of health clinics. Together with the country, it runs the SUS, the public health system.')
+        : t('O estado cuida dos hospitais que recebem gente de várias cidades e dos bancos de sangue. Junto com as cidades e o país, ele faz o SUS, o sistema público de saúde.', 'The state takes care of hospitals that serve people from several cities and of blood banks. Together with the cities and the country, it runs the SUS, the public health system.'),
+      fontes: [lei('Lei do SUS', 'https://www.planalto.gov.br/ccivil_03/leis/l8080.htm', `Lei nº 8.080/1990 (Lei do SUS), arts. 4º, 17${df ? ', 18 e 19' : ' e 18'}`), constituicao('art. 198', 'o SUS', 'the SUS')],
     },
     {
       id: 'bombeiros', nome: t('Bombeiros', 'Firefighters'), titulo: t('Corpo de Bombeiros', 'Fire department'), dono: 'estado', desenho: bombeiros,
@@ -63,8 +65,10 @@ function partes(uf: string): Parte[] {
       fontes: df ? [seguranca(), constituicao('art. 21, XIV', 'o país mantém as polícias e os bombeiros do Distrito Federal', 'the country maintains the Federal District’s police and fire departments')] : [seguranca()],
     },
     {
-      id: 'estrada', nome: t('Estrada', 'Road'), titulo: t('Estradas estaduais', 'State roads'), dono: 'estado', desenho: estrada,
-      txt: t('Cada governo cuida do trânsito e das placas nas suas estradas. As do estado são com o governador; as do país (as BR) são com o governo federal.', 'Each government takes care of traffic and signs on its own roads. State roads are up to the governor; national roads (named BR) are up to the federal government.'),
+      id: 'estrada', nome: t('Estrada', 'Road'), titulo: df ? t('Estradas do Distrito Federal', 'Roads of the Federal District') : t('Estradas estaduais', 'State roads'), dono: 'estado', desenho: estrada,
+      txt: df
+        ? t('Cada governo cuida do trânsito e das placas nas suas estradas. As do Distrito Federal (DF) são com o governador; as do país (BR) são com o governo federal.', 'Each government takes care of traffic and signs on its own roads. The Federal District’s roads (DF) are up to the governor; national roads (BR) are up to the federal government.')
+        : t('Cada governo cuida do trânsito e das placas nas suas estradas. As do estado são com o governador; as do país (as BR) são com o governo federal.', 'Each government takes care of traffic and signs on its own roads. State roads are up to the governor; national roads (named BR) are up to the federal government.'),
       fontes: [lei('Código de Trânsito', 'https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm', 'Lei nº 9.503/1997 (Código de Trânsito Brasileiro), art. 21')],
     },
     df
@@ -81,18 +85,19 @@ function partes(uf: string): Parte[] {
   ]
 }
 const LUGAR = [[0, 0], [0, 1], [1, 0], [0, 2], [1, 1], [2, 0], [1, 2], [2, 1], [2, 2]] as const
-const quem: Record<Dono, () => string> = {
-  estado: () => t('Quem cuida: o estado', 'Who takes care: the state'), juntos: () => t('Quem cuida: o estado, com ajuda', 'Who takes care: the state, with help'),
-  cidade: () => t('Quem cuida: cada cidade', 'Who takes care: each city'), pais: () => t('Quem cuida: o país', 'Who takes care: the country'), ninguem: () => t('Quem cuida: o governo do DF', 'Who takes care: the DF government'),
+const quem: Record<Dono, (df: boolean) => string> = {
+  estado: (df) => (df ? t('Quem cuida: o Distrito Federal', 'Who takes care: the Federal District') : t('Quem cuida: o estado', 'Who takes care: the state')),
+  juntos: (df) => (df ? t('Quem cuida: o Distrito Federal, com ajuda', 'Who takes care: the Federal District, with help') : t('Quem cuida: o estado, com ajuda', 'Who takes care: the state, with help')),
+  cidade: () => t('Quem cuida: cada cidade', 'Who takes care: each city'), pais: () => t('Quem cuida: o país', 'Who takes care: the country'), ninguem: () => t('Quem cuida: o Distrito Federal', 'Who takes care: the Federal District'),
 }
 
 /** O estado em blocos. Cada um diz do que se trata e quem cuida daquilo. */
 export function CenaEstado({ uf, mais, className }: { uf: string; mais?: Partial<Record<string, ReactNode>>; className?: string }) {
   return (
     <Quarteirao
-      n={3} className={className} rotulo={t('Quem cuida de quê no estado', 'Who takes care of what in the state')}
+      n={3} className={className} rotulo={eDF(uf) ? t('Quem cuida de quê no Distrito Federal', 'Who takes care of what in the Federal District') : t('Quem cuida de quê no estado', 'Who takes care of what in the state')}
       lotes={partes(uf).map((p, i) => ({
-        ...p, lugar: LUGAR[i], jeito: p.dono === 'ninguem' ? 'vazio' : p.dono === 'cidade' || p.dono === 'pais' ? 'outro' : undefined, selo: quem[p.dono](),
+        ...p, lugar: LUGAR[i], jeito: p.dono === 'ninguem' ? 'vazio' : p.dono === 'cidade' || p.dono === 'pais' ? 'outro' : undefined, chao: p.dono === 'ninguem', recuo: p.id === 'assembleia' || p.id === 'estrada', selo: quem[p.dono](eDF(uf)),
         corpo: <><p>{p.txt}</p>{mais?.[p.id] && <div className="border-t pt-3">{mais[p.id]}</div>}</>,
       }))}
     />

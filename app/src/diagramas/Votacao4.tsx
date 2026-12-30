@@ -25,7 +25,7 @@ export function Torres({ placar, total, minimo, cat, escolhe }: { placar: Placar
   if (!partes.length) return null
   return (
     <div>
-      <Pilhas partes={partes} total={total} minimo={minimo} toca={escolhe} ligado={cat} largura={partes.length > 4 ? 'w-[4.2rem]' : partes.length > 3 ? 'w-[4.75rem]' : 'w-24'} className={partes.length > 4 ? 'gap-x-0.5' : 'gap-x-1'} />
+      <Pilhas partes={partes} total={total} minimo={minimo} toca={escolhe} ligado={cat} largura={partes.length > 4 ? 'w-[4.2rem]' : partes.length > 3 ? 'w-[4.75rem]' : 'w-24'} className={partes.length > 4 ? 'gap-x-0.5 min-[23.5rem]:flex-nowrap letrona:flex-wrap max-sm:[&_button>span:last-child]:text-[0.8125rem]' : 'flex-nowrap gap-x-1 letrona:flex-wrap'} />
       <p className="mt-2 text-center text-sm text-muted-foreground">{t('Cada cubo é um voto.', 'Each cube is one vote.')} {!!minimo && legendaMinimo(minimo)}</p>
     </div>
   )

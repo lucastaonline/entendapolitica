@@ -99,7 +99,7 @@ function Bloco({ e, teto, porFolha, i, linhas2 }: { e: Etapa; teto: number; porF
       <span className="sobe block" style={{ animationDelay: i * 70 + 'ms' }}>
         <Iso caixa={`-31 ${-teto - 2} 62 ${teto + 43}`} svg={folhas(e.partes, porFolha, e.k === 'lei')} className="bloco-peca" />
       </span>
-      <span className={cn('mt-1 block leading-6 font-extrabold tabular-nums', e.n || !e.frase ? 'text-2xl' : 'text-base')}>{e.frase && !e.n ? t('Nenhuma', 'None') : num(e.n)}</span>{' '}
+      <span className={cn('mt-1 block leading-6 font-extrabold tabular-nums', e.n || !e.frase ? 'text-2xl' : 'text-base max-[22.5rem]:-mx-2 max-[22.5rem]:text-sm max-[22.5rem]:leading-6')}>{e.frase && !e.n ? t('Nenhuma', 'None') : num(e.n)}</span>{' '}
       <span className={cn('mt-1 flex items-start justify-center gap-1 text-[0.8125rem] leading-tight md:text-sm', linhas2 && (e.frase ? 'min-h-[3.75em] md:min-h-[2.5em]' : 'min-h-[2.5em]'), e.vai && 'underline decoration-current/30 underline-offset-3 group-hover:decoration-current')}>
         {!e.frase && <e.Icone aria-hidden="true" className="mt-px size-4 shrink-0 max-md:hidden" />}{e.frase ?? e.nome}
       </span>

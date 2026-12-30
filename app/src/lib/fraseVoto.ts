@@ -253,7 +253,8 @@ export function fraseLocal(v: VotacaoLocal, placar: Placar, nivel: 'estadual' | 
  */
 export function trecho(txt: string, max = 130): string {
   // "NOVA EMENTA:" é como a Câmara marca o texto que passou a valer
-  let x = txt.trim().replace(/\s+/g, ' ').replace(/^.*NOVA EMENTA:\s*/, '')
+  // o placar já está escrito em outro lugar da tela: "Aprovado o texto. Sim: 400; Não: 13; Total: 414."
+  let x = txt.trim().replace(/\s+/g, ' ').replace(/^.*NOVA EMENTA:\s*/, '').replace(/([.!]) Sim: \d[^.]*(?:\.|$)$/, '$1')
   if (x.length <= max) return x
   let antes = ''
   if (/^(altera|acrescenta|acresce|da nova redacao|modifica|inclui|insere|revoga|dispoe sobre a alteracao)/.test(norm(x))) {

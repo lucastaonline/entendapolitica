@@ -16,7 +16,7 @@ import type { Cidade as TCidade, Perfil } from '@/lib/tipos'
 import { avisoTermo, camaraDe, Conferindo, nomeDe, OrigemCamara, quem, Rumo, SemDado, useVereadores, VotosAntes, type Quem } from '@/paginas/cidade/Cidade'
 import { avisoCidade, Eleicao2024, OndeConferir, TrocarCidade, VotosDaCamara } from '@/paginas/cidade/partes'
 import { LeisAssinadas } from '@/paginas/pessoa/Propostas'
-import { agenciaPrefeitos, CenaCidade } from './CenaCidade'
+import { agenciaPrefeitos, CenaCidade, LegendaCidade } from './CenaCidade'
 import { laje } from './iso'
 import { votantes } from './modelosPoderes'
 import { constituicao, Iso } from './pecas'
@@ -53,7 +53,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
       <Palco className="pb-4">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <h1 className="mr-auto text-2xl leading-tight font-extrabold max-sm:w-full md:text-3xl">
-            <span lang="pt-BR">{c.nome}</span> <span className="font-semibold text-palco-suave">{nomeUf(c.uf)}</span>
+            <span lang="pt-BR">{c.nome}</span> {/* no celular e no tablet, o estado já está na linha de cima, com o link */}<span className="font-semibold text-palco-suave max-lg:hidden">{nomeUf(c.uf)}</span>
           </h1>
           <TrocarCidade className={trocar4} />
           <SeletorMandato termos={d.termos} termo={d.termo} modo={d.passado ? 'passado' : 'agora'} className={cn('shrink-0', seletorNoPalco)} />
@@ -72,7 +72,8 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
                   camara: n > 0 && <p><b>{gente(n)}</b> {t('nesta cidade. A Constituição põe um limite, que vai de 9 nas cidades pequenas até 55 nas maiores.', 'in this city. The Constitution sets a limit, from 9 in small cities to 55 in the biggest.')}</p>,
                 }}
               />
-              <p className="text-sm text-palco-suave">{t('Azul é com a cidade; cinza é com o estado. O desenho é igual para todas as cidades.', 'Blue is up to the city; gray is up to the state. The drawing is the same for every city.')}</p>
+              <LegendaCidade />
+              <p className="mt-1 text-sm text-palco-suave">{t('O desenho é igual para todas as cidades.', 'The drawing is the same for every city.')}</p>
             </section>
             <div className="min-w-0">
               <Relacao
@@ -97,33 +98,35 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
                   </div>
                 ))}
               </section>
-              <Relacao
-                className="mt-4 mb-2 border-t border-white/15 pt-3"
-                frases={[
-                  ela ? t('A prefeita propõe leis.', 'The mayor proposes laws.') : t('O prefeito propõe leis.', 'The mayor proposes laws.'),
-                  t('Os vereadores votam as leis e fiscalizam a prefeitura.', 'The councilors vote on the laws and oversee the city government.'),
-                ]}
-                saiba={{
-                  titulo: t('Quem propõe, quem vota e quem fiscaliza', 'Who proposes, who votes and who oversees'),
-                  fontes: [constituicao('art. 31', 'a Câmara fiscaliza a prefeitura', 'the council oversees the city government'), agenciaPrefeitos()],
-                  txt: <>
-                    <p>{t('Para fazer uma obra, por exemplo, a prefeitura manda um projeto de lei e precisa que a Câmara aprove. Depois, o prefeito assina a lei ou diz não a ela (veta).', 'To build something, for example, the city government sends a bill and needs the council’s approval. Then the mayor signs the law or says no to it (a veto).')}</p>
-                    <p>{t('Os vereadores também propõem leis. E conferem se a prefeitura cumpre a lei e cuida bem do dinheiro público.', 'Councilors propose laws too. And they check whether the city government follows the law and takes good care of public money.')}</p>
-                  </>,
-                }}
-              />
-              {n > 0 && (
-                <section aria-label={camaraDe(c)}>
-                  <Plenario4
-                    key={d.termo!.id}
-                    pessoas={f.todas} vagas={vagas} acesos={acesos} arranjo="partido" rostos={n <= 25 && f.todas.some((p) => p.foto)}
-                    linhas={n <= 13 ? 1 : n <= 27 ? 2 : 3} dentro={n <= 13 ? 0.74 : 0.5}
-                    uf="" partidoAtivo={f.partido} escolhe={f.escolhe} rotulo={t('Vereadores', 'City councilors')} gente={gente} meta={{ n: 0 }}
-                    centro={(acesos && f.partido && partido(f.partido)) || t('vereadores', 'councilors')}
-                  />
-                </section>
-              )}
             </div>
+          </div>
+          <div className="mt-4 grid gap-x-8 gap-y-3 border-t border-white/15 pt-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <Relacao
+              className="lg:self-center"
+              frases={[
+                ela ? t('A prefeita propõe leis.', 'The mayor proposes laws.') : t('O prefeito propõe leis.', 'The mayor proposes laws.'),
+                t('Os vereadores votam as leis e fiscalizam a prefeitura.', 'The councilors vote on the laws and oversee the city government.'),
+              ]}
+              saiba={{
+                titulo: t('Quem propõe, quem vota e quem fiscaliza', 'Who proposes, who votes and who oversees'),
+                fontes: [constituicao('art. 31', 'a Câmara fiscaliza a prefeitura', 'the council oversees the city government'), agenciaPrefeitos()],
+                txt: <>
+                  <p>{t('Para fazer uma obra, por exemplo, a prefeitura manda um projeto de lei e precisa que a Câmara aprove. Depois, o prefeito assina a lei ou diz não a ela (veta).', 'To build something, for example, the city government sends a bill and needs the council’s approval. Then the mayor signs the law or says no to it (a veto).')}</p>
+                  <p>{t('Os vereadores também propõem leis. E conferem se a prefeitura cumpre a lei e cuida bem do dinheiro público.', 'Councilors propose laws too. And they check whether the city government follows the law and takes good care of public money.')}</p>
+                </>,
+              }}
+            />
+            {n > 0 && (
+              <section aria-label={camaraDe(c)}>
+                <Plenario4
+                  key={d.termo!.id}
+                  pessoas={f.todas} vagas={vagas} acesos={acesos} arranjo="partido" rostos={n <= 25 && f.todas.some((p) => p.foto)}
+                  linhas={n <= 13 ? 1 : n <= 27 ? 2 : 3} dentro={n <= 13 ? 0.74 : 0.5}
+                  uf="" partidoAtivo={f.partido} escolhe={f.escolhe} rotulo={t('Vereadores', 'City councilors')} gente={gente} meta={{ n: 0 }}
+                  centro={(acesos && f.partido && partido(f.partido)) || t('vereadores', 'councilors')}
+                />
+              </section>
+            )}
           </div>
           </>
         )}

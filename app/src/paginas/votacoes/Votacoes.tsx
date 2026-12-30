@@ -167,7 +167,7 @@ export default function Votacoes() {
   )
 }
 
-const LinhaTodas = ({ v }: { v: Linha }) => <LinhaDeVoto casa={v.casa} chave={v.chave} v={v} qual={v.qual} extra={categoria(v.categoria).nome} texto={<span lang="pt-BR">“{trecho(v.descricao ?? '', 150)}”</span>} />
+const LinhaTodas = ({ v }: { v: Linha }) => <LinhaDeVoto casa={v.casa} chave={v.chave} v={v} qual={v.qual} extra={categoria(v.categoria).nome} texto={trecho(v.descricao ?? '', 150).length > 20 && <span lang="pt-BR">“{trecho(v.descricao ?? '', 150)}”</span>} />
 
 // ---------- quantas votações em cada mês ----------
 /** Quatro anos lado a lado, um bloco por mês. Tocar num ano mostra só as dele; os outros filtros mudam a altura dos blocos. */

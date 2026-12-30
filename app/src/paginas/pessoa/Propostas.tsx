@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { cn } from 'cn'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Externo, Fonte, Ir, Mais } from '@/componentes/basico'
-import { Dobra, fraseTela, SaberMais } from '@/componentes/Dobra'
+import { Dobra, fraseTela, linkPontilhado, SaberMais } from '@/componentes/Dobra'
 import { CampoTexto, Filtrar } from '@/componentes/Filtro'
 import { Pilula } from '@/componentes/Rotulo'
 import { Ele, ele, Mai, poderes } from '@/lib/cargos'
 import { data, dataLonga, norm, num, quantos } from '@/lib/formato'
+import { trecho } from '@/lib/fraseVoto'
 import { campo, idioma, situacaoProposta, t, tema } from '@/lib/idioma'
 import { listaFontes } from '@/lib/gente'
 import { STATUS, ESCOPO_EN } from '@/lib/propostas'
@@ -40,6 +42,22 @@ const OUTROS_EN: Record<string, string> = {
 }
 const NOTA_MPV_EN =
   'Provisional measures (MPV) take effect as law as soon as the President publishes them, but they expire if Congress does not approve them within 120 days. The status of MPVs and PLNs (budget bills) is the one in the National Congress; for the other proposals it is the status in the Chamber of Deputies, where they start.'
+
+/** O texto oficial: quando é longo, primeiro um trecho, palavra por palavra; inteiro, a um toque. */
+function Ementa({ txt, sigla }: { txt: string; sigla: string }) {
+  const classe = 'mt-1 max-w-prose text-base text-pretty'
+  const curto = trecho(txt, 180)
+  if (txt.length < 230 || curto.length > txt.length - 40) return <p lang="pt-BR" className={classe}>{txt}</p>
+  return (
+    <div className="group/ementa">
+      <p lang="pt-BR" className={cn(classe, 'group-has-open/ementa:hidden')}>“{curto}”</p>
+      <details className="mt-0.5 max-w-prose">
+        <summary className={cn(linkPontilhado, 'inline-flex min-h-8 cursor-pointer list-none items-center text-sm pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden')}>{t('Ver o texto inteiro', 'See the full text')}<span className="sr-only"> ({sigla})</span></summary>
+        <p lang="pt-BR" className={classe}>{txt}</p>
+      </details>
+    </div>
+  )
+}
 
 /** Os filtros ficam no endereço (prop-papel, prop-status, prop-tema, prop-q), como no site atual. `periodo`: a lista é só daquele mandato. */
 export function Propostas({ p, periodo }: { p: Perfil; periodo?: string }) {
@@ -174,7 +192,7 @@ export function Propostas({ p, periodo }: { p: Perfil; periodo?: string }) {
               <span className="text-sm text-muted-foreground"><span className="font-semibold">{x.sigla}</span> · {data(x.data)}</span>
               {temOsDois && papel === 'todas' && <span className="text-sm text-muted-foreground">{x.papel === 'autor' ? t('autoria principal', 'main author') : t('assinou junto', 'co-signed')}</span>}
             </p>
-            <p lang="pt-BR" className="mt-1 max-w-prose text-base text-pretty">{x.ementa}</p>
+            <Ementa txt={x.ementa} sigla={x.sigla} />
             <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
               {!!x.temas?.length && <span>{x.temas.map(tema).join(' · ')}</span>}
               {x.url && <Externo href={x.url}>{ondeLer(p, x)}<span className="sr-only"> ({x.sigla})</span></Externo>}

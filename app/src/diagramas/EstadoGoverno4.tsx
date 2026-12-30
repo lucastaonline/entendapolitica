@@ -15,6 +15,7 @@ import { laje } from './iso'
 import { camara } from './modelosCidade'
 import { votantes } from './modelosPoderes'
 import { constituicao, Iso } from './pecas'
+import { LegendaChao } from './Quarteirao'
 import { Relacao } from './Relacao'
 
 const salao = () => laje(40, 40, 4) + camara()
@@ -51,7 +52,10 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
                 cidades: !df && <Link to={para('cidade')} className="font-bold underline underline-offset-3">{t('Escolher a cidade', 'Choose a city')}</Link>,
               }}
             />
-            <p className="text-sm text-palco-suave">{t('Azul é com o estado; cinza é com outros. O desenho é igual para todos os estados.', 'Blue is up to the state; gray is up to others. The drawing is the same for every state.')}</p>
+            {df
+              ? <LegendaChao azul={t('Chão azul: o Distrito Federal cuida.', 'Blue ground: the Federal District takes care of it.')} cinza={t('Chão cinza: o país cuida.', 'Gray ground: the country takes care of it.')} />
+              : <LegendaChao azul={t('Chão azul: o estado cuida.', 'Blue ground: the state takes care of it.')} cinza={t('Chão cinza: as cidades cuidam.', 'Gray ground: the cities take care of it.')} />}
+            {!df && <p className="mt-1 text-sm text-palco-suave">{t('O desenho é igual para todos os estados.', 'The drawing is the same for every state.')}</p>}
           </section>
           <div className="min-w-0">
             <Relacao

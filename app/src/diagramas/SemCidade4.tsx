@@ -6,7 +6,7 @@ import { t } from '@/lib/idioma'
 import type { Fonte as TipoFonte } from '@/lib/tipos'
 import { url } from '@/lib/urls'
 import { EscolheCidade, TrocarCidade } from '@/paginas/cidade/partes'
-import { CenaCidade } from './CenaCidade'
+import { CenaCidade, LegendaCidade } from './CenaCidade'
 import { ilha, camara } from './modelosCidade'
 import { palacioEstado } from './modelosPoderes'
 import { Quarteirao } from './Quarteirao'
@@ -27,6 +27,7 @@ export function SemCidade4({ titulo, txt, alerta }: { titulo: string; txt: strin
         <section aria-labelledby="cuida">
           <h2 id="cuida" className="text-lg font-extrabold md:text-xl">{t('Quem cuida de quê na cidade?', 'Who takes care of what in the city?')}</h2>
           <CenaCidade className="mt-1" />
+          <LegendaCidade />
         </section>
       </div>
     </Palco>

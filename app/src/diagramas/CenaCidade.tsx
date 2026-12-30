@@ -4,7 +4,7 @@ import type { Fonte as TipoFonte } from '@/lib/tipos'
 import { lei, lei11445, lei6766 } from './leis'
 import { camara, escola, lixo, onibus, policia, posto, praca, prefeitura, rua } from './modelosCidade'
 import { constituicao } from './pecas'
-import { Quarteirao } from './Quarteirao'
+import { LegendaChao, Quarteirao } from './Quarteirao'
 
 type Dono = 'cidade' | 'estado' | 'juntos'
 export type Parte = { id: string; nome: string; titulo: string; dono: Dono; txt: string; fontes: TipoFonte[]; desenho(): string }
@@ -73,13 +73,15 @@ const quem: Record<Dono, () => string> = {
   juntos: () => t('Quem cuida: a cidade, com ajuda', 'Who takes care: the city, with help'),
 }
 
+export const LegendaCidade = () => <LegendaChao azul={t('Chão azul: a cidade cuida.', 'Blue ground: the city takes care of it.')} cinza={t('Chão cinza: o estado cuida.', 'Gray ground: the state takes care of it.')} />
+
 /** A cidade em blocos. Cada um diz do que se trata e quem cuida daquilo. */
 export function CenaCidade({ mais, className }: { mais?: Partial<Record<string, ReactNode>>; className?: string }) {
   return (
     <Quarteirao
       n={3} className={className} rotulo={t('Quem cuida de quê na cidade', 'Who takes care of what in the city')}
       lotes={partesDaCidade().map((p, i) => ({
-        ...p, lugar: LUGAR[i], jeito: p.dono === 'estado' ? 'outro' : undefined, selo: quem[p.dono](),
+        ...p, lugar: LUGAR[i], jeito: p.dono === 'estado' ? 'outro' : undefined, recuo: ['camara', 'praca', 'lixo', 'onibus', 'rua'].includes(p.id), selo: quem[p.dono](),
         corpo: <><p>{p.txt}</p>{mais?.[p.id] && <div className="border-t pt-3">{mais[p.id]}</div>}</>,
       }))}
     />

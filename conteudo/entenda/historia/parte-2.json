@@ -1,0 +1,216 @@
+{
+ "parte": 2,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "O poder do país é dividido em três",
+    "en": "The country’s power is divided into three",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Ninguém manda sozinho. Cada Poder tem uma tarefa.",
+     "en": "No one is in charge alone. Each branch has a job.",
+     "de": "texto"
+    },
+    {
+     "pt": "E um Poder fica de olho no outro.",
+     "en": "And each branch keeps an eye on the others.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "cf-art2",
+    "tjdft-tres-poderes"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Por que dividir o poder?",
+    "en": "Why divide power?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Se um grupo só fizesse tudo, teria poder demais.",
+     "en": "If one group did everything, it would have too much power.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Por isso são três. Um não é chefe do outro.",
+     "en": "That is why there are three. None is the boss of another.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Cada um faz a sua tarefa, em equilíbrio.",
+     "en": "Each one does its own job, in balance.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "Nem mudando a Constituição dá para acabar com essa divisão.",
+     "en": "Not even a change to the Constitution can end this division.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Cada Poder tem uma tarefa",
+    "en": "Each branch has a job",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O Legislativo faz as leis e fiscaliza quem governa.",
+     "en": "The Legislative makes the laws and oversees the people who govern.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "O Executivo põe as leis em prática. Cuida de escolas e hospitais.",
+     "en": "The Executive puts the laws into practice. It takes care of schools and hospitals.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "O Judiciário julga, resolve conflitos e faz as leis serem cumpridas.",
+     "en": "The Judiciary judges, settles conflicts and makes sure the laws are followed.",
+     "de": "cards.2"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Imagine o campeonato de futebol da escola",
+    "en": "Imagine the school soccer tournament",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Representantes das turmas escrevem as regras.",
+     "en": "Class representatives write the rules.",
+     "de": "quadros.0"
+    },
+    {
+     "pt": "A organização marca os jogos e arruma a quadra.",
+     "en": "The organizers schedule the games and get the court ready.",
+     "de": "quadros.1"
+    },
+    {
+     "pt": "O juiz apita. Se houver briga, ele decide seguindo as regras.",
+     "en": "The referee blows the whistle. If there is an argument, the referee decides, following the rules.",
+     "de": "quadros.2"
+    },
+    {
+     "pt": "E se o mesmo time fizesse tudo? Ficaria fácil puxar para o lado dele.",
+     "en": "What if one team did it all? It would be easy to favor their own side.",
+     "de": "quadros.3"
+    },
+    {
+     "pt": "Só para comparar: quem escreve lembra o Legislativo; quem organiza, o Executivo; quem apita, o Judiciário.",
+     "en": "Just to compare: writing the rules is like the Legislative; organizing, the Executive; refereeing, the Judiciary.",
+     "de": "moral"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Um Poder fica de olho no outro",
+    "en": "Each branch keeps an eye on the others",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O presidente pode dizer “não” a uma lei. Isso é o veto.",
+     "en": "The president can say “no” to a law. That is a veto.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "O Congresso pode derrubar o veto, com mais da metade dos deputados e dos senadores.",
+     "en": "Congress can override the veto, with more than half of the deputies and of the senators.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "O STF, o tribunal mais alto, pode decidir que uma lei contra a Constituição não vale.",
+     "en": "The STF, the highest court, can decide that a law against the Constitution is not valid.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "O presidente escolhe os ministros do STF. O Senado precisa aprovar.",
+     "en": "The president chooses the STF ministers. The Senate must approve them.",
+     "de": "itens.3"
+    },
+    {
+     "pt": "O Senado pode julgar ministro do STF por falta grave no cargo. Se for condenado, ele sai.",
+     "en": "The Senate can try an STF minister for serious misconduct in office. If convicted, they leave.",
+     "de": "itens.4"
+    },
+    {
+     "pt": "Em casos muito graves, a Câmara e o Senado podem tirar o presidente. É o impeachment.",
+     "en": "In very serious cases, the Chamber and the Senate can remove the president. This is impeachment.",
+     "de": "itens.5"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Em Brasília, os três Poderes ficam na mesma praça",
+    "en": "In Brasília, the three branches are in the same square",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "No Palácio do Planalto trabalha o presidente.",
+     "en": "The president works in the Planalto Palace.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "No Congresso ficam deputados federais e senadores.",
+     "en": "Federal deputies and senators are in the National Congress.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "No STF fica o tribunal mais alto do Judiciário.",
+     "en": "The STF is the highest court of the Judiciary.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "Brasília foi inaugurada em 21 de abril de 1960. Antes, a capital era o Rio.",
+     "en": "Brasília was inaugurated on April 21, 1960. Before that, the capital was Rio.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Os três Poderes no país, no estado e na cidade",
+    "en": "The three branches in the country, the state and the city",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "No país: presidente, Congresso, STF e outros tribunais.",
+     "en": "In the country: president, Congress, STF and other courts.",
+     "de": "colunas.0"
+    },
+    {
+     "pt": "No estado: governador, Assembleia Legislativa e Tribunal de Justiça.",
+     "en": "In the state: governor, Legislative Assembly and Court of Justice.",
+     "de": "colunas.1"
+    },
+    {
+     "pt": "Na cidade: prefeito e Câmara. Quem julga são juízes do estado ou federais.",
+     "en": "In the city: mayor and City Council. State or federal judges judge the cases.",
+     "de": "colunas.2"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "linhas": []
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

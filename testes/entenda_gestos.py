@@ -49,8 +49,9 @@ def abre(b, t, hs='', q='', fonte='', motor='edge', **k):
         c.add_init_script("addEventListener('DOMContentLoaded',()=>{document.documentElement.style.cssText='font-size:%s;--spacing:4px'})" % fonte)
     p = c.new_page()
     er = []
-    p.on('pageerror', lambda e: er.append(str(e)))
-    p.on('console', lambda m: m.type == 'error' and er.append(m.text))
+    p.on('pageerror', lambda e: 'ResizeObserver loop' not in str(e) and er.append(str(e)))
+    # o WebKit anota assim quando uma medida fica para o quadro seguinte: não é defeito
+    p.on('console', lambda m: m.type == 'error' and 'ResizeObserver loop' not in m.text and er.append(m.text))
     p.goto(B + '/entenda.html' + q + (hs or '#parte-' + P))
     p.wait_for_selector('.doca .principal')
     if COM3D and k.get('reduced_motion') != 'reduce':
@@ -316,7 +317,8 @@ def provas(b, t, motor='edge'):
     g = (lambda: dedo(cdp, p, h * 0.6, h * 0.42, 8, 20)) if cel else (lambda: roda(p, [(100, 0)]))
     lidos = set()
     toques = 0
-    F = """()=>{const d=document.querySelector('.doca'),b=document.querySelector('.barra-historia'),lado=matchMedia('(min-width: 1024px), (min-width: 560px) and (max-height: 480px)').matches,de=(getComputedStyle(b).position==='sticky'?b.offsetHeight:0)+(lado?0:document.querySelector('.cena').offsetHeight),ate=innerHeight-parseFloat(getComputedStyle(d).bottom)-d.offsetHeight;return [...document.querySelectorAll('.momento')].map((m,i)=>{const r=([...m.querySelectorAll('[data-fala]')].pop()||m.firstElementChild).getBoundingClientRect();return r&&r.bottom<=ate+4&&r.bottom>de?i:-1}).filter(i=>i>=0)}"""
+    # 7: a página considera lida a linha que passa até 6 px (é o respiro da linha, a letra está inteira)
+    F = """()=>{const d=document.querySelector('.doca'),b=document.querySelector('.barra-historia'),lado=matchMedia('(min-width: 1024px), (min-width: 560px) and (max-height: 480px)').matches,de=(getComputedStyle(b).position==='sticky'?b.offsetHeight:0)+(lado?0:document.querySelector('.cena').offsetHeight),ate=innerHeight-parseFloat(getComputedStyle(d).bottom)-d.offsetHeight;return [...document.querySelectorAll('.momento')].map((m,i)=>{const r=([...m.querySelectorAll('[data-fala]')].pop()||m.firstElementChild).getBoundingClientRect();return r&&r.bottom<=ate+7&&r.bottom>de?i:-1}).filter(i=>i>=0)}"""
     lidos |= set(p.evaluate(F))
     while toques < n * 8 and n - 1 not in lidos:
         g()

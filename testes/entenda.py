@@ -407,7 +407,7 @@ def comportamento(b, ap, w, h):
         ok(onde(pg) == i, f'{N} Voltar leva ao momento {i}', onde(pg))
     # toque dobrado não atravessa uma pergunta
     q = next(i for i in range(1, total) if pg.evaluate(f"document.querySelectorAll('.momento')[{i}].matches('[data-segura]')"))
-    pg.evaluate(f"location.hash='#parte-7-{de_quem[q - 1]}'")
+    pg.evaluate(f"location.replace('#parte-7-{de_quem[q - 1]}')")  # sem criar uma volta a mais no histórico
     quieto(pg)
     while onde(pg) < q - 1:
         ir.click()
@@ -417,6 +417,7 @@ def comportamento(b, ap, w, h):
     ok(onde(pg) == q, N + ' toque dobrado para na pergunta', (onde(pg), q))
     pg.locator(f'#passo-{de_quem[q]}').get_by_role('group', name='Respostas', exact=True).get_by_role('button').first.click()
     pg.wait_for_timeout(500)
+    quieto(pg)  # no celular, a página sobe um pouco para a explicação caber
     ok(ir.inner_text().strip() == 'Continuar' and onde(pg) == q, N + ' depois de responder, o botão é Continuar', ir.inner_text())
 
     # recarregar, voltar e avançar do navegador
@@ -433,15 +434,16 @@ def comportamento(b, ap, w, h):
     quieto(pg)
     ok(end(pg) == aqui and onde(pg) == q, N + ' Avançar volta ao mesmo passo', (end(pg), onde(pg)))
 
-    # setas: um passo por vez
+    # setas: um momento por vez, como todo gesto
     pg.evaluate("location.hash='#parte-7-3'")
     quieto(pg)
+    aqui = onde(pg)
     pg.keyboard.press('ArrowRight')
     quieto(pg)
-    ok(end(pg) == '#parte-7-4', N + ' seta para a direita: próximo passo', end(pg))
+    ok(onde(pg) == aqui + 1, N + ' seta para a direita: próximo momento', (aqui, onde(pg)))
     pg.keyboard.press('ArrowLeft')
     quieto(pg)
-    ok(end(pg) == '#parte-7-3', N + ' seta para a esquerda: passo anterior', end(pg))
+    ok(onde(pg) == aqui and end(pg) == '#parte-7-3', N + ' seta para a esquerda: momento anterior', (onde(pg), end(pg)))
 
     # Saber mais: abre, rola normal, guarda no endereço e fecha no mesmo lugar
     antes = onde(pg)

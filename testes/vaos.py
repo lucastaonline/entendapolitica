@@ -92,7 +92,8 @@ with sync_playwright() as p:
             pg.evaluate('()=>scrollTo(0,document.documentElement.scrollHeight)')
             pg.wait_for_timeout(600)
             r = pg.evaluate(JS)
-            ruim = r['vao'] > 96 or any(x > 96 for x in r['faixas']) or r['depois'] > 0 or r['larga'] > 0 or er
+            # no fim de uma história sobra a altura do cartão, para o último momento parar no lugar de leitura
+            ruim = r['vao'] > (240 if nome == 'parte2' else 96) or any(x > 96 for x in r['faixas']) or r['depois'] > 0 or r['larga'] > 0 or er
             ruins += bool(ruim)
             print('RUIM' if ruim else 'ok  ', w, nome, r, 'cls', cls, er or '', flush=True)
             er.clear()

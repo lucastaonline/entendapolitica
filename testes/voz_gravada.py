@@ -32,12 +32,16 @@ def wav(s):
     return b.getvalue()
 
 
+# "10a" é a trilha avançada da parte 10
+ende = lambda parte: str(parte).replace('a', '-avancado')
+
+
 def indice(l, parte, mexe=None):
-    if parte == 0:
+    if parte == '0':
         return {AM[l]: ['0-0-x.mp3', 0, 1.0]}
     r = {}
     for p in FALAS[l]:
-        if p['parte'] == parte:
+        if str(p['parte']) == parte:
             for i, f in enumerate(p['frases']):
                 r[f] = [f"{parte}-{p['passo']}-x.mp3", round(i * (F + P), 3), round(i * (F + P) + F, 3)]
     if mexe:
@@ -68,7 +72,7 @@ with sync_playwright() as p:
             if http and http(q):
                 return r.fulfill(**http(q))
             if a.endswith('.json'):
-                return r.fulfill(json={'frases': indice(l, int(re.search(r'\d+', a)[0]), mexe)})
+                return r.fulfill(json={'frases': indice(l, re.search(r'\d+a?', a)[0], mexe)})
             n = 1 if a.startswith('0-') else len(next(x for x in FALAS[l] if f"{x['parte']}-{x['passo']}" == a[:-6])['frases'])
             r.fulfill(body=wav(n * (F + P)), content_type='audio/mpeg')
 
@@ -242,11 +246,11 @@ with sync_playwright() as p:
             pg.context.close()
     # 10. toda a lista: o que o botão procura existe
     for l, q in (('pt', ''), ('en', '?lang=en')):
-        for n in sorted({x['parte'] for x in FALAS[l]}):
-            pg = abre(f'/entenda.html{q}#parte-{n}', espera=1500)
+        for n in sorted({x['parte'] for x in FALAS[l]}, key=str):
+            pg = abre(f'/entenda.html{q}#parte-{ende(n)}', espera=1500)
             tot = max(x['passo'] for x in FALAS[l] if x['parte'] == n)
             for k in range(1, tot + 1):
-                pg.evaluate(f"location.hash='#parte-{n}{'-' + str(k) if k > 1 else ''}'")
+                pg.evaluate(f"location.hash='#parte-{ende(n)}{'-' + str(k) if k > 1 else ''}'")
                 pg.wait_for_timeout(900)
                 bot(pg).click()
                 pg.wait_for_timeout(250)

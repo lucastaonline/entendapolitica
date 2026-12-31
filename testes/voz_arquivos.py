@@ -19,6 +19,8 @@ def ok(n, c, x=''):
         print('FALHOU', n, str(x)[:600])
 
 
+# "10a" é a trilha avançada da parte 10
+ende = lambda parte: str(parte).replace('a', '-avancado')
 J = {}
 
 
@@ -77,10 +79,10 @@ with sync_playwright() as p:
     esp = lambda l, a, k: [f for f in next(x for x in FALAS[l] if x['parte'] == a and x['passo'] == k)['frases'] if re.search(r'\w', f)]
     # 2. um passo inteiro de cada parte, pt e en, até o fim
     for l, q in (('pt', ''), ('en', '?lang=en')):
-        for a in sorted({x['parte'] for x in FALAS[l]}):
+        for a in sorted({x['parte'] for x in FALAS[l]}, key=str):
             if lista(l, 1, a) is None:
                 continue
-            pg = abre(f'/entenda.html{q}#parte-{a}-2')
+            pg = abre(f'/entenda.html{q}#parte-{ende(a)}-2')
             bot(pg).click()
             pg.wait_for_timeout(900)
             ok(f'{l} {a}-2 toca', toca(pg), pg.pede)

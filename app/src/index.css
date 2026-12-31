@@ -164,7 +164,7 @@
 
 /* O rodapé encosta na faixa azul, mas respira depois do papel branco. */
 .rodape { margin-top: 3rem; }
-main:has(> .palco:last-child) + .rodape { margin-top: 0; }
+main:has(> .palco:last-child, .trilha-historia > .ceu:last-child) + .rodape { margin-top: 0; }
 /* Enquanto a página carrega, o rodapé espera fora da tela em vez de aparecer e descer. */
 main:has([data-slot='skeleton'], .espera) { min-height: 100dvh; }
 

@@ -118,7 +118,7 @@ export default function Eleito26({ id, de }: { id: string; de?: Perfil }) {
               <p className="max-w-prose">{txt}</p>
               <Fonte de={supl ? constituicao('arts. 46, § 3º, e 56, § 1º', 'suplentes', 'alternates') : constituicao('arts. 27, 28, 44, 46 e 82', 'mandatos e posse', 'terms and taking office')} />
               {fed && (
-                <p className="max-w-prose">
+                <p className="mt-3 max-w-prose">
                   <b>{t('Federação:', 'Federation:')}</b> <span lang="pt-BR">{fed.nome}{fed.sigla && ` (${fed.sigla})`}{!!fed.partidos?.length && ` – ${fed.partidos.slice(0, -1).join(', ')}${fed.partidos.length > 1 ? t(' e ', ' and ') : ''}${fed.partidos.at(-1)}`}</span>. {t('Uma federação junta partidos que atuam como se fossem um só, por pelo menos 4 anos.', 'A federation brings parties together to act as if they were one, for at least 4 years.')}{' '}
                   <Fonte de={{ veiculo: 'Planalto', titulo: t('Lei nº 9.096/1995 (Lei dos Partidos Políticos), art. 11-A', 'Law No. 9,096/1995 (Political Parties Law), art. 11-A (in Portuguese)'), url: 'https://www.planalto.gov.br/ccivil_03/leis/l9096.htm', data: '2021-09-29' }} />
                 </p>

@@ -138,7 +138,7 @@ function Rodape({ className }: { className?: string }) {
   const { pathname } = useLocation()
   const link = 'inline-flex items-center gap-1.5 rounded-sm text-palco-texto underline decoration-current/40 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-destaque'
   return (
-    <footer className={cn('rodape palco flex-1 border-t border-white/15 bg-palco text-sm text-palco-suave', className)}>
+    <footer className={cn('rodape palco relative z-20 flex-1 border-t border-white/15 bg-palco text-sm text-palco-suave', className)}>
       <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-3 px-4 pt-7 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-6 md:pb-10">
         <p className="w-full md:w-auto md:flex-1">{t('Tudo tem fonte, e ninguém aqui diz em quem você deve votar.', 'Everything has a source, and nobody here tells you who to vote for.')}</p>
         <Ir para={url.votacoes} className={link}>{t('Todas as votações', 'All votes')}</Ir>

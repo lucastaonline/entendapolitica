@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowRight, Map, MapPin } from 'lucide-react'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
+import { ArrowRight, Map, MapPin, Vote } from 'lucide-react'
+import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { acha, achaTodos } from '@/lib/acha'
 import { useDados } from '@/lib/dados'
@@ -15,6 +15,8 @@ type Cid = [string | number, string, string]
 
 const estados = Object.keys(UFS).map((x) => ({ x, n: norm(UFS[x]), r: norm(x) }))
 const CABEM = 14
+/** Dois nomes iguais: primeiro quem tem cargo no país, depois no estado, depois na cidade. */
+const alcance = (x: Linha) => (x[3] === 'BR' ? 0 : x[5] ? 2 : 1)
 
 export default function Busca({ aberta, troca, inicial }: { aberta: boolean; troca(v: boolean): void; inicial?: string }) {
   // o texto fica: quem reabre a busca continua de onde parou
@@ -22,7 +24,7 @@ export default function Busca({ aberta, troca, inicial }: { aberta: boolean; tro
   const lenta = useDeferredValue(q)
   const { dado: gente } = useDados<Linha[]>('busca.json')
   const { dado: cidades } = useDados<Cid[]>('cidades.json')
-  const g = useMemo(() => gente?.map((x) => ({ x, n: norm(x[1]), r: norm([x[2], x[6], x[3], UFS[x[3]], x[4], x[5]].filter(Boolean).join(' ')) })) ?? [], [gente])
+  const g = useMemo(() => gente?.map((x) => ({ x, n: norm(x[1]), r: norm([x[2], x[6], x[3], UFS[x[3]], x[4], x[5]].filter(Boolean).join(' ')) })).sort((a, b) => alcance(a.x) - alcance(b.x)) ?? [], [gente])
   const c = useMemo(() => cidades?.map((x) => ({ x, n: norm(x[1]), r: norm(`${x[2]} ${UFS[x[2]]}`) })) ?? [], [cidades])
   const todas = useMemo(() => achaTodos(g, lenta), [g, lenta])
   const pessoas = todas.slice(0, CABEM)
@@ -36,7 +38,10 @@ export default function Busca({ aberta, troca, inicial }: { aberta: boolean; tro
   // a lista chega depois da letra digitada (e dos nomes, na primeira vez): a primeira linha é marcada de novo a cada lista, para o Enter funcionar
   const vazia = !lenta.trim()
   const ordem = [ufs.map((x) => 'e' + x), lugares.map((x) => 'c' + x[0]), partes.map((x) => 's' + x[0]), pessoas.map((x) => x[0])]
-  const primeira = (vazia ? ordem[2] : ordem.flat())[0] ?? ''
+  // as votações não entram nesta lista: quem escreve um número de proposta, ou um assunto, segue para a página delas
+  const nada = !vazia && !!gente && !!cidades && !ordem.flat().length
+  const nasVotacoes = nada || /\d/.test(lenta)
+  const primeira = (vazia ? ordem[2] : ordem.flat())[0] ?? (nasVotacoes ? 'votacoes' : '')
   const [marcada, setMarcada] = useState({ de: '', v: '' })
   const lista = `${lenta}|${!!gente}|${!!cidades}`
   if (marcada.de !== lista) setMarcada({ de: lista, v: primeira })
@@ -64,7 +69,7 @@ export default function Busca({ aberta, troca, inicial }: { aberta: boolean; tro
         <Command shouldFilter={false} value={marcada.v} onValueChange={(v) => v && setMarcada({ de: lista, v })} className="[&_[data-slot=input-group]]:h-12!">
           <CommandInput value={q} onFocus={(e) => e.target.select()} onValueChange={setQ} placeholder={t('Nome de uma pessoa ou de uma cidade', 'Name of a person or a city')} aria-label={t('Nome de uma pessoa ou de uma cidade', 'Name of a person or a city')} className="text-base!" />
           <CommandList className="max-h-[min(60vh,26rem)] p-1">
-            {q.trim() && gente && cidades && <CommandEmpty>{t(`Nada encontrado com “${q.trim()}”. Confira se está escrito certo, ou tente o nome da cidade, do estado ou do partido.`, `Nothing found for “${q.trim()}”. Check the spelling, or try the name of the city, the state or the party.`)}</CommandEmpty>}
+            {nada && <p role="status" className="px-3 pt-4 pb-2 text-sm">{t(`Nenhuma pessoa ou cidade com “${lenta.trim()}”. Confira se está escrito certo.`, `No person or city matches “${lenta.trim()}”. Check the spelling.`)}</p>}
             {q.trim() && !(gente && cidades) && <p role="status" className="p-4 text-sm text-muted-foreground">{t('Carregando nomes', 'Loading names')}</p>}
             {!q.trim() && doSite}
             {ufs.length > 0 && (
@@ -99,6 +104,14 @@ export default function Busca({ aberta, troca, inicial }: { aberta: boolean; tro
                   </CommandItem>
                 ))}
                 {mais > 0 && <p className="px-2 py-2.5 text-sm text-muted-foreground">{t(`E mais ${num(mais)} ${mais === 1 ? 'pessoa' : 'pessoas'}. Digite mais letras para achar mais rápido.`, `And ${num(mais)} more ${mais === 1 ? 'person' : 'people'}. Type more letters to narrow it down.`)}</p>}
+              </CommandGroup>
+            )}
+            {nasVotacoes && (
+              <CommandGroup heading={t('Votações', 'Votes')}>
+                <CommandItem value="votacoes" className="py-2.5" onSelect={escolhe(() => navega(monta(`${url.votacoes}?q=${encodeURIComponent(lenta.trim())}#todas`)))}>
+                  <Vote aria-hidden="true" />
+                  <span className="min-w-0 break-words">{t('Procurar', 'Search the votes for')} <span className="font-medium">“{lenta.trim()}”</span> {t('nas votações', '')}</span>
+                </CommandItem>
               </CommandGroup>
             )}
           </CommandList>

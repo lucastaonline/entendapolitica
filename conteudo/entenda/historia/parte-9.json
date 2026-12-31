@@ -1,0 +1,239 @@
+{
+ "parte": 9,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "Política não é só no dia da eleição",
+    "en": "Politics is not only on election day",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Dá para dar ideias, perguntar, reclamar e acompanhar o trabalho de quem foi eleito.",
+     "en": "You can give ideas, ask, complain and follow the work of the people who were elected.",
+     "de": "texto"
+    },
+    {
+     "pt": "E dá para começar cedo!",
+     "en": "And you can start early!",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "cf-art61",
+    "camara-participe",
+    "cf-art5-14"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O voto começa antes da eleição",
+    "en": "Voting starts before the election",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Antes de votar, veja o que a pessoa já fez e o que ela propõe.",
+     "en": "Before you vote, see what the person has already done and what they propose.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Compare fontes diferentes. Este site mostra propostas e votações, com o link da fonte.",
+     "en": "Compare different sources. This site shows proposals and votes, with a link to the source.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Com 15 anos, já dá para tirar o título. Votar, só a partir dos 16.",
+     "en": "At age 15, you can already get your voter card. Voting is only from age 16.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "O jovem pede o título sozinho. Em ano de eleição, os pedidos param 150 dias antes.",
+     "en": "Young people can request it on their own. In an election year, requests stop 150 days before.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Dê ideias e opine no Congresso",
+    "en": "Share ideas and give your opinion in Congress",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "No site do Senado, quem tem mais de 12 anos pode sugerir uma lei.",
+     "en": "On the Senate’s website, anyone over 12 can suggest a law.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "Se ela tiver 20 mil apoios em 4 meses, vai para uma comissão do Senado.",
+     "en": "If it gets 20,000 supporters in 4 months, it goes to a Senate committee.",
+     "de": "cards.0.mais"
+    },
+    {
+     "pt": "No site da Câmara, você pode opinar sobre qualquer proposta.",
+     "en": "On the Chamber’s website, you can give your opinion on any proposal.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "Nas audiências públicas, deputados e senadores ouvem especialistas e a sociedade.",
+     "en": "At public hearings, deputies and senators listen to experts and to society.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "O povo também pode apresentar uma lei, com assinaturas de 1% dos eleitores.",
+     "en": "The people can also present a bill, with signatures from 1% of voters.",
+     "de": "cards.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Pergunte, reclame e participe",
+    "en": "Ask, complain and take part",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "No Fala.BR, dá para reclamar, sugerir, elogiar, pedir e denunciar.",
+     "en": "On Fala.BR, you can complain, suggest, praise, ask and point out wrongdoing.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "Qualquer pessoa pode pedir informações a órgãos públicos, sem dizer o motivo.",
+     "en": "Anyone can ask public agencies for information, without saying why.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "Na escola pública, o conselho escolar junta direção, professores, funcionários, pais, estudantes e gente do bairro.",
+     "en": "In public schools, the school council brings together leaders, teachers, staff, parents, students and neighbors.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "O conselho de saúde ajuda a planejar a saúde. Metade das vagas é de quem usa o SUS.",
+     "en": "The health council helps plan public health. Half of the seats are for people who use the SUS.",
+     "de": "cards.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Para crianças e jovens",
+    "en": "For children and young people",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O grêmio representa os estudantes da escola. Eles elegem a diretoria pelo voto secreto.",
+     "en": "The student council represents the students. They elect its board by secret vote.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "O Plenarinho é o site da Câmara para crianças, com jogos e quadrinhos.",
+     "en": "Plenarinho is the Chamber of Deputies’ website for children, with games and comics.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "No Eleitor Mirim, estudantes votam em candidatos inventados, numa urna virtual.",
+     "en": "In Eleitor Mirim (Kid Voter), students vote for made-up candidates on a virtual voting machine.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "Na Câmara Mirim, estudantes enviam projetos de lei. Os autores dos melhores vão defendê-los na Câmara.",
+     "en": "In Câmara Mirim (Kids’ Chamber), students send in bills. The authors of the best ones defend them at the Chamber.",
+     "de": "cards.3"
+    },
+    {
+     "pt": "No Jovem Senador, alunos do ensino médio público fazem redações. Os vencedores passam uma semana no Senado.",
+     "en": "In Jovem Senador (Young Senator), public high school students write essays. The winners spend a week at the Senate.",
+     "de": "cards.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Imagine a eleição do grêmio...",
+    "en": "Imagine the student council election...",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Ana apoia a Chapa 1. Léo apoia a Chapa 2.",
+     "en": "Ana supports Ticket 1. Léo supports Ticket 2.",
+     "de": "quadros.0"
+    },
+    {
+     "pt": "Ana explica os motivos dela. Léo ouve até o fim.",
+     "en": "Ana explains her reasons. Léo listens until the end.",
+     "de": "quadros.1"
+    },
+    {
+     "pt": "Léo discorda e explica os motivos dele. Ninguém xinga nem ri do outro.",
+     "en": "Léo disagrees and explains his reasons. No one calls the other names or laughs at them.",
+     "de": "quadros.2"
+    },
+    {
+     "pt": "Cada um vota em segredo. Ninguém é obrigado a contar o voto.",
+     "en": "Each one votes in secret. No one has to tell how they voted.",
+     "de": "quadros.3"
+    },
+    {
+     "pt": "Sai o resultado. Os dois continuam amigos e jogam bola no recreio.",
+     "en": "The result comes out. The two are still friends and play ball at recess.",
+     "de": "quadros.4"
+    },
+    {
+     "pt": "Discordar faz parte da democracia.",
+     "en": "Disagreeing is part of democracy.",
+     "de": "moral"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Antes de compartilhar uma notícia",
+    "en": "Before you share a news story",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1. Quem publicou? Veja se o site ou o perfil é conhecido e confiável.",
+     "en": "1. Who published it? Check whether the website or profile is well known and reliable.",
+     "de": "passos.0"
+    },
+    {
+     "pt": "2. Leia até o fim. Não fique só no título.",
+     "en": "2. Read to the end. Don’t stop at the headline.",
+     "de": "passos.1"
+    },
+    {
+     "pt": "3. Veja se outros jornais e sites também deram a notícia.",
+     "en": "3. See whether other newspapers and websites also reported it.",
+     "de": "passos.2"
+    },
+    {
+     "pt": "4. Desconfie de mensagem que tenta assustar ou pede para mandar para todo mundo.",
+     "en": "4. Be suspicious of messages that try to scare you or ask you to send them to everyone.",
+     "de": "passos.3"
+    },
+    {
+     "pt": "5. Use os sites que conferem notícias: Fato ou Boato e Comprove.",
+     "en": "5. Use the websites that check news: Fato ou Boato and Comprove.",
+     "de": "passos.4"
+    },
+    {
+     "pt": "6. Na dúvida, não compartilhe.",
+     "en": "6. When in doubt, don’t share.",
+     "de": "passos.5"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

@@ -252,7 +252,25 @@
    ]
   },
   {
-   "linhas": []
+   "linhas": [],
+   "quiz": {
+    "pt": {
+     "pergunta": "Em 2021, a mudança para o voto ter também um papel teve 229 “sim” e 218 “não”. Por que não passou?",
+     "opcoes": [
+      "Porque teve mais “não” do que “sim”",
+      "Porque precisava de pelo menos 308 “sim”",
+      "Porque o presidente vetou"
+     ]
+    },
+    "en": {
+     "pergunta": "In 2021, the change so each vote would also have a paper got 229 “yes” and 218 “no”. Why did it not pass?",
+     "opcoes": [
+      "Because it got more “no” than “yes”",
+      "Because it needed at least 308 “yes”",
+      "Because the President vetoed it"
+     ]
+    }
+   }
   }
  ]
 }

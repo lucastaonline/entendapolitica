@@ -7,7 +7,7 @@ import { t } from '@/lib/idioma'
 import { useSite } from '@/lib/contexto'
 import { janela, momentos, semPular, sobeDe, type Andar } from './andar'
 import { Cena } from './Cena'
-import { fontesDe, paradas, temAvancado, tituloDoPasso, type De, type Historia, type SlideQuiz } from './conteudo'
+import { comCurtas, fontesDe, paradas, temAvancado, tituloDoPasso, trilhaDe, type De, type Historia, type SlideQuiz } from './conteudo'
 import { Controles, Dica, Extras } from './Controles'
 import { Portas } from './Fim'
 import { Passo } from './Passos'
@@ -32,7 +32,7 @@ const fimDe = ({ parte: p, avancado }: Pick<Estado, 'parte' | 'avancado'>) => av
 
 /** Junta, para cada passo, as frases que aparecem uma de cada vez. */
 export function falasDe(h: Historia, e: Pick<Estado, 'parte' | 'total' | 'avancado'>, passos: Estado['passos'], en: boolean) {
-  const x = passos.map((s, i) => {
+  const x = comCurtas(h, passos, en).map((s, i) => {
     if (s.tipo === 'quiz') return [s.pergunta, ...s.opcoes.map((o, k) => `${'ABCDEF'[k]}: ${o}`)]
     if (jogoDe(s, h, i)) return [tituloDoPasso(s, e.parte)]
     const p = h.passos[i]
@@ -147,8 +147,13 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, aoS
   useEffect(() => {
     const poe = () => caixa.current?.parentElement?.style.setProperty('--sobe', `${sobeDe(momentos()[m])}px`)
     poe()
-    addEventListener('resize', poe)
-    return () => removeEventListener('resize', poe)
+    // os botões e a barra do site se acertam no mesmo quadro: mede de novo depois deles
+    let id = 0
+    const mudou = () => { poe(); cancelAnimationFrame(id); id = requestAnimationFrame(poe) }
+    const o = new ResizeObserver(mudou)
+    for (const el of [momentos()[m]?.firstElementChild, ...document.querySelectorAll('.cena, .doca, .barra-historia')]) if (el) o.observe(el)
+    addEventListener('resize', mudou)
+    return () => { cancelAnimationFrame(id); o.disconnect(); removeEventListener('resize', mudou) }
   }, [m, sinais, apertado])
 
   const fontesDoPasso = (k: number) => fontesDe(h.passos[k - 1].fontes ?? passos[k - 1].fontes, parte)
@@ -189,7 +194,7 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, aoS
                 </Cuidado>
                 <Detalhes k={k} titulo={tituloDoPasso(s, parte)} aberto={abertos.has(k)} abre={abre} fecha={fecha}>
                   <Cuidado titulo={tituloDoPasso(s, parte)} k={-k}>
-                    {!quiz && <Passo s={s} k={k} e={e} dentro />}
+                    {quiz ? p.quiz && <PerguntaInteira s={trilhaDe(parte, avancado).passos[i] as SlideQuiz} /> : <Passo s={s} k={k} e={e} dentro />}
                     {k === 1 && resumo && resumo !== s.texto && <p className="mt-3 max-w-prose text-lg leading-relaxed"><Texto de={resumo} /></p>}
                     {k === total - 1 && !avancado && parte.avancado?.convite && <p className="mt-3 max-w-prose text-lg leading-relaxed"><Texto de={parte.avancado.convite} /></p>}
                     <Rodape s={p.fontes ? { ...s, fontes: p.fontes } : s} p={parte} aoFim={() => e.vai(total)} />
@@ -224,6 +229,16 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, aoS
       </div>
       {!prox && <div id="portas" className="scroll-mt-14"><Portas /></div>}
     </>
+  )
+}
+
+function PerguntaInteira({ s }: { s: SlideQuiz }) {
+  return (
+    <div className="max-w-prose text-lg leading-relaxed">
+      <h3 className="text-xl font-extrabold">{t('A pergunta com todos os detalhes', 'The question with all the details')}</h3>
+      <p className="mt-2"><Texto de={s.pergunta} /></p>
+      <ol className="mt-2 list-[upper-alpha] space-y-1 pl-7">{s.opcoes.map((o) => <li key={o}><Texto de={o} /></li>)}</ol>
+    </div>
   )
 }
 

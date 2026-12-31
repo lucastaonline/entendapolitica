@@ -18,7 +18,7 @@ import { conta } from '@/lib/conta'
 import { url, useMonta } from '@/lib/urls'
 import { cabeca } from './cabeca'
 import { useAnimacao } from './Cena'
-import { acertaEndereco, carregaHistoria, carregaParte, endereco, glossarioDe, leEndereco, temAvancado, tituloDoPasso, trilhaDe, type Endereco, type Historia, type Parte as TipoParte, type Slide } from './conteudo'
+import { acertaEndereco, carregaHistoria, carregaParte, comCurtas, endereco, glossarioDe, leEndereco, temAvancado, tituloDoPasso, trilhaDe, type Endereco, type Historia, type Parte as TipoParte, type Slide } from './conteudo'
 import { Fim } from './Fim'
 import { momentoAtual, momentos, ondeFica, useAndar } from './andar'
 import { useGestos } from './gestos'
@@ -80,7 +80,10 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
   const feitos = useFeitos()
   const certo = acertaEndereco(parte, lugar)
   if (!historia) certo.mais = false
-  const { passos, avancado } = useMemo(() => trilhaDe(parte, certo.avancado), [parte, certo.avancado])
+  const { passos, avancado } = useMemo(() => {
+    const x = trilhaDe(parte, certo.avancado)
+    return { ...x, passos: comCurtas(historia, x.passos, en) }
+  }, [parte, certo.avancado, historia, en])
   const total = passos.length + 1
   const barra = useRef<HTMLElement>(null)
   const [visto, setVisto] = useState(certo.passo)

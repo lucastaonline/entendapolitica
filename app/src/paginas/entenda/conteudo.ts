@@ -80,7 +80,14 @@ export function carregaParte(n: number, en: boolean, teste: boolean) {
 
 type Frase = { pt: string; en: string; de: string }
 /** As frases curtas da história: o que aparece antes de "Saber mais". `de` diz de que pedaço do passo cada uma saiu. */
-export type Historia = { parte: number; passos: { titulo?: Frase; linhas: Frase[]; fontes?: string[] }[] }
+type PerguntaCurta = { pergunta: string; opcoes: string[] }
+export type Historia = { parte: number; passos: { titulo?: Frase; linhas: Frase[]; fontes?: string[]; quiz?: { pt: PerguntaCurta; en: PerguntaCurta } }[] }
+/** Troca a pergunta comprida pela curta, quando a história tem uma. A original fica em "Saber mais". */
+export const comCurtas = (h: Historia | undefined, passos: Slide[], en: boolean) =>
+  passos.map((s, i) => {
+    const q = s.tipo === 'quiz' && h?.passos[i]?.quiz
+    return q ? { ...s, ...q[en ? 'en' : 'pt'] } as Slide : s
+  })
 const historias = import.meta.glob<{ default: Historia }>('../../../../conteudo/entenda/historia/parte-*.json')
 export async function carregaHistoria(p: Parte, avancado = false): Promise<Historia | undefined> {
   try {

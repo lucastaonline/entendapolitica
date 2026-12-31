@@ -370,7 +370,7 @@ export function Longo({ txt }: { txt: string }) {
   return (
     <>
       <span lang="pt-BR">{inteiro || curto ? txt : corta(txt, 260)}</span>{' '}
-      {!curto && <button type="button" aria-expanded={inteiro} className="rounded-sm font-semibold underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => setInteiro(!inteiro)}>{inteiro ? t('Mostrar menos', 'Show less') : t('Ler inteiro', 'Read it all')}</button>}
+      {!curto && <button type="button" aria-expanded={inteiro} className="-my-2.5 inline-flex min-h-11 items-center rounded-sm font-semibold underline underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => setInteiro(!inteiro)}>{inteiro ? t('Mostrar menos', 'Show less') : t('Ler inteiro', 'Read it all')}</button>}
     </>
   )
 }

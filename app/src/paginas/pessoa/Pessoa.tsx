@@ -20,7 +20,7 @@ import { fatos, type Fato, type Secao } from '@/lib/fatos'
 import { dentro, perfilDeHoje, resumoDe, todasAsFontes, usePessoa, useVista, type Vazio } from '@/lib/pessoa'
 import { cargoLugar, fontesItem, periodoT, resultadoT, rotuloT, useHistoria, type Historia, type MandatoT } from '@/lib/trajetoria'
 import { useTrilha } from '@/lib/trilha'
-import { url, useMonta, useTrocaParams } from '@/lib/urls'
+import { url, useMonta, useRolaAte, useTrocaParams } from '@/lib/urls'
 import type { Perfil } from '@/lib/tipos'
 import { OndeVer, SemDados, temOndeVer } from './OndeVer'
 import { Comissoes, Gastos } from './Outros'
@@ -107,18 +107,6 @@ function abasDe(p: Perfil, md?: MandatoT): Aba[] {
 
 /** Os endereços de hoje (#leis, #fontes, #sobre…) levam para a aba certa e, se for o caso, até o pedaço dela. */
 const DENTRO: Record<string, Secao> = { leis: 'propostas', fontes: 'sobre', 'onde-ver': 'sobre', resumo: 'sobre', historico: 'trajetoria' }
-export function useRolaAte(alvo?: string) {
-  const { key } = useLocation()
-  useEffect(() => {
-    if (!alvo) return
-    let n = 0
-    const rola = () => { document.getElementById(alvo)?.scrollIntoView(); if (++n > 12) para() }
-    const i = setInterval(rola, 120)
-    const para = () => { clearInterval(i); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(e, para) }
-    for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, para, { passive: true })
-    return para
-  }, [alvo, key])
-}
 const FILTROS = ['prop-papel', 'prop-status', 'prop-tema', 'prop-q', 'voto-tipo', 'voto']
 function useAba(ids: string[]) {
   const loc = useLocation()

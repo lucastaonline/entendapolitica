@@ -12,9 +12,9 @@ import { listaFontes } from '@/lib/gente'
 import { t } from '@/lib/idioma'
 import { todasAsFontes } from '@/lib/pessoa'
 import { useHistoria } from '@/lib/trajetoria'
-import { url, useMonta } from '@/lib/urls'
+import { url, useMonta, useRolaAte } from '@/lib/urls'
 import type { Fontes, MinistroStf, Perfil, Stf as TStf } from '@/lib/tipos'
-import { Mandatos, useRolaAte } from './Pessoa'
+import { Mandatos } from './Pessoa'
 import { ListaFontes, Topo } from './Topo'
 import { Trajetoria } from './Trajetoria'
 
@@ -136,7 +136,7 @@ export default function Stf({ p, d }: { p: Perfil; d: TStf }) {
               <Fonte de={d.regras?.fontes} />
             </p>
           </Dobra>
-          <Dobra id="trajetoria" titulo={t('A história na política', 'Political history')} dica={t('Os cargos e as eleições, com a fonte.', 'Offices and elections, with the source.')}>
+          <Dobra id="trajetoria" aberta={alvo === 'historico'} titulo={t('A história na política', 'Political history')} dica={t('Os cargos e as eleições, com a fonte.', 'Offices and elections, with the source.')}>
             <Trajetoria p={p} h={h} erro={erro} sel={h?.atual} para={(x) => monta(url.pessoa(p.id) + (x.hoje || x.futuro ? '' : '&mandato=' + encodeURIComponent(x.id)))} />
           </Dobra>
           <Dobra id="onde-ver" titulo={t('Onde ver mais', 'Where to find more')} dica={t('Os links oficiais e o que este site não tem.', 'The official links and what this site does not have.')}>

@@ -100,10 +100,35 @@ export function doHashAntigo(hash: string, q: URLSearchParams, abas: Record<stri
   if (!n.get('mandato')) n.set('mandato', '2027')
   return { search: '?' + n, hash: '#' + (abas[hash.slice(1)] ?? Object.values(abas)[0]) }
 }
+/** A visita à qual se voltou com o botão Voltar: nela vale o ponto em que a pessoa estava, não o #… do endereço. */
+export const volta = { para: '' }
 /** Desce até a parte do endereço (#stf-turmas) quando ela já está na tela. */
 export function useDesce(pronto: boolean) {
   const { hash, key } = useLocation()
   useEffect(() => {
-    if (pronto && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+    if (pronto && hash && volta.para !== key) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
   }, [pronto, hash, key])
+}
+/**
+ * O mesmo, quando a parte pode ainda não ter chegado: espera por ela e segue o lugar dela enquanto a tela se acomoda.
+ * `aCadaVisita` falso é para telas com filtros e janelas no endereço: mexer neles não puxa a página de volta para o #….
+ */
+export function useRolaAte(alvo?: string, aCadaVisita = true) {
+  const { key } = useLocation()
+  const visita = aCadaVisita ? key : ''
+  useEffect(() => {
+    if (!alvo || volta.para === key) return
+    const [pausa, sinais] = [120, ['wheel', 'touchstart', 'keydown', 'pointerdown']]
+    let [achou, espera] = [0, 0]
+    const rola = () => {
+      const e = document.getElementById(alvo)
+      e?.scrollIntoView()
+      if (e ? ++achou > 12 : ++espera * pausa > 10_000) para()
+    }
+    const i = setInterval(rola, pausa)
+    const para = () => { clearInterval(i); for (const e of sinais) removeEventListener(e, para) }
+    for (const e of sinais) addEventListener(e, para, { passive: true })
+    return para
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alvo, visita])
 }

@@ -20,7 +20,7 @@ import { useCabecaFixa } from '@/lib/cabeca'
 import { t } from '@/lib/idioma'
 import { cabeca } from './cabeca'
 import type { Catalogo, VotacaoResumo } from '@/lib/tipos'
-import { url, useTrocaParams } from '@/lib/urls'
+import { url, useRolaAte, useTrocaParams } from '@/lib/urls'
 import { qualProposta, siglasDe, type Qual } from '@/lib/votada'
 import { categoria, fontesNominal, type Casa } from '@/lib/votos'
 
@@ -80,7 +80,7 @@ export default function Votacoes() {
     setAntes(chave)
     setN(PASSO)
   }
-  useEffect(() => { if (lista && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }) }, [lista, hash])
+  useRolaAte(lista && hash ? hash.slice(1) : undefined, false)
 
   const achadas = useMemo(() => filtra(lista ?? [], f), [lista, chave]) // eslint-disable-line react-hooks/exhaustive-deps
   const ativo = !!(f.casa || f.ano || f.cat || f.res || q.trim())

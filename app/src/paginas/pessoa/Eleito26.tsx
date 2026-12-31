@@ -13,11 +13,11 @@ import { trabalho } from '@/lib/cargos'
 import { fatos } from '@/lib/fatos'
 import { data, dataLonga, dinheiro, doEstado, noEstado, nomeUf, num, partido } from '@/lib/formato'
 import { t } from '@/lib/idioma'
-import { url, useMonta } from '@/lib/urls'
+import { url, useMonta, useRolaAte } from '@/lib/urls'
 import type { Fonte as TFonte, Perfil } from '@/lib/tipos'
 import type { Achado } from '@/lib/gente'
 import { useHistoria } from '@/lib/trajetoria'
-import { Completo, Esperando, Mandatos, SemNome, useRolaAte, Vendo } from './Pessoa'
+import { Completo, Esperando, Mandatos, SemNome, Vendo } from './Pessoa'
 import { ListaFontes, Topo } from './Topo'
 import { useDaPessoa } from './cabecalho'
 import { Trajetoria } from './Trajetoria'
@@ -155,7 +155,7 @@ export default function Eleito26({ id, de }: { id: string; de?: Perfil }) {
               </div>
             </Dobra>
           )}
-          <Dobra id="trajetoria" titulo={t('A história na política', 'Political history')} dica={t('As eleições e os cargos, do mais novo para o mais antigo.', 'Elections and offices, from newest to oldest.')}>
+          <Dobra id="trajetoria" aberta={alvo === 'historico'} titulo={t('A história na política', 'Political history')} dica={t('As eleições e os cargos, do mais novo para o mais antigo.', 'Elections and offices, from newest to oldest.')}>
             <Trajetoria p={p} h={h} erro={erroH} sel={prox} para={(y) => monta(url.pessoa(id) + (y.hoje ? '' : '&mandato=' + encodeURIComponent(y.id)))} />
           </Dobra>
           <Dobra id="fontes" titulo={t('Todas as fontes desta página', 'All the sources on this page')} dica={t('De onde vem cada informação.', 'Where each piece of information comes from.')}>

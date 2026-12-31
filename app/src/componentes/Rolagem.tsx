@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
+import { volta } from '@/lib/urls'
 
 const CHAVE = 'ep-rolagem'
 const lidas = () => {
@@ -80,6 +81,7 @@ export function Rolagem() {
   }, [])
 
   useLayoutEffect(() => {
+    if (chave.current !== loc.key) volta.para = tipo === 'POP' && onde.current![loc.key] !== undefined ? loc.key : ''
     chave.current = loc.key
     const esta = pagina(loc.pathname, loc.search)
     const mudou = antes.current !== esta

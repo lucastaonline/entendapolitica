@@ -10,7 +10,7 @@ import { cargoPrefeito, cargoVereador, listaFontes, rotulo, useCidade, type Luga
 import { campo, frase, idioma, t } from '@/lib/idioma'
 import type { Cidade as TCidade, Fonte as TFonte, Gente, Prefeitura } from '@/lib/tipos'
 import { useTrilha } from '@/lib/trilha'
-import { url } from '@/lib/urls'
+import { url, useRolaAte } from '@/lib/urls'
 import { cabeca } from './cabeca'
 import { BRASILIA,  NORONHA } from './partes'
 
@@ -42,9 +42,7 @@ function Uma({ ibge, mandato }: { ibge: string; mandato: string }) {
     if (c) guarda('ep-cidade', c.ibge)
   }, [c])
   const pronta = !!c && !!d.termo
-  useEffect(() => {
-    if (pronta && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
-  }, [pronta, hash])
+  useRolaAte(pronta && hash ? hash.slice(1) : undefined, false)
   if (d.erro?.message === '404') return <SemCidade naoAchou />
   if (d.erro) return <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6"><Falhou erro={d.erro} /></div>
   if (!c || !d.termo) return <div className="mx-auto max-w-6xl px-4 pt-8 md:px-6"><Carregando /></div>

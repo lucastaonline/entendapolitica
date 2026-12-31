@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { cn } from 'cn'
-import { Aviso, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
+import { Aviso, Fonte, Foto, LinkPessoa, Selo2026 } from '@/componentes/basico'
 import { Dobra, fraseTela, SaberMais, Toque } from '@/componentes/Dobra'
 import { Folha, Palco } from '@/componentes/Palco'
 import { eDF, estadualUm, estaduais, lugarTxt, type Chefe, type LugarEstado } from '@/lib/estado'
@@ -76,6 +76,7 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
                       {x.p ? <LinkPessoa p={x.p} className={cn('text-lg leading-tight font-extrabold focus-visible:ring-destaque', x.p.id && 'linha-inteira')} /> : <p className="leading-tight font-extrabold">{nome(x)}</p>}
                       {x.p && <p className="text-[0.9375rem] leading-snug">{partido(x.p.partido)}</p>}
                       {x.p && <p className="text-sm leading-snug text-palco-suave">{x.detalhe}{curta(x) && <span className="block">{x.notas[0]}</span>}</p>}
+                      {x.p && <Selo2026 p={x.p} className="mt-1" />}
                     </div>
                   </div>
                 ))}

@@ -889,6 +889,35 @@ def estado(c, ap):
     pg.close()
 
 
+def selo2026(c, ap):
+    """A mesma regra para todos: o selo de 2026 no cartão de quem está no cargo é o do arquivo (ou nenhum, se não há)."""
+    ler = lambda a: json.loads((SITE / 'dados' / a).read_text(encoding='utf-8'))
+    ini = {'reeleito': 'Reeleit', 'nao-eleito': 'Não eleit', 'suplente': 'Suplente em'}
+    casos = {'/brasil.html': [ler('executivo.json')[k] for k in ('presidente', 'vice')]}
+    for f in sorted((SITE / 'dados/estados').glob('*.json')):
+        d = ler(f'estados/{f.name}')
+        casos[f'/estado.html?uf={f.stem}'] = [d[k] for k in ('governador', 'vice') if (d.get(k) or {}).get('nome')]
+    casos['/estado.html?uf=PE#senadores'] = [x for x in ler('senado.json')['membros'] if x['uf'] == 'PE']
+    casos['/cidade.html?ibge=2403103'] = [ler('cidades/RN/2403103.json')['vice']]
+    pg, er = abre(c, '/')
+    for u, gente in casos.items():
+        pg.goto(B + u)
+        for p in gente:
+            e = p.get('eleicao2026') or {}
+            s = e.get('situacao')
+            quer = '' if s in (None, 'nao-concorreu') else e['txt'] if s == 'eleito' else ini[s]
+            cartao = pg.locator('main .group:has([data-slot=badge], a)').filter(has=pg.get_by_role('link', name=p['nome'])).first
+            try:
+                cartao.wait_for()
+                l = cartao.locator('[data-slot=badge]')
+                tem = l.first.inner_text() if l.count() and l.first.is_visible() else ''
+            except Exception as x:
+                tem = 'sem cartão ' + str(x)[:80]
+            ok(tem.startswith(quer) and bool(tem) == bool(quer), f'[selo2026 {ap}] {u} {p["nome"]}', f'{quer!r} na tela: {tem!r}')
+    ok(not er, f'[selo2026 {ap}] console', str(er[:2]))
+    pg.close()
+
+
 def votos(c, ap):
     '''votacoes.html, votacao.html, votos das Assembleias e Câmaras Municipais, orientações, filtros no endereço.'''
     n = f'[votos {ap}]'
@@ -1687,6 +1716,10 @@ def axe(c, ap, tema):
                 pg.keyboard.press('Escape')
                 pg.wait_for_timeout(300)
         if k in ('votacao', 'pec'):
+            quem = pg.get_by_role('button', name='Ver quem votou o quê')
+            if quem.count():
+                quem.click()
+                pg.wait_for_timeout(600)
             pg.get_by_role('tab', name='Por partido').click()
             pg.wait_for_timeout(300)
             roda(pg, k + ' por partido')
@@ -1896,7 +1929,7 @@ with sync_playwright() as p:
                 parte('ferramentas', lambda: ferramentas(b, ap, w, h))
                 parte('brasil', lambda: brasil(b, ap, w, h))
                 parte('votos', lambda: em(lambda q: votos(q, ap)))
-                parte('estado', lambda: em(lambda q: estado(q, ap)))
+                parte('estado', lambda: em(lambda q: (selo2026(q, ap), estado(q, ap))))
                 parte('geral', lambda: comportamento(c, ap))
                 parte('desenhos', lambda: desenhos(c, ap))
                 parte('desenhos2', lambda: desenhos2(c, ap))

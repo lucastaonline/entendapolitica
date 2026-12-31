@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { cn } from 'cn'
-import { Aviso, Carregando, Falhou, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
+import { Aviso, Carregando, Falhou, Fonte, Foto, LinkPessoa, Selo2026 } from '@/componentes/basico'
 import { useFiltro } from '@/componentes/Filtro'
 import { Dobra, fraseTela, SaberMais, Toque } from '@/componentes/Dobra'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
@@ -141,13 +141,14 @@ export function Brasilia4({ d, para }: { d: LugarEstado; para(s: string, hoje?: 
                   txt: t('Todo estado, grande ou pequeno, e o Distrito Federal têm 3 senadores. O mandato é de 8 anos. Numa eleição são escolhidos 2; na seguinte, 1.', 'Every state, big or small, and the Federal District have 3 senators. The term is 8 years. One election chooses 2; the next one chooses 1.'),
                 })}
                 {!sen ? <div className="h-28" /> : sen.length === 0 ? <p className="text-palco-suave">{t('O TSE não mostra senadores deste estado neste mandato.', 'The TSE shows no senators for this state in this term.')}</p> : (
-                  <ul className="grid grid-cols-3 gap-3">
+                  <ul className="grid grid-cols-3 gap-3 letrona:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
                     {sen.map((p) => (
                       <li key={p.nome} className="group relative min-w-0">
                         <Foto p={p} className={cn('aspect-square w-full max-w-28 rounded-xl bg-palco-2 text-palco-texto', p.id && 'transition-[scale] duration-200 group-hover:scale-[1.03]')} />
                         <LinkPessoa p={p} className={cn('mt-1.5 inline-block leading-tight font-extrabold focus-visible:ring-destaque', p.id && 'linha-inteira')} />
                         <p className="text-sm leading-snug">{partido(p.partido)}</p>
                         {p.nota && <p className="text-sm leading-snug text-palco-suave">{p.nota}</p>}
+                        <Selo2026 p={p} className="mt-1" />
                       </li>
                     ))}
                   </ul>

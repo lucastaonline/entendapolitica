@@ -2,7 +2,7 @@ import { url } from '@/lib/urls'
 import { Vizinhas } from '@/componentes/Vizinhas'
 import { lazy, Suspense, useMemo, type ReactNode } from 'react'
 import { cn } from 'cn'
-import { Aviso, Carregando, Fonte, Foto, LinkPessoa } from '@/componentes/basico'
+import { Aviso, Carregando, Fonte, Foto, LinkPessoa, Selo2026 } from '@/componentes/basico'
 import { Dobra, fraseTela, SaberMais, Toque } from '@/componentes/Dobra'
 import { Folha, h2de3, Palco, seletorNoPalco } from '@/componentes/Palco'
 import { Perto } from '@/componentes/Perto'
@@ -94,6 +94,7 @@ export default function Cidade4({ d, c }: { d: LugarCidade; c: TCidade }) {
                       {x.p ? <LinkPessoa p={x.p} className={cn('text-lg leading-tight font-extrabold focus-visible:ring-destaque', x.p.id && 'linha-inteira')} /> : <p className="leading-tight font-extrabold">{nomeDe(x)}</p>}
                       {x.p && <p className="text-[0.9375rem] leading-snug">{partido(x.p.partido)}</p>}
                       {x.p && x.detalhe && <p className="text-sm leading-snug text-palco-suave">{x.detalhe}</p>}
+                      {x.p && <Selo2026 p={x.p} className="mt-1" />}
                       {x.p && x.nota && <a href="#aviso-governo" className="relative z-10 inline-flex min-h-8 items-center text-sm font-bold underline underline-offset-3">{t('Há um aviso sobre este cargo', 'There is a note about this office')}</a>}
                     </div>
                   </div>

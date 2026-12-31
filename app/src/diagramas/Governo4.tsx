@@ -56,7 +56,7 @@ export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
                     <LinkPessoa p={p} className={cn('text-xl leading-tight font-extrabold focus-visible:ring-destaque', p.id && 'linha-inteira')} />
                     <p>{partido(p.partido)}</p>
                     <p className="text-sm text-palco-suave">{depois(p, d)}</p>
-                    <Selo2026 p={p} className="mt-1 max-lg:hidden" />
+                    <Selo2026 p={p} className="mt-1" />
                   </div>
                 </li>
               ))}

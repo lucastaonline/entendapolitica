@@ -111,19 +111,19 @@ cd app
 npm ci
 npm run dev                      # http://127.0.0.1:8791, lendo ../dados
 npm run site                     # monta em app/site o mesmo que a Vercel publica
-npm run serve-site -- 8798       # serve app/site com os mesmos endereços e cabeçalhos da Vercel
+npm run serve-site               # http://127.0.0.1:8797: serve app/site com os mesmos endereços e cabeçalhos da Vercel
 ```
 
 ## Testes
 
-Precisam do Python com o Playwright e o Edge, e do `npm ci` (o axe-core vem do `app/node_modules`). O endereço testado é o de `EP_B` (padrão: http://127.0.0.1:8798, o `serve-site`); o navegador abre sem janela. Os testes de tela saem com erro quando algo falha.
+Precisam do Python com o Playwright e o Edge, e do `npm ci` (o axe-core vem do `app/node_modules`). O endereço testado é o de `EP_B` (padrão: http://127.0.0.1:8797, o `serve-site`); o navegador abre sem janela. Os testes de tela saem com erro quando algo falha.
 
 | Suíte | O que confere |
 |---|---|
 | `telas.py [comportamento\|axe] [parte]` | cada tela no computador e no celular: botões, abas, filtros, gaveta, votação, busca, teclado, Voltar, endereços antigos, outros mandatos, o relógio adiantado para as posses de 2027, STF, eleitos, inglês, 320 px; `axe` nos dois temas |
 | `numeros.py [--tudo] [ids]` | pessoas sorteadas de cada Assembleia, Câmara Municipal, prefeitura, governo, Congresso, STF e eleitos: os números da tela contra `dados/`, em cada aba |
 | `prefeitos.py` | quem governa hoje as cidades em que o prefeito saiu, eleições suplementares, vice vago ou afastado e a ficha automática (com `.cache/tse`) |
-| `varre_estados.py`, `largura.py`, `vaos.py` | os 27 estados; nada estoura para o lado, também com letra grande; nenhum vão em branco |
+| `varre_estados.py`, `largura.py`, `vaos.py` | os 27 estados; nada estoura para o lado, também com letra grande (`largura.py escala=2`; as linhas CORTE são só aviso de texto apertado num botão); nenhum vão em branco |
 | `entenda.py [conteudo\|comportamento\|axe]` | cada passo das 10 paradas contra `conteudo/entenda` (pt e en), o jeito de andar, recarregar, Voltar, endereços antigos, simuladores, quiz e a urna |
 | `entenda_gestos.py` | um gesto = um momento: roda, touchpad, dedo, pinça, teclas, letra a 200%, menos movimento; também no Firefox e no WebKit |
 | `voz_gravada.py`, `voz_arquivos.py`, `voz_navegador.py` | o Ouvir: as vozes gravadas, a troca de voz, arquivo que falha e a voz do navegador |
@@ -159,7 +159,7 @@ As suítes do site antigo (`interacao*.py`, `acessibilidade.py`, `captura.py`, `
 
 ## Como os dados são atualizados
 
-**Ler todo dia, publicar 1 vez por mês.** Os robôs (`atualizar.yml` e `cidades.yml`) leem as fontes todo dia e guardam o que leram no repositório, mas o site só é publicado na Vercel no **dia 1º de cada mês**, nos **dias de posse** (o site troca de mandato nesse dia; as datas vêm de `scripts/mandatos.py`) e **quando alguém pede**: rodar um robô à mão marcando "publicar" (aba Actions > Run workflow), a atualização do Brasil (`scripts/atualizar_do_brasil.py`) ou um commit com `[publicar]` na mensagem. Quem decide é o `scripts/publicar_hoje.py` (o robô diário põe `[publicar]` na mensagem do commit nesses dias, e faz o commit mesmo sem mudança na rodada), e o `vercel.json` (`ignoreCommand`) faz a Vercel ignorar todo commit sem `[publicar]` no título (a primeira linha da mensagem). Motivo: cada publicação guarda uma cópia inteira do site na Vercel (uns 10 mil arquivos, 270 MB); com duas publicações por dia, o espaço de publicações da Vercel chegou a 11 GB em 4/11/2026. A leitura continua diária porque as Câmaras e Assembleias são lidas aos poucos, um pedaço por dia. A Vercel também apaga sozinha as publicações antigas (política de retenção, nas configurações do projeto).
+**Ler todo dia, publicar 1 vez por mês.** Os robôs (`atualizar.yml` e `cidades.yml`) leem as fontes todo dia e guardam o que leram no repositório, mas o site só é publicado na Vercel no **dia 1º de cada mês**, nos **dias de posse** (o site troca de mandato nesse dia; as datas vêm de `scripts/mandatos.py`) e **quando alguém pede**: rodar um robô à mão marcando "publicar" (aba Actions > Run workflow), a atualização do Brasil (`scripts/atualizar_do_brasil.py`) ou um commit com `[publicar]` na mensagem. Quem decide é o `scripts/publicar_hoje.py` (o robô diário põe `[publicar]` na mensagem do commit nesses dias, e faz o commit mesmo sem mudança na rodada), e o `vercel.json` (`ignoreCommand`) faz a Vercel ignorar todo commit sem `[publicar]` no título (a primeira linha da mensagem). Motivo: cada publicação guarda uma cópia inteira do site na Vercel (uns 13 mil arquivos, 580 MB, com as vozes gravadas); com duas publicações por dia, o espaço de publicações da Vercel chegou a 11 GB em 4/11/2026. A leitura continua diária porque as Câmaras e Assembleias são lidas aos poucos, um pedaço por dia. A Vercel também apaga sozinha as publicações antigas (política de retenção, nas configurações do projeto).
 
 `.github/workflows/atualizar.yml` roda todo dia às 6h (Brasília), nesta ordem:
 1. `scripts/camara.py` (Câmara), `scripts/senado.py` (Senado), `scripts/executivo.py` (presidente e vice), `scripts/stf.py` (ministros do STF; lê os sites uma vez por semana), `scripts/tse.py` (TSE e IBGE: estados, cidades, eleições, bens, busca) e `scripts/legislativos.py` (Assembleias Legislativas e Câmaras Municipais com dados abertos; se o site de uma Casa estiver fora do ar, fica a lista da última rodada que deu certo). O `camara.py` e o `senado.py` também gravam um arquivo por votação em `dados/votacoes/<casa>/` (com `scripts/votacoes.py`; para refazer só as votações a partir do que já foi baixado: `python scripts/votacoes.py --cache` e depois `python scripts/montar.py`);

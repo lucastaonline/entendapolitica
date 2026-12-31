@@ -123,7 +123,7 @@ export function Fonte({ de, className, atualizado }: { de: Fontes; className?: s
 
 export function Selo2026({ p, className }: { p: Gente; className?: string }) {
   const txt = texto2026(p.eleicao2026, p.genero, true)
-  return txt ? <Badge variant="secondary" className={cn('font-normal', className)}>{txt}</Badge> : null
+  return txt ? <Badge variant="secondary" className={cn('h-auto min-h-5 shrink rounded-xl text-left font-normal whitespace-normal', className)}>{txt}</Badge> : null
 }
 
 export function Aviso({ children, className, titulo }: { children: ReactNode; className?: string; titulo?: string }) {

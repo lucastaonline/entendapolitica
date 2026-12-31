@@ -8,7 +8,8 @@ export const listaFontes = (f: Fontes): Fonte[] => (!f ? [] : Array.isArray(f) ?
 /** Selo das eleições de 2026: mesma regra para todo mundo; "não concorreu" não aparece nas listas. */
 export function texto2026(e?: Eleicao2026, genero?: string, curto = false): string {
   if (!e?.situacao || (curto && e.situacao === 'nao-concorreu')) return ''
-  if (!curto) {
+  // quem foi eleito para outro cargo: o selo precisa dizer qual, senão parece que foi para o cargo de hoje
+  if (!curto || e.situacao === 'eleito') {
     const pronto = campo(e.txt, e.txt_en)
     if (pronto) return pronto
   }

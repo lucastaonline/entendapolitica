@@ -105,7 +105,7 @@ function Bloco({ e, teto, porFolha, i, linhas2 }: { e: Etapa; teto: number; porF
       </span>
     </>
   )
-  const classe = 'flex min-w-0 flex-col justify-end text-center w-full md:w-34'
+  const classe = 'flex min-w-0 flex-col justify-end text-center w-full md:w-34 letrona:md:w-48'
   return e.vai && e.n ? (
     <button type="button" onClick={e.vai} className={cn(classe, 'bloco group rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/60')}>{dentro}</button>
   ) : (
@@ -170,7 +170,7 @@ function Caminho({ p, abre, passado, dobra }: { p: Perfil; abre: Abre; passado?:
   return (
     <section>
       {dobra ? <p className="text-lg font-bold">{frase}</p> : <Abertura titulo={t('O que aconteceu com as propostas?', 'What happened to the proposals?')} frase={frase} botao={botao} vai={vai}><p className="mt-1.5 max-w-prose text-base max-md:hidden">{nota}</p></Abertura>}
-      <ul className="mt-4 grid grid-cols-4 items-end gap-x-2 md:flex md:gap-x-8">
+      <ul className="mt-4 grid grid-cols-4 items-end gap-x-2 letrona:max-md:grid-cols-2 letrona:gap-y-4 md:flex md:gap-x-8 letrona:md:flex-wrap">
         {via.map((e, i) => <li key={e.k} className="flex min-w-0"><Bloco e={e} teto={teto(via)} porFolha={porFolha} i={i} linhas2 /></li>)}
       </ul>
       <div className="mt-3 text-sm text-muted-foreground">
@@ -195,7 +195,7 @@ function Fora({ p, abre }: { p: Perfil; abre: Abre }) {
   const fora = Object.keys(FORA).filter((k) => r[k]).map((k) => etapa(k, FORA[k]))
   return (
     <>
-      <ul className="grid grid-cols-4 gap-x-2.5 gap-y-4 md:flex md:gap-x-6">
+      <ul className="grid grid-cols-4 gap-x-2.5 gap-y-4 letrona:max-md:grid-cols-2 md:flex md:gap-x-6 letrona:md:flex-wrap">
         {fora.map((e, i) => <li key={e.k} className="flex"><Bloco e={e} teto={teto(fora)} porFolha={porFolha} i={i} linhas2 /></li>)}
       </ul>
       <p className="mt-3 text-sm text-muted-foreground"><LegendaFolhas autor={r.autor} coautor={r.coautor} /></p>
@@ -204,7 +204,7 @@ function Fora({ p, abre }: { p: Perfil; abre: Abre }) {
   )
 }
 const Cor2 = ({ cor, txt }: { cor: Cor; txt: string }) => (
-  <span className="mr-2 inline-flex items-center gap-1.5 whitespace-nowrap"><span aria-hidden="true" className="h-2.5 w-4 rounded-[2px] ring-1 ring-foreground/25" style={{ background: cor[0] }} />{txt}</span>
+  <span className="mr-2 inline-flex items-center gap-1.5 whitespace-nowrap letrona:whitespace-normal"><span aria-hidden="true" className="h-2.5 w-4 rounded-[2px] ring-1 ring-foreground/25" style={{ background: cor[0] }} />{txt}</span>
 )
 
 /** Quem governa recebe as leis prontas do Congresso e assina ou veta. */

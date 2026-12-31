@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { guarda, lembra } from './contexto'
 
+declare global {
+  interface Window { /** no index.html: aplica o tamanho da letra */ epLetra(escala: number): void }
+}
+
 /** Letra e leitura: as escolhas ficam em "ep-a11y" (a mesma chave do site antigo) e o index.html as aplica antes da primeira pintura. */
 export type Leitura = { contraste: boolean; movimento: boolean; espaco: boolean; escala: number }
 export const ESCALAS = [1, 1.15, 1.3, 1.5]
@@ -21,7 +25,7 @@ export function mudaLeitura(m: Partial<Leitura>) {
   guarda('ep-a11y', JSON.stringify(agora))
   const h = document.documentElement
   for (const k of ['contraste', 'movimento', 'espaco'] as const) h.classList.toggle(CLASSES[k], agora[k])
-  h.style.setProperty('--escala', String(agora.escala))
+  window.epLetra(agora.escala)
   ouvintes.forEach((f) => f())
 }
 export const useLeitura = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => void ouvintes.delete(f) }, () => agora)

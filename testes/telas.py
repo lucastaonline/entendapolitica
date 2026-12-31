@@ -1170,6 +1170,7 @@ def brasil(b, ap, w, h):
     ok(ls[:2] == ['2027 a 2030 (agora)', '2023 a 2026'] and not er, n + ' 10/2/2027: 2027 é o mandato de agora e 2023 vira passado', str(ls[:3]) + str(er[:2]))
     c.close()
     c, pg, er, tx = vai('/brasil.html?mandato=2023', relogio='2027-02-10T12:00:00-03:00')
+    er = [x for x in er if '404' not in x]  # a lista de ministros desse mandato ainda não existe
     ok('Você está vendo o passado' in tx and 'Lula' in tx and not er, n + ' 10/2/2027: o mandato de 2023 mostra quem foi eleito', tx[:200] + str(er[:2]))
     ok('Não deu para carregar' not in tx, n + ' 10/2/2027: sem lista de ministros, a página diz isso sem parecer erro', tx[:900])
     c.close()
@@ -1703,7 +1704,7 @@ def axe(c, ap, tema):
         if k.startswith('p7-'):
             for nome, js in (
                 ('contraste', "document.documentElement.classList.add('alto-contraste')"),
-                ('letra enorme', "document.documentElement.style.setProperty('--escala','1.5')"),
+                ('letra enorme', "epLetra(1.5)"),
                 ('espaço', "document.documentElement.classList.add('espacado')"),
             ):
                 pg.evaluate(js)

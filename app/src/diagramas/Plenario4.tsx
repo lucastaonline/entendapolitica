@@ -40,6 +40,7 @@ export function Plenario4({ pessoas, vagas, acesos, arranjo, malha, rostos, dent
   const caixa = useRef<HTMLDivElement>(null)
   const tela = useRef<HTMLCanvasElement>(null)
   const [W, setW] = useState(0)
+  const [letra, setLetra] = useState(16)
   const [escolhido, setSel] = useState<{ i: number; modo: Arranjo } | null>(null)
   const [toque, setToque] = useState(false)
   const [sobRotulo, setSobRotulo] = useState('')
@@ -51,7 +52,10 @@ export function Plenario4({ pessoas, vagas, acesos, arranjo, malha, rostos, dent
 
   useLayoutEffect(() => {
     const el = caixa.current!
-    const mede = () => setW(Math.round(el.clientWidth))
+    const mede = () => {
+      setW(Math.round(el.clientWidth))
+      setLetra(parseFloat(getComputedStyle(document.documentElement).fontSize))
+    }
     mede()
     const ro = new ResizeObserver(mede)
     ro.observe(el)
@@ -64,6 +68,8 @@ export function Plenario4({ pessoas, vagas, acesos, arranjo, malha, rostos, dent
   }, [])
 
   const largo = W > 560
+  // com a letra muito grande os nomes não cabem em volta do desenho: vão para a lista embaixo
+  const nomesEmVolta = largo && W > letra * 32
   const H = modo === 'votos' ? (largo ? 236 : Math.round(W * 0.84)) : largo ? Math.round(Math.min(W * 0.5, 392)) : Math.round(W * (modo === 'estado' ? 0.92 : 0.65))
   const g = useMemo(() => {
     if (!W) return null
@@ -249,7 +255,7 @@ export function Plenario4({ pessoas, vagas, acesos, arranjo, malha, rostos, dent
     } else if (e.key === 'Escape' && sel !== null) setSel(null)
   }
   const partidos = useMemo(() => {
-    if (!g || g.M || g.V || !largo) return []
+    if (!g || g.M || g.V || !nomesEmVolta) return []
     const m = new Map<string, number[]>()
     cadeiras.forEach((c, i) => c.p?.partido && m.set(c.p.partido, [...(m.get(c.p.partido) ?? []), i]))
     const { cx, cy, R, k, dh, raios, angulos } = g.P
@@ -269,7 +275,7 @@ export function Plenario4({ pessoas, vagas, acesos, arranjo, malha, rostos, dent
     const postos: typeof todos = []
     for (const x of todos.sort((a, b) => b.n - a.n)) if (!x.cobre && !postos.some((o) => Math.abs(o.top - x.top) < 23 && x.left < o.left + o.w + 2 && o.left < x.left + x.w + 2)) postos.push(x)
     return postos.sort((a, b) => az(a.nome, b.nome))
-  }, [g, largo, cadeiras, W])
+  }, [g, nomesEmVolta, cadeiras, W])
   const faixa = useMemo(() => {
     const m = new Map<string, { nome: string; n: number; grupo: number }>()
     for (const { p, grupo } of cadeiras) if (p?.partido) m.set(p.partido, { nome: p.partido, grupo, n: (m.get(p.partido)?.n ?? 0) + 1 })
@@ -364,7 +370,7 @@ export function Plenario4({ pessoas, vagas, acesos, arranjo, malha, rostos, dent
         </div>
       )}
     </div>
-    {modo === 'partido' && !largo && (
+    {modo === 'partido' && !nomesEmVolta && (
       <ul ref={trilho} aria-label={t('Partidos, de A a Z', 'Parties, from A to Z')} className="relative -mx-4 mt-1.5 flex gap-1 overflow-x-auto px-4 md:mx-0 md:px-0 pb-1 [scrollbar-width:none]">
         {faixa.map((x) => {
           const on = realce === x.nome

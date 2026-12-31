@@ -25,7 +25,7 @@ export default function NaoAchou() {
         <Desenho de={cadeiraVazia} className="mx-auto w-40 max-md:hidden md:w-64" />
       </div>
       <div className="papel mt-5 max-w-xl rounded-lg"><CampoBusca grande className="w-full bg-background" /></div>
-      <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <ul className="mt-5 grid grid-cols-2 gap-3 letrona:max-[359px]:grid-cols-1 md:grid-cols-4">
         {destinos().map((d, n) => (
           <li key={d.para}>
             <Ir para={d.para} className="flex h-full min-h-24 flex-col items-start gap-2 rounded-2xl bg-palco-2 p-4 text-lg font-extrabold outline-none hover:outline-2 hover:outline-destaque focus-visible:ring-3 focus-visible:ring-destaque">

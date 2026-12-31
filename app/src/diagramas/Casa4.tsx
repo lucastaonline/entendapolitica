@@ -70,7 +70,7 @@ export default function Casa4({ casa, d, hoje }: { casa: Casa; d: Brasil; hoje: 
           <div>
             <ToggleGroup type="single" spacing={1} value={arranjo} onValueChange={(v) => v && troca({ por: v === 'partido' ? '' : v })} aria-label={t('O que o desenho mostra', 'What the diagram shows')} className="w-full lg:flex-col lg:items-stretch">
               {botoes.map(({ id, curto, longo, Icone }) => (
-                <ToggleGroupItem key={id} value={id} aria-label={longo} className="h-11 flex-1 justify-center gap-2 rounded-lg bg-palco-2 px-2 text-[0.9375rem] font-bold text-palco-texto hover:bg-assento-2/70 hover:text-palco-texto focus-visible:ring-destaque data-[state=on]:bg-destaque data-[state=on]:text-destaque-texto lg:flex-none lg:justify-start lg:px-3">
+                <ToggleGroupItem key={id} value={id} aria-label={longo} className="h-11 flex-1 letrona:h-auto letrona:min-h-11 letrona:max-[359px]:flex-auto justify-center gap-2 rounded-lg bg-palco-2 px-2 text-[0.9375rem] font-bold text-palco-texto hover:bg-assento-2/70 hover:text-palco-texto focus-visible:ring-destaque data-[state=on]:bg-destaque data-[state=on]:text-destaque-texto lg:flex-none lg:justify-start lg:px-3">
                   <Icone aria-hidden="true" className="size-5 letrona:max-sm:hidden" /><span className="lg:hidden">{curto}</span><span className="max-lg:hidden">{longo}</span>
                 </ToggleGroupItem>
               ))}
@@ -127,7 +127,7 @@ function EscolheLei({ lei, muda }: { lei: Lei; muda(l: Lei): void }) {
   return (
     <ToggleGroup type="single" spacing={1} value={lei} onValueChange={(v) => v && muda(v as Lei)} aria-label={t('O que se quer aprovar', 'What is to be approved')} className="mx-auto mb-2 w-full max-w-2xl rounded-none border-b border-white/15 lg:pt-1">
       {l.map(([id, nome]) => (
-        <ToggleGroupItem key={id} value={id} className="relative h-12 flex-1 shrink rounded-none rounded-t-md bg-transparent px-1 text-sm leading-tight font-bold whitespace-normal text-palco-suave after:absolute after:inset-x-2 after:-bottom-px after:h-[3px] after:rounded-t-full hover:bg-palco-2 hover:text-palco-texto focus-visible:ring-destaque data-[state=on]:bg-transparent data-[state=on]:text-palco-texto data-[state=on]:after:bg-destaque sm:text-base">{nome}</ToggleGroupItem>
+        <ToggleGroupItem key={id} value={id} className="relative h-12 flex-1 shrink letrona:h-auto letrona:min-h-12 letrona:flex-auto letrona:px-3 rounded-none rounded-t-md bg-transparent px-1 text-sm leading-tight font-bold whitespace-normal text-palco-suave after:absolute after:inset-x-2 after:-bottom-px after:h-[3px] after:rounded-t-full hover:bg-palco-2 hover:text-palco-texto focus-visible:ring-destaque data-[state=on]:bg-transparent data-[state=on]:text-palco-texto data-[state=on]:after:bg-destaque sm:text-base">{nome}</ToggleGroupItem>
       ))}
     </ToggleGroup>
   )

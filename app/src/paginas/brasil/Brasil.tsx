@@ -126,7 +126,7 @@ function Partes({ d, secao }: { d: Dados; secao: Secao }) {
   return (
     <>
       <Palco className="pb-0">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-x-4 gap-y-2 letrona:flex-wrap">
           <h1 className="text-2xl font-extrabold md:text-3xl">{t('Brasil', 'Brazil')}</h1>
           <SeletorMandato termos={d.termos} termo={d.termo} modo={d.quando} className={cn('min-w-0', seletorNoPalco)} />
         </div>
@@ -134,9 +134,9 @@ function Partes({ d, secao }: { d: Dados; secao: Secao }) {
           quando={d.quando} termo={d.termo} hoje={nesta('')} soTermo={secao === 'judiciario' || secao === 'votacoes'}
           posses={secao === 'senado' ? [[e?.senado?.posse, t('os 54 senadores eleitos em 2026', 'the 54 senators elected in 2026')]] : secao === 'camara' ? [[e?.camara?.posse, t('os deputados', 'the deputies')]] : secao === 'executivo' ? [[e?.presidencia?.posse, t('o presidente e o vice', 'the president and the vice president')]] : []}
         />
-        <nav aria-label={t('Partes do governo do Brasil', 'Parts of Brazil’s government')} className="-mx-4 mt-2 grid grid-cols-5 border-b border-white/15 px-1 md:mx-0 md:mt-1 md:flex md:gap-2 md:px-0">
+        <nav aria-label={t('Partes do governo do Brasil', 'Parts of Brazil’s government')} className="-mx-4 mt-2 grid grid-cols-5 border-b border-white/15 px-1 letrona:flex letrona:flex-wrap md:mx-0 md:mt-1 md:flex md:gap-2 md:px-0">
           {secoes().map((x) => (
-            <Link key={x.id} to={para(x.id)} preventScrollReset aria-current={x.id === secao ? 'true' : undefined} className={cn(aba3, 'h-14 flex-col gap-0.5! text-[0.8125rem] font-bold md:h-12 md:flex-row md:gap-2! md:px-3 md:text-base md:first:pl-0 md:first:after:left-0')}>
+            <Link key={x.id} to={para(x.id)} preventScrollReset aria-current={x.id === secao ? 'true' : undefined} className={cn(aba3, 'h-14 flex-col gap-0.5! text-[0.8125rem] font-bold md:h-12 md:flex-row md:gap-2! md:px-3 md:text-base md:first:pl-0 md:first:after:left-0 letrona:max-w-full letrona:flex-row letrona:gap-2! letrona:px-3!')}>
               <x.Icone className="h-5 md:h-6" />
               {x.nome}
             </Link>

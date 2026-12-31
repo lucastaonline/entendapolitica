@@ -176,12 +176,12 @@ function Tela({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="bg-palco text-palco-texto">
           <AvisoIdioma />
-          <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center px-4 max-[22.4rem]:pr-1 max-[22.4rem]:pl-3 sm:gap-1 md:min-h-16 md:px-6">
-            <Marca className="text-lg font-extrabold max-[22.4rem]:gap-1.5 max-[22.4rem]:text-base [&_img]:rounded-lg [&_img]:bg-white [&_img]:p-0.5 md:[&_img]:hidden" />
+          <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center px-4 max-[358px]:pr-1 max-[358px]:pl-3 sm:gap-1 md:min-h-16 md:px-6">
+            <Marca className="text-lg font-extrabold max-[358px]:gap-1.5 max-[358px]:text-base [&_img]:rounded-lg [&_img]:bg-white [&_img]:p-0.5 md:[&_img]:hidden" />
             <Trilha className="flex-1 max-lg:hidden" />
             <CampoBusca className={cn('ml-auto hidden w-56 xl:w-72 rounded-full border-white/25 text-palco-suave hover:bg-palco-2 md:flex [&_kbd]:border-white/25 [&_kbd]:bg-transparent', semBusca && 'md:invisible')} />
             <Button variant="ghost" size="icon" className={cn('ml-auto text-palco-texto hover:bg-palco-2 hover:text-palco-texto md:hidden', semBusca && 'invisible')} onClick={abreBusca} aria-label={t('Procurar', 'Search')}><Search aria-hidden="true" /></Button>
-            <Ouvir className={cn(noPalco, 'max-[23rem]:hidden')} />
+            <Ouvir className={cn(noPalco, 'max-[368px]:hidden')} />
             <Ajustes className={noPalco} />
           </div>
           <Trilha className="mx-auto -mt-2 max-w-6xl px-4 md:px-6 lg:hidden" />
@@ -202,7 +202,7 @@ function BarraDeBaixo() {
           key={d.para}
           d={d}
           ativo="text-destaque! font-bold"
-          className="flex h-16 flex-col items-center justify-center gap-0.5 text-xs text-palco-texto"
+          className="flex h-16 flex-col items-center justify-center gap-0.5 text-xs text-palco-texto letrona:max-[359px]:text-[0.65rem]"
         >
           <d.Icone aria-hidden="true" className="size-5" />
           {d.nome}

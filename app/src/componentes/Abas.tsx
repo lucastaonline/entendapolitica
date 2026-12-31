@@ -17,7 +17,7 @@ export function Abas<T extends string>({ itens, atual, muda, rotulo, ids, childr
   }
   return (
     <div className={className}>
-      <div ref={lista} role="tablist" aria-label={rotulo} onKeyDown={tecla} className="flex border-b">
+      <div ref={lista} role="tablist" aria-label={rotulo} onKeyDown={tecla} className="flex border-b letrona:flex-wrap">
         {itens.map(([k, nome]) => (
           <button
             key={k}
@@ -29,7 +29,7 @@ export function Abas<T extends string>({ itens, atual, muda, rotulo, ids, childr
             tabIndex={k === atual ? 0 : -1}
             onClick={() => muda(k)}
             className={cn(
-              'relative h-11 rounded-sm px-3 text-[0.9375rem] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:h-13 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5',
+              'relative h-11 letrona:h-auto letrona:min-h-11 rounded-sm px-3 text-[0.9375rem] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:h-13 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5',
               k === atual && 'text-foreground after:bg-foreground',
             )}
           >

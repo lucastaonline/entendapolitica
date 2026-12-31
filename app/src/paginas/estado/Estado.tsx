@@ -65,7 +65,7 @@ function SemUf() {
           {REGIOES.map((r) => (
             <section key={r.id}>
               <h3 className="border-b pb-1.5 text-sm font-bold text-muted-foreground">{r.nome()}</h3>
-              <ul className="max-sm:grid max-sm:grid-cols-2">
+              <ul className="max-sm:grid max-sm:grid-cols-2 letrona:max-[420px]:grid-cols-1">
                 {r.ufs.map((uf) => <li key={uf}><Link to={monta(url.estado(uf))} className="flex min-h-11 items-center font-semibold underline-offset-3 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">{nomeUf(uf)}</Link></li>)}
               </ul>
             </section>
@@ -118,9 +118,9 @@ function ComUf({ uf }: { uf: string }) {
           <SeletorMandato termos={d.termos} termo={d.termo} modo={d.quando} guardaUf className={cn('shrink-0', seletorNoPalco)} />
         </div>
         <FaixaTermo d={d} hoje={para(hash.slice(1) || 'governo', true)} />
-        <nav aria-label={t(`Partes da política ${doEstado(uf)}`, `Parts of politics ${doEstado(uf)}`)} className={cn('-mx-4 mt-2 grid border-b border-white/15 px-1 md:mx-0 md:mt-1 md:flex md:gap-2 md:px-0', df ? 'grid-cols-4' : 'grid-cols-5')}>
+        <nav aria-label={t(`Partes da política ${doEstado(uf)}`, `Parts of politics ${doEstado(uf)}`)} className={cn('-mx-4 mt-2 grid border-b border-white/15 px-1 letrona:flex letrona:flex-wrap md:mx-0 md:mt-1 md:flex md:gap-2 md:px-0', df ? 'grid-cols-4' : 'grid-cols-5')}>
           {abas.map((x) => (
-            <Link key={x.id} to={para(x.id)} preventScrollReset aria-current={x.id === aba ? 'true' : undefined} className={cn(aba3, 'h-14 flex-col gap-0.5! text-[0.8125rem] font-bold max-md:px-0! md:h-12 md:flex-row md:gap-2! md:px-3 md:text-base md:first:pl-0 md:first:after:left-0')}>
+            <Link key={x.id} to={para(x.id)} preventScrollReset aria-current={x.id === aba ? 'true' : undefined} className={cn(aba3, 'h-14 flex-col gap-0.5! text-[0.8125rem] font-bold max-md:px-0! md:h-12 md:flex-row md:gap-2! md:px-3 md:text-base md:first:pl-0 md:first:after:left-0 letrona:max-w-full letrona:flex-row letrona:gap-2! letrona:px-3!')}>
               <x.Icone className="h-5 md:h-6" />
               {x.nome}
             </Link>

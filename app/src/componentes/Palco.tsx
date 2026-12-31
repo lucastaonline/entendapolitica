@@ -12,7 +12,7 @@ export const seletorNoPalco = '[&_select]:rounded-full [&_select]:border-white/3
 /* As abas, dentro da faixa azul. Amarelo só na que está aberta. */
 export const abas3 = 'sem-barra -mx-4 flex overflow-x-auto px-4 md:mx-0 md:px-0'
 export const aba3 =
-  'relative flex shrink-0 items-center justify-center gap-2 text-palco-suave outline-none transition-colors hover:text-palco-texto focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-destaque after:absolute after:inset-x-1 after:bottom-0 after:h-[3px] after:rounded-t-full aria-[current]:text-palco-texto aria-[current]:after:bg-destaque data-[state=active]:text-palco-texto data-[state=active]:after:bg-destaque'
+  'relative flex shrink-0 items-center justify-center gap-2 letrona:h-auto letrona:min-h-14 text-palco-suave outline-none transition-colors hover:text-palco-texto focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-destaque after:absolute after:inset-x-1 after:bottom-0 after:h-[3px] after:rounded-t-full aria-[current]:text-palco-texto aria-[current]:after:bg-destaque data-[state=active]:text-palco-texto data-[state=active]:after:bg-destaque'
 /** O conteúdo branco embaixo da faixa. */
 export const Folha = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn('mx-auto max-w-6xl px-4 pt-5 md:px-6 md:pt-6', className)}>{children}</div>
 export const h2de3 = 'text-xl font-extrabold tracking-tight'

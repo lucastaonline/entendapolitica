@@ -127,7 +127,7 @@ export default function Inicio4() {
         <h2 className="mt-4 text-lg font-extrabold md:mt-6 md:text-xl">{t('Quem governa, quem faz as leis e quem julga?', 'Who governs, who makes the laws and who judges?')}</h2>
         <ol className="mt-1 grid gap-x-8 gap-y-1 md:grid-cols-3">
           {andares.map((d, i) => (
-            <li key={d.para} className="grid items-center gap-x-3 max-md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+            <li key={d.para} className="grid items-center gap-x-3 max-md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] letrona:max-[420px]:grid-cols-1">
               <Quarteirao n={2} lotes={niveis[i]} rotulo={d.nome} />
               <Ir para={d.para} className="group flex items-center gap-2.5 self-stretch rounded-xl px-2 py-2 outline-none transition-colors hover:bg-palco-2 focus-visible:ring-3 focus-visible:ring-destaque max-md:-mr-2 max-md:flex-col max-md:items-start max-md:justify-center max-md:gap-0.5 md:mt-1 md:bg-palco-2/60 md:px-4 md:py-3">
                 <span aria-hidden="true" className="text-3xl leading-none font-extrabold text-palco-suave tabular-nums md:text-4xl">{i + 2}</span>

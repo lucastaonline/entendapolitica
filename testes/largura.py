@@ -47,6 +47,8 @@ for a in sys.argv[1:]:
     else:
         ps.append(a)
 JS = '''()=>{const W=innerWidth,o=[];for(const e of document.querySelectorAll('body *')){if(e.closest('svg')&&e.tagName!='svg')continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.right<=W+1&&r.left>=-1)continue;if(!e.checkVisibility())continue;let p=e.parentElement,rola=false,fixo=false;for(;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowX)&&p.scrollWidth>p.clientWidth){rola=true;break}}if(rola)continue;if([...e.children].some(f=>{const q=f.getBoundingClientRect();return q.right>=r.right-1&&r.right>W+1}))continue;o.push(e.tagName.toLowerCase()+'.'+String(e.className?.baseVal??e.className).slice(0,70)+' «'+(e.textContent||'').trim().slice(0,30)+'» '+Math.round(r.left)+'-'+Math.round(r.right))}return [document.documentElement.scrollWidth-W,o.slice(0,2)]}'''
+# botão, aba ou campo cujo texto não cabe dentro dele: fica cortado ou por cima do vizinho
+CORTE = '''()=>[...document.querySelectorAll('#root a,#root button,#root select,#root [role=tab],[role=dialog] a,[role=dialog] button')].filter(e=>e.checkVisibility()&&!e.closest('svg')&&e.offsetWidth>2&&!e.classList.contains('sr-only')&&getComputedStyle(e).display!='inline'&&(()=>{const r=e.getBoundingClientRect(),g=document.createRange(),q=[],w=document.createTreeWalker(e,4);while(w.nextNode()){const n=w.currentNode,o=n.parentElement;if(!n.data.trim()||!o.checkVisibility({visibilityProperty:true,opacityProperty:true})||o.closest('.sr-only')||o.closest('.truncate'))continue;let s=o;while(s!==e&&s.clientWidth!==1)s=s.parentElement;if(s!==e)continue;g.selectNodeContents(n);q.push(...[...g.getClientRects()].filter(x=>x.width>2))}return e.tagName=='SELECT'?e.scrollHeight>e.clientHeight+3:q.some(x=>x.left<r.left-3||x.right>r.right+3||x.top<r.top-6||x.bottom>r.bottom+6)})()).map(e=>(e.textContent||e.ariaLabel||'').trim().slice(0,30)+' '+e.tagName).slice(0,5)'''
 ruins = 0
 with sync_playwright() as p:
     b = p.chromium.launch(channel='msedge', headless=True)
@@ -63,6 +65,8 @@ with sync_playwright() as p:
             if s > 0 or o:
                 print(w, u, 'página +%d' % s if s > 0 else '')
                 [print('    ', x) for x in o]
+            for x in pg.evaluate(CORTE):
+                print(w, u, 'CORTE', x)
         c.close()
 print(ruins, 'página(s) que rolam para o lado')
 sys.exit(bool(ruins))

@@ -81,7 +81,7 @@ export default function EstadoGoverno4({ d, para }: { d: LugarEstado; para(s: st
                 ))}
               </section>
             )}
-            <div className="mt-4 flex items-center gap-x-4 border-t border-white/15 pt-3">
+            <div className="mt-4 flex items-center gap-x-4 gap-y-3 border-t border-white/15 pt-3 letrona:max-[359px]:flex-col letrona:max-[359px]:items-start">
               <Link to={para('estaduais')} className="group w-28 shrink-0 rounded-xl pb-1.5 text-center leading-tight outline-none hover:bg-palco-2 focus-visible:ring-3 focus-visible:ring-destaque sm:w-36">
                 <span className="mx-auto block w-28 transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none"><Iso svg={salao} caixa="-37 -30 74 80" /></span>
                 <span className="block font-extrabold underline decoration-current/30 underline-offset-3 group-hover:decoration-current">{df ? t('Câmara Legislativa', 'Legislative Chamber') : t('Assembleia', 'State Assembly')}</span>{n ? <span className="block text-sm text-palco-suave">{num(n)} {estaduais(d.uf)}</span> : null}

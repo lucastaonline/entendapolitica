@@ -4,8 +4,8 @@
 @import "@fontsource-variable/nunito";
 
 @custom-variant dark (&:is(.dark *));
-/* letra Bem maior ou Enorme (a escala fica no style do html) */
-@custom-variant letrona (&:is(:root:is([style*="escala:1.3"], [style*="escala: 1.3"], [style*="escala:1.5"], [style*="escala: 1.5"]) *));
+/* letra grande, no site ou no aparelho (o index.html mede) */
+@custom-variant letrona (&:is([data-letrona] *));
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) { @slot; }
   &:is(.sem-movimento *) { @slot; }
@@ -134,7 +134,7 @@
     @apply font-sans;
     font-size: calc(100% * var(--escala, 1));
     /* a letra cresce; margens, fotos e botões ficam do mesmo tamanho, senão nada cabe no celular */
-    --spacing: calc(0.25rem / var(--escala, 1));
+    --spacing: 4px;
     }
   body {
     @apply antialiased;
@@ -160,6 +160,17 @@
 /* o alvo do clique cobre a linha inteira, mas o link continua sendo só o nome */
 @utility linha-inteira {
   &::after { content: ""; position: absolute; inset: 0; }
+}
+
+/* Com a letra grande, um botão comprido vira duas linhas e um grupo de botões desce para a linha de baixo. */
+[data-letrona] :is(main, [role='dialog']) [data-slot='button']:not([data-size^='icon']) { height: auto; min-height: 36px; max-width: 100%; white-space: normal; }
+@media (pointer: coarse) {
+  [data-letrona] :is(main, [role='dialog']) [data-slot='button']:not([data-size^='icon']) { min-height: 44px; }
+}
+[data-letrona] [data-slot='toggle-group'] { max-width: 100%; flex-wrap: wrap; }
+/* No celular, o nome preso ao desenho para de crescer antes de sair da tela. */
+@media (width < 768px) {
+  [data-letrona] .bloco-nome { font-size: min(0.75rem, 17px); }
 }
 
 /* O rodapé encosta na faixa azul, mas respira depois do papel branco. */

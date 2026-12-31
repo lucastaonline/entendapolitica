@@ -35,7 +35,7 @@ export default function Governo4({ d, hoje }: { d: Brasil; hoje: string }) {
               : t('O presidente governa o Brasil, com a ajuda dos ministros.', 'The president governs Brazil, with the help of the ministers.')}{' '}
           {d.quando === 'agora' && <Fonte de={[constituicao('art. 76', 'o presidente governa, com a ajuda dos ministros', 'the president governs, with the help of the ministers')]} className="text-base font-normal tracking-normal text-palco-suave" />}
         </h2>
-        <div className="grid items-center gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)]">
+        <div className="grid items-center gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)] letrona:lg:grid-cols-1">
           <Relacao
             grande desenho={<Iso svg={eleitores} caixa="-46 -14 92 73" className="sobe w-28! sm:w-40!" />}
             frases={[d.quando === 'agora' || !d.termo?.eleicao
@@ -141,7 +141,7 @@ function Bloco({ m }: { m: Ministerio }) {
           <svg aria-hidden="true" viewBox={VISTA} className="absolute inset-0 size-full"><ellipse cx="0" cy="29" rx="33" ry="15" className="bloco-sombra fill-foreground/15" /></svg>
           <span className="bloco-peca block"><Iso svg={svg} caixa={VISTA} /></span>
         </span>
-        <span className="-mt-0.5 px-0.5 text-[0.8125rem] leading-tight font-bold text-balance hyphens-auto">{curto(m)}</span>
+        <span className="-mt-0.5 px-0.5 max-w-full text-[0.8125rem] leading-tight font-bold text-balance wrap-anywhere hyphens-auto">{curto(m)}</span>
       </button>
     }>
         <p>{campo(m.oQueFaz, m.oQueFaz_en)}</p>

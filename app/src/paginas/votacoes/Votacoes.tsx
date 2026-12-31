@@ -214,7 +214,7 @@ function Anos({ lista, f, anos, troca }: { lista: Linha[]; f: Filtros; anos: str
         {TIPOS.map((c) => {
           const ligado = f.cat === c
           return (
-            <button key={c} type="button" aria-pressed={ligado} onClick={() => troca({ cat: ligado ? '' : c })} className={cn('inline-flex h-10 items-center gap-2 rounded-full border border-white/25 px-3 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-destaque pointer-coarse:h-11', ligado ? 'border-destaque bg-destaque font-bold text-destaque-texto' : 'hover:bg-palco-2')}>
+            <button key={c} type="button" aria-pressed={ligado} onClick={() => troca({ cat: ligado ? '' : c })} className={cn('inline-flex h-10 letrona:h-auto letrona:min-h-11 items-center gap-2 rounded-full border border-white/25 px-3 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-destaque pointer-coarse:h-11', ligado ? 'border-destaque bg-destaque font-bold text-destaque-texto' : 'hover:bg-palco-2')}>
               <span aria-hidden="true" className="size-3 rounded-xs ring-1 ring-black/20" style={{ background: COR_TIPO[c][1] }} />{categoria(c).nome} <span className="tabular-nums opacity-80">{num(porTipo[c] ?? 0)}</span>
             </button>
           )

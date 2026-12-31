@@ -22,8 +22,9 @@ AMOSTRA = {'pt': 'Oi! Eu leio a história para você.', 'en': 'Hi! I read the st
 PAUSA = 0.35
 RITMO = 0.95
 
+# "í" e "ú" sozinhos seriam lidos como "i agudo" e "u agudo"
 SIGLAS = {
-    'pt': {'CPI': 'cê pê í', 'INSS': 'í ene ésse ésse', 'CGU': 'cê gê ú', 'TSE': 'tê ésse é', 'QR Code': 'quê érre côde', 'QR code': 'quê érre côde', 'BIOS': 'báios', 'BRANCO': 'Branco', 'Fala.BR': 'Fala bê érre', 'PEC': 'péqui'},
+    'pt': {'CPI': 'cê pê i', 'INSS': 'i ene ésse ésse', 'CGU': 'cê gê u', 'TSE': 'tê ésse é', 'QR Code': 'quê érre côde', 'QR code': 'quê érre côde', 'BIOS': 'báios', 'BRANCO': 'Branco', 'Fala.BR': 'Fala bê érre', 'PEC': 'péqui'},
     'en': {'INSS': 'I N S S', 'TSE': 'T S E', 'Fala.BR': 'Fala B R', 'BIOS': 'bios', 'BRANCO': 'Branco'},
 }
 FEM = r'(?=(?: mil)? (?:cadeiras?|vagas?|pessoas?|cidades?|vias?|vezes|vez|leis?|perguntas?|coisas?|casas?|partes?|horas?|mulheres|regras?|respostas?|propostas?|chapas?)\b)'
@@ -50,7 +51,7 @@ def falado(t, l):
         t = re.sub(r'\b3/5\b', 'three fifths', t)
         t = re.sub(r'\b(\d+)/(\d{4})\b', r'\1 of \2', t)
     # as letras das respostas: "A: ..." é o nome da letra, não o artigo
-    t = re.sub(r'^([A-F]): ', lambda m: {'pt': dict(A='Á', B='Bê', C='Cê', D='Dê', E='É', F='Éfe'), 'en': dict(A='Ay')}[l].get(m[1], m[1]) + '. ', t)
+    t = re.sub(r'^([A-F]): ', lambda m: {'pt': 'Letra ', 'en': 'Option '}[l] + {'pt': dict(A='Á', B='Bê', C='Cê', D='Dê', E='É', F='Éfe'), 'en': {}}[l].get(m[1], m[1]) + '. ', t)
     return re.sub(r'[“”"()]', '', t)
 
 

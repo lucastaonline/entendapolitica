@@ -29,6 +29,7 @@ const pes = (l: readonly (readonly [number, number, number?])[], k = 1, z = 0) =
 const torre = (x: number, y: number, n: number, c: Cor = C.ouro, l = 7) => Array.from({ length: n }, (_, i) => caixa(x, y, i * 3.2, l, l, 2.6, c)).join('')
 /** Tempo no cargo: oito blocos para o senador, quatro para os outros. */
 const anos = () => [[3, 8], [12, 4], [21, 4], [30, 4]].map(([x, n], i) => torre(x, 10, n, i ? C.areia : C.ouro, 6) + gente(x + 3, 26, 0, CORES[i], PELE[i], 1.2)).join('')
+const quatro = () => torre(6, 12, 4, C.ouro, 11) + gente(28, 20, 0, C.tijolo, PELE[1], 1.6)
 const duplas = () => [2, 15, 28].map((x, i) => caixa(x, 12, 0, 11, 16, 3, C.branco) + gente(x + 3.5, 18, 3, CORES[i], PELE[i], 1.1) + gente(x + 8, 24, 3, CORES[i], PELE[i + 1], 0.8)).join('')
 const fila = () => [[4, 13, 0], [15, 10, 1], [26, 7, 2]].map(([x, h, i]) => caixa(x, 12, 0, 9, 9, h, i === 1 ? C.ouro : C.branco) + gente(x + 4.5, 17, h, CORES[i], PELE[i], 1)).join('')
 const trio = (...l: (() => string)[]) => E.mini(l[0](), 11, 0, 0, 0.5) + E.mini(l[1](), 0, 20, 0, 0.5) + E.mini(l[2](), 20, 20, 0, 0.5)
@@ -40,6 +41,12 @@ const teto = () => salarios([3, 5, 2]) + caixa(0, 4, 19, 39, 14, 1.6, C.marinho)
 /** O círculo e o quadrado do exemplo inventado, com o que cada um quer. */
 const inventados = () => E.mini(parque(), 0, 0, 0, 0.5) + E.mini(onibus(), 20, 0, 0, 0.5) + caixa(4, 27, 0, 12, 3, 12, C.branco) + bola(10, 30.2, 6, 3.4, C.lilas) + caixa(24, 27, 0, 12, 3, 12, C.branco) + e(27, 3, 6, 6, 30.2, C.azul[1])
 const federacao = () => caixa(2, 10, 0, 36, 20, 3, C.ouro) + pes([[8, 16, 0], [13, 23, 0], [7, 25, 0]], 1.1, 3) + pes([[25, 16, 1], [31, 21, 1], [26, 26, 1]], 1.1, 3)
+
+/** Câmara e Senado lado a lado: a cuia virada para cima e a virada para baixo. */
+const duasCasas = (papel = 0) => E.mini(casaCamara(), 0, 20, 0, 0.55) + E.mini(casaSenado(), 20, 0, 0, 0.55) + (papel ? E.mini(folhaLei(), 20, 24, 0, 0.5) : '')
+const estado2 = (a: number, b: number) => t(0, 12, 21, 26, 0.1, C.areia[0]) + t(25, 12, 14, 26, 0.1, C.folha[0]) + pes(Array.from({ length: a }, (_, i) => [(a > 3 ? 3 : 5) + (i % 5) * 3.8, (a > 3 ? 16 : 24) + Math.floor(i / 5) * 5, i % 5] as const), a > 3 ? 0.6 : 0.9) + pes(Array.from({ length: b }, (_, i) => [28 + i * 4, 24, i] as const), a > 3 ? 0.6 : 0.9)
+const trocas = () => [2, 15, 28].map((x, i) => caixa(x, 14, 0, 10, 10, 6, i ? C.ouro : C.branco) + gente(x + 5, 19, 6, CORES[i], PELE[i], 1.2)).join('')
+const doisLados = (troca: boolean) => E.mini(palacioPlanalto(), 11, -4, 0, 0.5) + pes([[4, 22, 0], [9, 28, 0], [3, 31, 0]].map(([x, y]) => [x, y, troca ? 3 : 1] as const), 1) + pes([[29, 22, 0], [34, 28, 0], [28, 31, 0]].map(([x, y]) => [x, y, troca ? 1 : 3] as const), 1)
 
 export const CENAS_PARADAS: Record<number, CenaParada[]> = {
   1: [
@@ -88,6 +95,18 @@ export const CENAS_PARADAS: Record<number, CenaParada[]> = {
     cena(() => salarios([4, 4, 4]), -14), cena(congresso, -33), cena(() => salarios([2, 4, 3]), -14), cena(teto, -26),
     cena(E.grupos, -3), cena(E.pulpitos, -14), cena(inventados, -12), cena(federacao, -10),
     cena((s) => (s.q10 > 0 ? anos() : E.calendarios()), -22), cena((s) => (s.q11 > 0 ? E.grupos() : palacioPlanalto()), -28),
+    cena(bandeira, -31),
+  ],
+  5: [
+    cena(congresso, -33), cena(() => duasCasas(), -20),
+    cena(E.plenarioIso, -5), cena(() => estado2(20, 3), -5), cena(quatro, -14), cena(casaSenado, -26), cena(() => estado2(3, 3), -5), cena(trocas, -14),
+    cena(escola, -17), cena(votantes, -6), cena(E.roda, -5), cena(folhaLei, 4), cena(() => duasCasas(1), -20),
+    cena(E.grupos, -3), cena(() => trio(posto, escola, quadra), -14), cena(constituicaoLivro, -4), cena(E.plenarioIso, -5), cena(E.roda, -5),
+    cena(E.pulpitos, -14), cena(folhaLei, 4), cena(congresso, -33), cena(() => cadeira(C.marinho) + pes([[34, 26, 1]], 1.3), -18), cena(fila, -20),
+    cena(E.pulpitos, -14), cena(E.cofre, -20), cena(E.grupos, -3), cena(stf, -28), cena(E.balanca, -24),
+    cena(() => trio(palacioEstado, camara, distrito), -24), cena(palacioEstado, -40), cena(camara, -14), cena(distrito, -36),
+    cena(E.grupos, -3), cena(E.roda, -5), cena(() => doisLados(false), -24), cena(() => doisLados(true), -24), cena(fila, -20),
+    cena((s) => (s.q9 > 0 ? estado2(3, 3) : E.mapaDobrado()), -5), cena((s) => (s.q10 > 0 ? casaSenado() : casaCamara()), -30),
     cena(bandeira, -31),
   ],
 }

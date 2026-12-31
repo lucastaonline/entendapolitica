@@ -1,4 +1,5 @@
-import { Forma, T3 } from './pecas3d'
+import { Color, Float32BufferAttribute, IcosahedronGeometry, Quaternion, Vector3 } from 'three'
+import { Forma, grupo, T3 } from './pecas3d'
 
 // As coisas da cidade em blocos. Centro no (0, 0), frente virada para y.
 const { branco, areia, azul, vidro, tijolo, madeira, folha, ouro, cinza, grafite, agua, escuro, calcada, grama } = T3
@@ -94,7 +95,40 @@ export const tribuna = () => new Forma().cil(0, 0, 0, 15, 3, branco, 15, 36).cil
 /** Livro aberto, meio deitado. */
 export const livroAberto = () => new Forma().bloco(-10.5, -7.5, 0, 21, 15, 1, T3.marinho).bloco(-9.8, -6.8, 1, 9.4, 13.6, 1.8, '#fbf7ea').bloco(0.4, -6.8, 1, 9.4, 13.6, 1.8, '#fbf7ea').bloco(-8, -4.6, 2.8, 5.8, 4, 0.2, tijolo).bloco(-8, 1.2, 2.8, 5.8, 1, 0.2, cinza).bloco(-8, 3.4, 2.8, 5.8, 1, 0.2, cinza).bloco(2.2, -4.6, 2.8, 5.8, 1, 0.2, cinza).bloco(2.2, -2.4, 2.8, 5.8, 1, 0.2, cinza).bloco(2.2, -0.2, 2.8, 5.8, 1, 0.2, cinza).bloco(2.2, 2, 2.8, 5.8, 3, 0.2, azul)
 export const prato = () => new Forma().cil(0, 0, 0, 5, 0.9, branco, 6.5, 24).bola(-1.8, 0.6, 1.7, 2.3, '#fbf3dc', 0.6).bola(2, -0.4, 1.7, 2.1, tijolo, 0.6).bola(0.8, 2.5, 1.7, 1.7, folha, 0.7)
-export const bola = () => new Forma().bola(0, 0, 3, 3, tijolo).disco(0, 0, 3, 3.06, 0.9, branco)
+/** Bola de futebol: branca, com doze gomos escuros. Rola sozinha, para o lado em que a cena a leva; girar a peça não muda nada. */
+export const bola = () => ({ peca: () => {
+  const r = 3
+  const g = new IcosahedronGeometry(r, 5)
+  const pontas = new IcosahedronGeometry(1, 0).getAttribute('position')
+  const [p, cores, meio, ponta, claro, gomo] = [g.getAttribute('position'), [] as number[], new Vector3(), new Vector3(), new Color(branco), new Color(escuro)]
+  // cada face é dividida em seis; as duas voltas de triângulos em redor de uma ponta formam um pentágono
+  for (let i = 0; i < p.count; i += 3) {
+    meio.set(0, 0, 0)
+    for (let k = 0; k < 3; k++) meio.add(ponta.fromBufferAttribute(p, i + k))
+    let perto = 0
+    for (let k = 0; k < pontas.count; k++) perto = Math.max(perto, meio.normalize().dot(ponta.fromBufferAttribute(pontas, k)))
+    const c = perto > 0.949 ? gomo : claro
+    for (let k = 0; k < 3; k++) cores.push(c.r, c.g, c.b)
+  }
+  g.setAttribute('color', new Float32BufferAttribute(cores, 3))
+  const couro = new Forma().bola(0, 0, 0, r, branco).peca()
+  couro.geometry.dispose()
+  couro.geometry = g
+  couro.position.y = r
+  couro.rotation.set(0.5, 0.3, 0.2)
+  const peca = grupo(couro)
+  peca.updateMatrix = () => { peca.matrix.makeScale(peca.scale.x, peca.scale.y, peca.scale.z).setPosition(peca.position); peca.matrixWorldNeedsUpdate = true }
+  const [antes, agora, volta, eixo] = [new Vector3(NaN), new Vector3(), new Quaternion(), new Vector3()]
+  couro.onBeforeRender = () => {
+    agora.setFromMatrixPosition(couro.matrixWorld)
+    const [dx, dz] = [agora.x - antes.x, agora.z - antes.z]
+    const anda = Math.hypot(dx, dz)
+    // passo grande demais é a bola trocando de lugar, não rolando
+    if (anda > 1e-3 && anda < 25) couro.quaternion.premultiply(volta.setFromAxisAngle(eixo.set(dz / anda, 0, -dx / anda), anda / (r * peca.scale.x)))
+    antes.copy(agora)
+  }
+  return peca
+} })
 export function mastro() {
   return new Forma().bloco(-15, -15, 0, 30, 30, 5, branco).bloco(-10, -10, 5, 20, 20, 5, azul).cil(0, 0, 10, 1.1, 74, cinza, 0.9, 12).bola(0, 0, 85, 2, ouro)
 }

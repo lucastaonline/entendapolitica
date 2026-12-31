@@ -1,0 +1,315 @@
+{
+ "parte": 6,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "Toda lei começa com uma ideia",
+    "en": "Every law starts with an idea",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "A ideia percorre um caminho até virar lei e valer para todo mundo.",
+     "en": "The idea follows a path until it becomes a law that applies to everyone.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "cf-art61"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O caminho de uma lei",
+    "en": "The path of a law",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1. Alguém vê um problema e pensa numa solução. Exemplo inventado: bebedouro em todo parquinho.",
+     "en": "1. Someone sees a problem and thinks of a solution. Made-up example: a water fountain in every playground.",
+     "de": "passos.0.txt"
+    },
+    {
+     "pt": "2. A ideia vira um texto: o projeto de lei. Deputados, senadores, o presidente e até cidadãos podem apresentar.",
+     "en": "2. The idea becomes a text: a bill. Deputies, senators, the president and even citizens can present one.",
+     "de": "passos.1.txt"
+    },
+    {
+     "pt": "3. Grupos de deputados, as comissões, estudam o projeto e votam.",
+     "en": "3. Groups of deputies, called committees, study the bill and vote.",
+     "de": "passos.2.txt"
+    },
+    {
+     "pt": "4. No Plenário, todos os deputados votam. Muitos projetos pulam esta parte: são decididos só nas comissões.",
+     "en": "4. In the Plenary, all the deputies vote. Many bills skip this part: they are decided only in committees.",
+     "de": "passos.3.txt"
+    },
+    {
+     "pt": "5. O projeto vai para o Senado. Se o Senado mudar o texto, ele volta para a Câmara decidir.",
+     "en": "5. The bill goes to the Senate. If the Senate changes it, it goes back to the Chamber, which decides.",
+     "de": "passos.4.txt"
+    },
+    {
+     "pt": "6. O presidente tem 15 dias úteis para aprovar ou barrar, tudo ou uma parte. Barrar se chama veto.",
+     "en": "6. The president has 15 business days to approve or block it, all or part. Blocking is called a veto.",
+     "de": "passos.5.txt"
+    },
+    {
+     "pt": "7. Se houver veto, deputados e senadores decidem juntos se ele fica ou cai.",
+     "en": "7. If there is a veto, deputies and senators decide together if it stays or falls.",
+     "de": "passos.6.txt"
+    },
+    {
+     "pt": "8. A lei sai no Diário Oficial. Se ela não disser a data, começa a valer 45 dias depois.",
+     "en": "8. The law is published in the Official Gazette. If it gives no date, it applies 45 days later.",
+     "de": "passos.7.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Nem toda proposta é igual",
+    "en": "Not every proposal is the same",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O projeto de lei vira uma lei comum. Serve para a maioria dos assuntos.",
+     "en": "A bill becomes an ordinary law. It is used for most subjects.",
+     "de": "cards.0.txt"
+    },
+    {
+     "pt": "Alguns assuntos pedem uma lei complementar. Ela precisa do “sim” de mais da metade de toda a Casa.",
+     "en": "Some subjects need a complementary law. It needs a “yes” from more than half of the whole House.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "A PEC muda o texto da Constituição. É votada duas vezes na Câmara e duas no Senado.",
+     "en": "A PEC changes the Constitution’s text. It is voted on twice in the Chamber and twice in the Senate.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "Em caso importante e com pressa, o presidente cria uma medida provisória. Para virar lei, o Congresso precisa aprovar.",
+     "en": "In important, urgent cases, the president issues a provisional measure. To become law, Congress must approve it.",
+     "de": "cards.3"
+    },
+    {
+     "pt": "O decreto legislativo é para o que só o Congresso decide, como acordos com outros países.",
+     "en": "A legislative decree is for what only Congress decides, such as agreements with other countries.",
+     "de": "cards.4.txt"
+    },
+    {
+     "pt": "Com um decreto, o presidente detalha como uma lei vai ser cumprida. Ele não cria lei nova.",
+     "en": "With a decree, the president details how a law will be carried out. It creates no new law.",
+     "de": "cards.5.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Três jeitos de contar a maioria",
+    "en": "Three ways to count a majority",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Uma turma de 30 alunos vai votar uma regra nova. Quantos “sim” são precisos?",
+     "en": "A class of 30 students will vote on a new rule. How many “yes” votes are needed?",
+     "de": "texto"
+    },
+    {
+     "pt": "Maioria simples: conta só quem veio. Vieram 20, e 11 votaram “sim”. Passou!",
+     "en": "Simple majority: only those present count. 20 came, and 11 voted “yes”. It passed!",
+     "de": "colunas.0"
+    },
+    {
+     "pt": "Maioria absoluta: mais da metade da turma inteira. São 16 “sim”, mesmo que muita gente falte.",
+     "en": "Absolute majority: more than half of the whole class. That is 16 “yes”, even if many are absent.",
+     "de": "colunas.1"
+    },
+    {
+     "pt": "Três quintos: 3 em cada 5 da turma inteira. São 18 “sim”. É o mais difícil.",
+     "en": "Three-fifths: 3 out of every 5 in the whole class. That is 18 “yes”. It is the hardest.",
+     "de": "colunas.2"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Quantos “sim” são precisos no Congresso?",
+    "en": "How many “yes” votes are needed in Congress?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Lei comum: mais da metade de quem votou. Se 300 deputados votam, 151 “sim” aprovam.",
+     "en": "Ordinary law: more than half of those voting. If 300 deputies vote, 151 “yes” pass it.",
+     "de": "opcoes.0"
+    },
+    {
+     "pt": "Mas só vale com pelo menos metade da Casa: 257 deputados ou 41 senadores.",
+     "en": "But it only counts with at least half the House: 257 deputies or 41 senators.",
+     "de": "opcoes.0.explica"
+    },
+    {
+     "pt": "Lei complementar ou derrubar um veto: 257 deputados e 41 senadores, mesmo que muitos faltem.",
+     "en": "Complementary law or overturning a veto: 257 deputies and 41 senators, even if many are absent.",
+     "de": "opcoes.1.explica"
+    },
+    {
+     "pt": "Mudar a Constituição: 308 deputados e 49 senadores, em duas votações em cada Casa.",
+     "en": "Changing the Constitution: 308 deputies and 49 senators, in two votes in each House.",
+     "de": "opcoes.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Sanção ou veto?",
+    "en": "Sanction or veto?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O presidente concorda e assina. Isso se chama sanção. O projeto vira lei.",
+     "en": "The president agrees and signs. This is called a sanction. The bill becomes law.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "O presidente não concorda e barra. Pode ser o projeto inteiro ou só uma parte. É o veto.",
+     "en": "The president disagrees and blocks it. It can be the whole bill or just a part. That is a veto.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "O prazo é de 15 dias úteis. Se o presidente ficar em silêncio, vale como sanção.",
+     "en": "The deadline is 15 business days. If the president stays silent, it counts as a sanction.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "O veto precisa de um motivo: ir contra a Constituição ou contra o interesse de todos.",
+     "en": "A veto needs a reason: it goes against the Constitution or against everyone’s interest.",
+     "de": "itens.3.txt"
+    },
+    {
+     "pt": "Deputados e senadores analisam o veto juntos. Para derrubar: 257 deputados e 41 senadores.",
+     "en": "Deputies and senators review the veto together. To overturn it: 257 deputies and 41 senators.",
+     "de": "itens.4.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Uma lei que começou com assinaturas",
+    "en": "A law that started with signatures",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1. Por mais de um ano, cidadãos juntaram mais de 1,5 milhão de assinaturas.",
+     "en": "1. For more than a year, citizens gathered more than 1.5 million signatures.",
+     "de": "quadros.0.txt"
+    },
+    {
+     "pt": "2. Em 2009, a Câmara não tinha como conferir tantas. Então, um grupo de deputados assinou o projeto.",
+     "en": "2. In 2009, the Chamber could not check so many. So a group of deputies signed the bill.",
+     "de": "quadros.1.txt"
+    },
+    {
+     "pt": "3. Em maio de 2010, a Câmara e depois o Senado aprovaram o projeto.",
+     "en": "3. In May 2010, the Chamber and then the Senate approved the bill.",
+     "de": "quadros.2.txt"
+    },
+    {
+     "pt": "4. Em junho de 2010, o presidente assinou. Nasceu a Lei da Ficha Limpa.",
+     "en": "4. In June 2010, the president signed. The Clean Record Law was born.",
+     "de": "quadros.3.txt"
+    },
+    {
+     "pt": "Ela aumentou os casos que impedem alguém de se candidatar.",
+     "en": "It increased the cases that keep someone from running for office.",
+     "de": "quadros.4.txt"
+    },
+    {
+     "pt": "Cidadãos podem propor leis. Precisa de 1% dos eleitores, no mínimo, em pelo menos 5 estados.",
+     "en": "Citizens can propose laws. It takes at least 1% of voters, from at least 5 states.",
+     "de": "moral"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O que nem uma PEC pode tirar",
+    "en": "What not even a PEC can take away",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Algumas partes da Constituição não podem ser tiradas. São chamadas “de pedra”.",
+     "en": "Some parts of the Constitution cannot be removed. They are called “made of stone”.",
+     "de": "texto"
+    },
+    {
+     "pt": "O voto direto e secreto, para todos, de tempos em tempos.",
+     "en": "The direct, secret vote, for everyone, from time to time.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "A separação dos três Poderes: Executivo, Legislativo e Judiciário.",
+     "en": "The separation of the three Powers: Executive, Legislative and Judiciary.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "Os direitos de cada pessoa, como a liberdade.",
+     "en": "Each person’s rights, such as freedom.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "A divisão do Brasil em país, estados, DF e cidades. Cada um cuida da sua parte.",
+     "en": "Brazil’s division into country, states, Federal District and cities. Each takes care of its part.",
+     "de": "itens.3.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O orçamento também é lei",
+    "en": "The budget is a law too",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Todo ano, o governo planeja como vai gastar o dinheiro. O Congresso analisa, muda e aprova.",
+     "en": "Every year, the government plans how to spend the money. Congress reviews, changes and approves it.",
+     "de": "texto"
+    },
+    {
+     "pt": "Primeiro vêm as regras e as prioridades do ano seguinte. O presidente envia até 15 de abril.",
+     "en": "First come the rules and priorities for the next year. The president sends them by April 15.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "Depois vem o orçamento, com o dinheiro de saúde, escolas e estradas. Chega até 31 de agosto.",
+     "en": "Then comes the budget, with money for health, schools and roads. It arrives by August 31.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "Deputados e senadores indicam onde gastar uma parte, como num posto de saúde. São as emendas.",
+     "en": "Deputies and senators say where to spend a part, such as on a health clinic. These are amendments.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "Em regra, o governo é obrigado a pagar as emendas individuais e as da bancada do estado.",
+     "en": "As a rule, the government must pay the individual amendments and those of the state’s group.",
+     "de": "itens.3.txt"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

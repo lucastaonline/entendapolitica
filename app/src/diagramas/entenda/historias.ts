@@ -1,6 +1,6 @@
 import { camara, escola, lixo, onibus, policia, posto, praca, prefeitura, rua } from '../modelosCidade'
 import { cadeira, casaCamara, casaSenado, congresso, constituicaoLivro, folhaLei, palacioEstado, palacioPlanalto, stf, tribunal, votantes } from '../modelosPoderes'
-import { arvore, bola, C, caixa, e, gente, lin, PELE, t, type Cor } from '../iso'
+import { arvore, bola, C, caixa, cil, e, gente, lin, PELE, t, type Cor } from '../iso'
 import * as E from './pecasEntenda'
 
 /** O desenho parado de cada frase da história, na mesma ordem das frases. */
@@ -47,6 +47,20 @@ const duasCasas = (papel = 0) => E.mini(casaCamara(), 0, 20, 0, 0.55) + E.mini(c
 const estado2 = (a: number, b: number) => t(0, 12, 21, 26, 0.1, C.areia[0]) + t(25, 12, 14, 26, 0.1, C.folha[0]) + pes(Array.from({ length: a }, (_, i) => [(a > 3 ? 3 : 5) + (i % 5) * 3.8, (a > 3 ? 16 : 24) + Math.floor(i / 5) * 5, i % 5] as const), a > 3 ? 0.6 : 0.9) + pes(Array.from({ length: b }, (_, i) => [28 + i * 4, 24, i] as const), a > 3 ? 0.6 : 0.9)
 const trocas = () => [2, 15, 28].map((x, i) => caixa(x, 14, 0, 10, 10, 6, i ? C.ouro : C.branco) + gente(x + 5, 19, 6, CORES[i], PELE[i], 1.2)).join('')
 const doisLados = (troca: boolean) => E.mini(palacioPlanalto(), 11, -4, 0, 0.5) + pes([[4, 22, 0], [9, 28, 0], [3, 31, 0]].map(([x, y]) => [x, y, troca ? 3 : 1] as const), 1) + pes([[29, 22, 0], [34, 28, 0], [28, 31, 0]].map(([x, y]) => [x, y, troca ? 1 : 3] as const), 1)
+
+const papelCom = (sim: boolean) => folhaLei() + sinal(20, 20, sim)
+/** Cadeiras da turma de 30: quem disse sim, quem disse não e quem faltou. */
+const turma30 = (sim: number, nao: number) => t(0, 0, 40, 34, 0.1, C.areia[0]) + Array.from({ length: 30 }, (_, i) => gente(4 + (i % 6) * 6.4, 5 + Math.floor(i / 6) * 6, 0, i < sim ? C.ouro : i < sim + nao ? C.lilas : C.cinza, PELE[i % 5], 0.8)).join('')
+/** Quanto da Casa inteira é preciso: a parte cheia da barra, para a Câmara e o Senado. */
+const parteDaCasa = (l: readonly (readonly [number, number])[]) => l.map(([sim, votou], i) => caixa(1, 8 + i * 15, 0, 38, 9, 2, C.cinza) + caixa(1, 8 + i * 15, 2, 38 * votou, 9, 2, C.lilas) + caixa(1, 8 + i * 15, 4, 38 * sim, 9, 4, C.ouro)).join('')
+const mesaPresidente = (sim?: boolean) => E.mini(palacioPlanalto(), 9, -6, 0, 0.55) + caixa(10, 25, 0, 20, 9, 6, C.madeira) + E.mini(folhaLei(), 13, 23, 6, 0.32) + gente(20, 20, 0, C.marinho, PELE[1], 1.2) + (sim === undefined ? '' : E.mini(sinal(20, 20, sim), 24, 24, 0, 0.4))
+const jornal = () => caixa(8, 6, 0, 24, 30, 2, C.branco) + caixa(10, 8, 2, 20, 6, 0.6, C.marinho) + [17, 21, 25, 29].map((y) => lin([[11, y, 2.1], [19, y, 2.1]], '#8fa3c4', 1.2) + lin([[22, y, 2.1], [29, y, 2.1]], '#8fa3c4', 1.2)).join('')
+const assinaturas = () => caixa(6, 4, 0, 24, 30, 2, C.branco) + [9, 14, 19, 24, 29].map((y, i) => lin([[9, y, 2.1], [13, y - 1.6, 2.1], [16, y + 1, 2.1], [20, y - 1, 2.1], [26, y, 2.1]], ['#c2492c', '#2f6fb0', '#3d8b4d', '#6d5aa8', '#8a5a2b'][i], 1.4)).join('') + pes([[36, 10, 0], [36, 20, 1], [35, 30, 2], [22, 38, 3]], 0.9)
+const daPedra = (f: () => string) => cil(20, 20, 0, 21, 8, C.cinza, 18) + E.mini(f(), 7, 7, 8, 0.66)
+const cancela = () => pes([[7, 14, 0], [7, 26, 1]], 1.3) + caixa(18, 6, 0, 3, 3, 14, C.grafite) + caixa(18, 6, 10, 3, 28, 3, C.tijolo) + E.mini(folhaLei(), 23, 12, 0, 0.42)
+const parqueNovo = () => praca() + cil(34, 34, 0, 3.4, 2, C.branco) + cil(34, 34, 2, 1.4, 6, C.azul) + cil(34, 34, 8, 2, 1.8, C.branco, 3.4)
+/** Quinze dias úteis para o presidente responder. */
+const quinzeDias = () => E.mini(mesaPresidente(), 7, -8, 0, 0.8) + Array.from({ length: 15 }, (_, i) => caixa(3 + (i % 5) * 7.2, 24 + Math.floor(i / 5) * 5.4, 0, 6, 4.2, 1.4, C.ouro)).join('')
 
 export const CENAS_PARADAS: Record<number, CenaParada[]> = {
   1: [
@@ -108,5 +122,18 @@ export const CENAS_PARADAS: Record<number, CenaParada[]> = {
     cena(E.grupos, -3), cena(E.roda, -5), cena(() => doisLados(false), -24), cena(() => doisLados(true), -24), cena(fila, -20),
     cena((s) => (s.q9 > 0 ? estado2(3, 3) : E.mapaDobrado()), -5), cena((s) => (s.q10 > 0 ? casaSenado() : casaCamara()), -30),
     cena(bandeira, -31),
+  ],
+  6: [
+    cena(praca, -12),
+    cena(praca, -12), cena(() => folhaLei() + pes([[4, 37, 0], [37, 34, 1]], 0.9), 0), cena(E.roda, -5), cena(E.plenarioIso, -5), cena(() => duasCasas(1), -20), cena(() => mesaPresidente(), -26), cena(() => papelCom(false), -4), cena(jornal, 2),
+    cena(() => trio(escola, onibus, parque), -14), cena(() => folhaLei() + pes([[4, 37, 0], [37, 34, 1]], 0.9), 0), cena(constituicaoLivro, -4), cena(() => mesaPresidente(true), -26), cena(congresso, -33), cena(() => folhaLei() + [3, 15, 27].map((x) => caixa(x, 36, 0, 8, 5, 4, C.ouro)).join(''), 4),
+    cena(() => turma30(0, 0), -6), cena(() => turma30(11, 9), -6), cena(() => turma30(16, 0), -6), cena(() => turma30(18, 0), -6),
+    cena(() => parteDaCasa([[151 / 513, 300 / 513], [26 / 81, 50 / 81]]), -4), cena(() => parteDaCasa([[0.002, 257 / 513], [0.002, 41 / 81]]), -4), cena(() => parteDaCasa([[257 / 513, 0], [41 / 81, 0]]), -4), cena(() => parteDaCasa([[308 / 513, 0], [49 / 81, 0]]), -4),
+    cena(() => mesaPresidente(true), -26), cena(() => mesaPresidente(false), -26), cena(quinzeDias, -26), cena(() => constituicaoLivro() + sinal(20, 20, false), -8), cena(() => duasCasas(1), -20),
+    cena(assinaturas, 0), cena(() => E.mini(congresso(), 9, -4, 0, 0.6) + E.mini(assinaturas(), 12, 20, 0, 0.5), -24), cena(() => duasCasas(1), -20), cena(() => mesaPresidente(true), -26), cena(cancela, -12), cena(assinaturas, 0),
+    cena(() => daPedra(constituicaoLivro), -14), cena(() => daPedra(E.urna), -20), cena(() => daPedra(E.tresPoderes), -26), cena(() => daPedra(() => pes([[12, 24, 0], [24, 12, 1], [26, 26, 2]], 2)), -22), cena(() => E.andares(), -34),
+    cena(E.cofre, -20), cena(folhaLei, 4), cena(() => trio(posto, escola, rua), -14), cena(() => posto() + pes([[4, 34, 0], [30, 34, 1]], 0.9), -17), cena(() => posto() + moeda(4, 33, 0) + moeda(24, 34, 0) + moeda(32, 33, 0), -17),
+    cena((s) => (s.q10 > 0 ? parteDaCasa([[308 / 513, 0], [49 / 81, 0]]) : E.plenarioIso()), -5), cena((s) => mesaPresidente(s.q11 > 0 ? true : undefined), -26),
+    cena(parqueNovo, -12),
   ],
 }

@@ -7,7 +7,7 @@ import { Iso } from '@/diagramas/pecas'
 import { guarda, lembra } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
 
-const CENAS: Record<number, () => Promise<{ monta: Montador }>> = { 3: () => import('@/cena3d/cenas/parte3'), 1: () => import('@/cena3d/cenas/parte1'), 2: () => import('@/cena3d/cenas/parte2'), 4: () => import('@/cena3d/cenas/parte4'), 5: () => import('@/cena3d/cenas/parte5'), 6: () => import('@/cena3d/cenas/parte6') }
+const CENAS: Record<string, () => Promise<{ monta: Montador }>> = { 3: () => import('@/cena3d/cenas/parte3'), 1: () => import('@/cena3d/cenas/parte1'), 2: () => import('@/cena3d/cenas/parte2'), 4: () => import('@/cena3d/cenas/parte4'), 5: () => import('@/cena3d/cenas/parte5'), 6: () => import('@/cena3d/cenas/parte6'), 10: () => import('@/cena3d/cenas/parte10'), '10a': () => import('@/cena3d/cenas/parte10a') }
 
 // A escolha da pessoa vale mais que o padrão; sem escolha, respeita "menos movimento" e "economia de dados".
 const CHAVE = 'ep-animacao-3d'
@@ -35,7 +35,7 @@ function temPlaca() {
   }
 }
 
-export function Cena({ parte, T, ouvintes, sinais, en, coberto }: { coberto: boolean; parte: number; T: RefObject<number>; ouvintes: RefObject<Set<(T: number) => void>>; sinais: Record<string, number>; en: boolean }) {
+export function Cena({ parte, T, ouvintes, sinais, en, coberto }: { coberto: boolean; parte: string; T: RefObject<number>; ouvintes: RefObject<Set<(T: number) => void>>; sinais: Record<string, number>; en: boolean }) {
   const [quer, setQuer] = useAnimacao()
   const chao = useRef<HTMLDivElement>(null)
   const palco = useRef<Palco3d>(null)
@@ -118,7 +118,7 @@ export function Cena({ parte, T, ouvintes, sinais, en, coberto }: { coberto: boo
 }
 
 /** Os desenhos parados de cada momento: valem quando não há 3D e enquanto ele chega. */
-function Parado({ parte, i, sinais }: { parte: number; i: number; sinais: Record<string, number> }) {
+function Parado({ parte, i, sinais }: { parte: string; i: number; sinais: Record<string, number> }) {
   const cenas = CENAS_PARADAS[parte]
   const c = cenas?.[Math.min(i, cenas.length - 1)]
   const svg = useMemo(() => c && laje() + c.svg(sinais), [c, sinais])

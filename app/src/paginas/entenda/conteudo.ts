@@ -82,10 +82,10 @@ type Frase = { pt: string; en: string; de: string }
 /** As frases curtas da história: o que aparece antes de "Saber mais". `de` diz de que pedaço do passo cada uma saiu. */
 export type Historia = { parte: number; passos: { titulo?: Frase; linhas: Frase[]; fontes?: string[] }[] }
 const historias = import.meta.glob<{ default: Historia }>('../../../../conteudo/entenda/historia/parte-*.json')
-export async function carregaHistoria(p: Parte): Promise<Historia | undefined> {
+export async function carregaHistoria(p: Parte, avancado = false): Promise<Historia | undefined> {
   try {
-    const h = (await historias[`${raiz}historia/parte-${p.parte}.json`]?.())?.default
-    return h?.passos.length === trilhaDe(p, false).passos.length ? h : undefined
+    const h = (await historias[`${raiz}historia/parte-${p.parte}${avancado ? '-avancado' : ''}.json`]?.())?.default
+    return h?.passos.length === trilhaDe(p, avancado).passos.length ? h : undefined
   } catch {
     return undefined
   }

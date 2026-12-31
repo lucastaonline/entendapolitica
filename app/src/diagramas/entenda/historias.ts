@@ -62,7 +62,13 @@ const parqueNovo = () => praca() + cil(34, 34, 0, 3.4, 2, C.branco) + cil(34, 34
 /** Quinze dias úteis para o presidente responder. */
 const quinzeDias = () => E.mini(mesaPresidente(), 7, -8, 0, 0.8) + Array.from({ length: 15 }, (_, i) => caixa(3 + (i % 5) * 7.2, 24 + Math.floor(i / 5) * 5.4, 0, 6, 4.2, 1.4, C.ouro)).join('')
 
-export const CENAS_PARADAS: Record<number, CenaParada[]> = {
+const computador = () => caixa(9, 20, 0, 22, 12, 1.6, C.cinza) + caixa(17, 11, 0, 6, 5, 7, C.grafite) + caixa(4, 11, 6, 32, 3, 24, C.marinho) + caixa(6, 14, 8, 28, 0.6, 20, C.branco) + [12, 16, 20, 24].map((z, i) => lin([[9, 14.8, z], [9 + [20, 13, 17, 10][i], 14.8, z]], ['#c98a1b', '#2f6fb0', '#3d8b4d', '#6d5aa8'][i], 2)).join('')
+const comGente = (svg: string) => E.mini(svg, 2, -3, 0, 0.82) + pes([[5, 37, 0], [15, 39, 1], [26, 39, 2], [36, 36, 3]], 0.9)
+/** Votos sim em amarelo, votos não em lilás, e a marca dos 308. */
+const placar = (marca: boolean) => t(0, 0, 40, 40, 0.1, C.areia[0]) + caixa(2, 8, 0, 36 * (229 / 513), 9, 6, C.ouro) + (marca ? caixa(2 + 36 * (229 / 513), 8, 0, 36 * (79 / 513), 9, 2, C.branco) + caixa(2 + 36 * (308 / 513), 5, 0, 1.6, 15, 14, C.marinho) : caixa(2, 22, 0, 36 * (218 / 513), 9, 6, C.lilas))
+const leiEStf = () => E.mini(congresso(), 0, -14, 0, 0.62) + E.mini(stf(), 17, 14, 0, 0.62) + E.mini(folhaLei(), 0, 22, 0, 0.4)
+
+export const CENAS_PARADAS: Record<string, CenaParada[]> = {
   1: [
     cena(E.roda, -5),
     cena(E.grupos, -3), cena(votantes, -6), cena(E.plenarioIso, -5),
@@ -135,5 +141,26 @@ export const CENAS_PARADAS: Record<number, CenaParada[]> = {
     cena(E.cofre, -20), cena(folhaLei, 4), cena(() => trio(posto, escola, rua), -14), cena(() => posto() + pes([[4, 34, 0], [30, 34, 1]], 0.9), -17), cena(() => posto() + moeda(4, 33, 0) + moeda(24, 34, 0) + moeda(32, 33, 0), -17),
     cena((s) => (s.q10 > 0 ? parteDaCasa([[308 / 513, 0], [49 / 81, 0]]) : E.plenarioIso()), -5), cena((s) => mesaPresidente(s.q11 > 0 ? true : undefined), -26),
     cena(parqueNovo, -12),
+  ],
+  10: [
+    cena(() => trio(computador, E.urna, E.boletim), -14), cena(() => trio(computador, E.urna, E.boletim), -14),
+    cena(E.urna, -20), cena(() => E.urna() + sinal(34, 34, false), -20), cena(() => E.urna() + sinal(34, 34, true), -20), cena(E.urna, -20), cena(E.urna, -20),
+    cena(() => comGente(computador()), -20), cena(() => comGente(E.urna()), -20), cena(E.cofreFechado, -20), cena(E.lacre, -20), cena(E.urnaBoletim, -20), cena(E.titulo, -14), cena(E.embaralhado, -20), cena(() => comGente(E.boletim()), -24), cena(E.viagem, -20), cena(() => comGente(computador()), -20),
+    cena(() => E.mini(E.camadas(), 6, 6, 0, 0.7), -44), cena(E.lacre, -20), cena(E.urnaBoletim, -20), cena(computador, -20), cena(() => comGente(E.urnaBoletim()), -20), cena(() => comGente(E.urna()), -20),
+    cena((s) => E.urna() + (s.q5 > 0 ? sinal(34, 34, true) : ''), -20),
+    cena(E.urnaBoletim, -20), cena(() => comGente(E.boletim()), -24), cena(E.boletim, -26), cena(() => E.boletim() + sinal(35, 35, true), -26),
+    cena(() => E.mini(E.boletim(), 0, 10, 0, 0.6) + E.mini(computador(), 17, -4, 0, 0.6), -26),
+    cena(E.urnaBoletim, -20), cena(E.embaralhado, -20), cena(leiEStf, -30), cena(leiEStf, -30), cena(stf, -30), cena(() => placar(false), -10), cena(() => placar(true), -16), cena(constituicaoLivro, -4),
+    cena((s) => placar(s.q9 > 0), -16),
+    cena(() => trio(computador, E.urna, E.boletim), -14),
+  ],
+  '10a': [
+    cena(() => trio(computador, E.urna, E.boletim), -14), cena(() => comGente(computador()), -20), cena(() => comGente(E.urna()), -20), cena(() => E.urna() + sinal(34, 34, true), -20), cena(E.cofreFechado, -20), cena(E.urna, -20), cena(E.embaralhado, -20), cena(E.boletim, -26),
+    cena(E.chaves, -20), cena(computador, -20), cena(() => E.urna() + sinal(34, 34, true), -20), cena(() => E.urna() + sinal(34, 34, true), -20), cena(() => comGente(E.urna()), -20), cena(E.lacre, -20), cena(E.lacre, -20), cena(() => E.lacre() + sinal(34, 34, true), -20),
+    cena(E.lacre, -20), cena((s) => E.lacre() + (s.q6 > 0 ? sinal(34, 34, true) : ''), -20), cena(E.chaves, -20), cena(() => comGente(computador()), -20), cena(E.urna, -20), cena(() => E.urna() + sinal(34, 34, true), -20), cena(E.urna, -20), cena(() => E.urna() + sinal(34, 34, false), -20),
+    cena(() => comGente(E.urna()), -20), cena(() => comGente(E.urna()), -20), cena(() => comGente(E.caixaAberta()), -20), cena(() => comGente(E.urna()), -20), cena(E.titulo, -14), cena(() => comGente(E.urna()), -20), cena(E.viagem, -20), cena(E.viagem, -20),
+    cena(computador, -20), cena(E.urnaBoletim, -20), cena(E.urna, -20), cena(E.embaralhado, -20), cena(E.urnaBoletim, -20), cena(() => comGente(E.urna()), -20), cena(() => comGente(E.urna()), -20), cena(() => comGente(E.lacre()), -20),
+    cena(() => comGente(E.boletim()), -24), cena(() => E.boletim() + sinal(35, 35, true), -26), cena((s) => E.boletim() + (s.q16 > 0 ? sinal(35, 35, true) : ''), -26), cena(E.caixaAberta, -20), cena(votantes, -14), cena(E.urna, -20), cena(() => E.urna() + sinal(34, 34, true), -20), cena(() => comGente(E.boletim()), -24),
+    cena(leiEStf, -30), cena(E.embaralhado, -20), cena((s) => E.boletim() + (s.q20 > 0 ? sinal(35, 35, true) : ''), -26), cena(() => trio(computador, E.urna, E.boletim), -14),
   ],
 }

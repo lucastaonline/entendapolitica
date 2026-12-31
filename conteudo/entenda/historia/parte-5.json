@@ -1,0 +1,271 @@
+{
+ "parte": 5,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "O Congresso Nacional",
+    "en": "The National Congress",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "É aqui, em Brasília, que se fazem as leis do país.",
+     "en": "This is where the country’s laws are made, in Brasília.",
+     "de": "texto"
+    },
+    {
+     "pt": "São duas Casas: a Câmara dos Deputados e o Senado Federal.",
+     "en": "There are two Houses: the Chamber of Deputies and the Federal Senate.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "cf-art44"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Duas Casas, dois jeitos de representar",
+    "en": "Two Houses, two ways of representing",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "A Câmara representa o povo. São 513 deputados federais.",
+     "en": "The Chamber represents the people. It has 513 federal deputies.",
+     "de": "colunas.0.itens.1"
+    },
+    {
+     "pt": "Estado com mais gente tem mais deputados. São Paulo tem 70. O Acre tem 8.",
+     "en": "States with more people have more deputies. São Paulo has 70. Acre has 8.",
+     "de": "colunas.0.exemplo"
+    },
+    {
+     "pt": "O deputado fica 4 anos no cargo. Depois, todas as vagas voltam para a eleição.",
+     "en": "Deputies serve 4 years. Then all the seats go to election again.",
+     "de": "colunas.0.itens.3"
+    },
+    {
+     "pt": "O Senado representa os estados e o Distrito Federal. São 81 senadores.",
+     "en": "The Senate represents the states and the Federal District. It has 81 senators.",
+     "de": "colunas.1.itens.1"
+    },
+    {
+     "pt": "Estado grande ou pequeno, não importa: cada um tem 3 senadores.",
+     "en": "Large state or small state, it does not matter: each has 3 senators.",
+     "de": "colunas.1.itens.2"
+    },
+    {
+     "pt": "O senador fica 8 anos. Em 2026, cada estado escolheu 2. Na eleição seguinte, escolhe 1.",
+     "en": "Senators serve 8 years. In 2026, each state chose 2. In the next election, it chooses 1.",
+     "de": "colunas.1.exemplo"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Imagine a escola criando uma regra...",
+    "en": "Imagine the school creating a rule...",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "A escola vai criar uma regra nova para o recreio.",
+     "en": "The school is going to create a new rule for recess.",
+     "de": "quadros.0.txt"
+    },
+    {
+     "pt": "1. Os representantes de turma votam. Turma maior tem mais representantes.",
+     "en": "1. The class representatives vote. Bigger classes have more representatives.",
+     "de": "quadros.1.txt"
+    },
+    {
+     "pt": "2. Um conselho confere a regra. Cada série tem 3 alunos nele.",
+     "en": "2. A council checks the rule. Each grade has 3 students on it.",
+     "de": "quadros.2.txt"
+    },
+    {
+     "pt": "3. Se o conselho mudar alguma coisa, a regra volta para os representantes decidirem.",
+     "en": "3. If the council changes something, the rule goes back to the representatives, who decide.",
+     "de": "quadros.3.txt"
+    },
+    {
+     "pt": "No Congresso é assim: a Câmara fala pelo povo e o Senado, pelos estados. Uma Casa revisa a outra.",
+     "en": "Congress works like this: the Chamber speaks for the people, the Senate for the states. One House reviews the other.",
+     "de": "moral"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Comissões e Plenário",
+    "en": "Committees and the Plenary",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Antes da votação com todos, os projetos passam por grupos menores: as comissões.",
+     "en": "Before the vote with everyone, bills go through smaller groups: the committees.",
+     "de": "texto"
+    },
+    {
+     "pt": "Cada comissão cuida de um assunto, como saúde, educação ou esporte.",
+     "en": "Each committee takes care of one subject, such as health, education or sports.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "Uma delas, a CCJ, confere se o projeto respeita a Constituição, a lei mais importante do país.",
+     "en": "One of them, the CCJ, checks whether the bill respects the Constitution, the country’s most important law.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "Plenário é a reunião com todos da Casa. Lá acontecem as grandes votações.",
+     "en": "The Plenary is the meeting of everyone in the House. The big votes happen there.",
+     "de": "itens.3.txt"
+    },
+    {
+     "pt": "Muitos projetos são decididos só nas comissões, sem ir ao Plenário.",
+     "en": "Many bills are decided only in the committees, without going to the Plenary.",
+     "de": "itens.4.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Cada Casa tem um presidente",
+    "en": "Each House has a president",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Os deputados escolhem o da Câmara. Os senadores escolhem o do Senado. Cada um fica 2 anos.",
+     "en": "Deputies choose the Chamber’s. Senators choose the Senate’s. Each serves 2 years.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "O presidente da Casa define a pauta: a lista do que será votado no Plenário.",
+     "en": "The House’s president sets the agenda: the list of what the Plenary will vote on.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "Quando as duas Casas se reúnem juntas, quem comanda é o presidente do Senado.",
+     "en": "When the two Houses meet together, the president of the Senate is in charge.",
+     "de": "itens.3.txt"
+    },
+    {
+     "pt": "Se faltarem o presidente e o vice do país, o presidente da Câmara assume por um tempo.",
+     "en": "If the country’s president and vice president are missing, the Chamber’s president takes over for a while.",
+     "de": "coruja"
+    },
+    {
+     "pt": "Depois dele, na fila, vêm o presidente do Senado e o do STF, o Supremo.",
+     "en": "Next in line come the president of the Senate and the president of the Supreme Court (STF).",
+     "de": "coruja"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O Congresso faz mais do que leis",
+    "en": "Congress does more than make laws",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O Congresso fiscaliza o governo. Pode até chamar ministros para dar explicações.",
+     "en": "Congress keeps a check on the government. It can even call ministers to explain themselves.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "O Congresso aprova o orçamento, que diz como o dinheiro do país pode ser gasto.",
+     "en": "Congress approves the budget, which says how the country’s money can be spent.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "O Congresso pode criar uma CPI, que investiga um fato. Basta um terço da Casa pedir.",
+     "en": "Congress can create a CPI, which investigates a fact. One third of the House asking is enough.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "O Senado aprova algumas escolhas do presidente do país, como a dos ministros do STF.",
+     "en": "The Senate approves some of the country’s president’s choices, such as Supreme Court (STF) justices.",
+     "de": "itens.3.txt"
+    },
+    {
+     "pt": "Impeachment pode tirar o presidente do cargo. A Câmara autoriza o processo. O Senado julga.",
+     "en": "Impeachment can remove the president from office. The Chamber authorizes it. The Senate judges.",
+     "de": "itens.4.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Os “mini-congressos”",
+    "en": "The “mini-congresses”",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Estados, cidades e o Distrito Federal também têm uma Casa de leis. Mas é uma só.",
+     "en": "States, cities and the Federal District also have a House of laws. But just one.",
+     "de": "texto"
+    },
+    {
+     "pt": "A Assembleia Legislativa faz as leis do estado. Tem de 24 a 94 deputados estaduais.",
+     "en": "The Legislative Assembly makes the state’s laws. It has 24 to 94 state deputies.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "A Câmara Municipal faz as leis da cidade. Quem trabalha lá são os vereadores.",
+     "en": "The City Council makes the city’s laws. The people who work there are the city councilors.",
+     "de": "cards.3"
+    },
+    {
+     "pt": "A Câmara Legislativa faz as leis do Distrito Federal. Tem 24 deputados distritais.",
+     "en": "The Legislative Chamber makes the Federal District’s laws. It has 24 district deputies.",
+     "de": "cards.2"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Bancadas, frentes, base e oposição",
+    "en": "Caucuses, fronts, base and opposition",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Bancada é um grupo do mesmo partido, do mesmo estado ou com o mesmo interesse.",
+     "en": "A caucus is a group from the same party, the same state or with the same interest.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "Frente parlamentar junta gente de vários partidos para debater um tema.",
+     "en": "A parliamentary front brings people from several parties together to debate one topic.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "A base apoia o governo. A oposição se opõe ao governo.",
+     "en": "The base supports the government. The opposition opposes the government.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "Base e oposição mudam com o tempo. Depende de quem está governando.",
+     "en": "Base and opposition change over time. It depends on who is governing.",
+     "de": "coruja"
+    },
+    {
+     "pt": "Partidos e blocos têm um líder. O presidente do país indica o líder do governo.",
+     "en": "Parties and blocs have a leader. The country’s president names the government leader.",
+     "de": "itens.4.txt"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

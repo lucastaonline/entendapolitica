@@ -200,6 +200,12 @@ export function periodoT(md: MandatoT): string {
   if (String(b) === a) return md.aprox ? a : `${data(md.i)} ${t('a', 'to')} ${data(f)}`
   return t(`${a} a ${b}`, `${a}–${b}`)
 }
+/** O período das propostas contadas. Suplente que saiu e voltou na mesma legislatura: a conta é da legislatura inteira, e a frase diz isso. */
+export function noPeriodo(md: MandatoT): string {
+  const a = md.fr[0].slice(0, 4)
+  if (md.c === 'dep' && a < md.i.slice(0, 4)) return t(` na legislatura de ${a} a ${Number(a) + 4}`, ` in the ${a}–${Number(a) + 4} legislature`)
+  return t(` no mandato de ${periodoT(md)}`, ` in the ${periodoT(md)} term`)
+}
 export function cargoLugar(md: MandatoT, g?: string, arq?: ArquivoTrajetoria): string {
   const l = lugarT({ ...md.it, c: md.c, ue: md.ue, uf: md.uf }, arq).txt
   const min = md.c === 'min' ? (idioma.en && md.it.min_en) || md.it.min : ''

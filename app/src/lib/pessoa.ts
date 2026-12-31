@@ -4,7 +4,7 @@ import { dataLonga, hoje, norm, ufDoIbge } from './formato'
 import { listaFontes, useAchado, type Achado } from './gente'
 import { idioma, t } from './idioma'
 import type { Cidade, EleitoAntes, Estado, Executivo, Fonte, Fontes, Gente, GenteEstado, Ministros, Perfil, Prefeitura, Proposta } from './tipos'
-import { balde, cargoT, fontesMandato, periodoT, type Historia, type MandatoT } from './trajetoria'
+import { balde, cargoT, fontesMandato, noPeriodo, type Historia, type MandatoT } from './trajetoria'
 
 /** Cargo que não tem uma pessoa para mostrar: vago, ou ninguém ainda foi proclamado eleito. */
 export type Vazio = { titulo: string; txt: string; fontes: Fonte[]; cidade?: Cidade; uf?: string }
@@ -141,7 +141,7 @@ export function perfilDeHoje(p: Perfil, h?: Historia): Perfil {
   if (!md?.m || !l?.length || !/^(dep|sen)$/.test(p.tipo) || (h?.mandatos.length ?? 0) < 2) return p
   const f = l.filter(dentro(md.fr))
   if (f.length === l.length) return p
-  return { ...p, propostas: { ...p.propostas!, lista: f, resumo: resumoDe(f), doMandato: periodoT(md) } }
+  return { ...p, propostas: { ...p.propostas!, lista: f, resumo: resumoDe(f), doMandato: noPeriodo(md) } }
 }
 export function resumoDe(l: Proposta[]): Record<string, number> {
   const r: Record<string, number> = { total: l.length, autor: 0, coautor: 0 }

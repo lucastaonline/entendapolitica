@@ -109,7 +109,7 @@ export type Perfil = Gente & {
     escopo?: string; escopo_en?: string; resumo: Record<string, number>; porTema?: { tema: string; n: number }[]
     outros?: { total?: number; url?: string; txt?: string; txt_en?: string }; apoios?: { total: number; txt?: string; txt_en?: string }; fonte: Fontes; lista?: Proposta[]
     nota?: string; nota_en?: string
-    /** A lista foi cortada para só um mandato: este período. */
+    /** A lista foi cortada para só um mandato: a frase que diz qual. */
     doMandato?: string
   } | null
   gastos?: {

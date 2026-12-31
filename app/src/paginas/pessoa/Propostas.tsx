@@ -102,7 +102,7 @@ export function Propostas({ p, periodo }: { p: Perfil; periodo?: string }) {
   const escopo =
     ((idioma.en && !pr.escopo_en ? ESCOPO_EN[p.tipo] : campo(pr.escopo, pr.escopo_en)) ?? '').replace(/\.$/, '') +
     (periodo || pr.doMandato
-      ? t(` no mandato de ${periodo || pr.doMandato}`, ` in the ${periodo || pr.doMandato} term`)
+      ? periodo || pr.doMandato
       : federal(p) && antiga !== '9' ? t(`, em todos os mandatos (a mais antiga é de ${antiga.slice(0, 4)})`, `, in all terms (the oldest is from ${antiga.slice(0, 4)})`) : '')
 
   const rodape = (

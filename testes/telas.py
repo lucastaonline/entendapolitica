@@ -1682,6 +1682,8 @@ def axe(c, ap, tema):
         pg.close()
     for k, u in U.items():
         pg, er = abre(c, u)
+        if k in ('votacao', 'pec'):
+            pg.get_by_role('button', name='Ver quem votou o quê').wait_for()
         pg.wait_for_timeout(500)
         roda(pg, k)
         er = [e for e in er if k != '404' or 'status of 404' not in e]
@@ -1717,9 +1719,8 @@ def axe(c, ap, tema):
                 pg.wait_for_timeout(300)
         if k in ('votacao', 'pec'):
             quem = pg.get_by_role('button', name='Ver quem votou o quê')
-            if quem.count():
-                quem.click()
-                pg.wait_for_timeout(600)
+            quem.click()
+            pg.wait_for_timeout(600)
             pg.get_by_role('tab', name='Por partido').click()
             pg.wait_for_timeout(300)
             roda(pg, k + ' por partido')
@@ -1760,6 +1761,8 @@ def axe(c, ap, tema):
             pg.keyboard.type('bom jesus')
             pg.wait_for_timeout(800)
             roda(pg, 'trocar cidade')
+        # o inglês fica guardado: as telas seguintes voltam ao português
+        pg.evaluate("localStorage.removeItem('ep-lang')")
         pg.close()
 
 

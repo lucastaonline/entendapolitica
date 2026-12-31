@@ -143,9 +143,19 @@ def esperados(i, x):
     r = (x.get('propostas') or {}).get('resumo') or {}
     lista, inicio = (x.get('propostas') or {}).get('lista') or [], ((x.get('mandato') or {}).get('inicio') or '')
     if i[:4] in ('sen-', 'dep-') and inicio and len(lista) == r.get('total'):
-        # quem já teve outro mandato no Congresso: a tela abre só com as propostas do mandato de hoje
-        do_mandato = [y for y in lista if (y.get('data') or '') >= inicio]
-        r = {'total': len(do_mandato), 'lei': sum(y['status'] == 'lei' for y in do_mandato)}
+        # quem já teve outro mandato no Congresso: a tela abre só com as propostas de agora, e a frase diz de que período são.
+        # suplente que saiu e voltou conta a legislatura inteira
+        leg = f'{(int(inicio[:4]) - 2023 - (inicio[5:] < "02-01")) // 4 * 4 + 2023}-02-01' if i[:4] == 'dep-' else inicio
+        do_mandato, da_leg = ([y for y in lista if (y.get('data') or '') >= d] for d in (inicio, leg))
+        if len(do_mandato) not in (0, len(lista)):
+            diz = r'Propostas apresentadas [^.\n]*'
+            leis = lambda l: sum(y['status'] == 'lei' for y in l)
+            for que, conta, fim in (('propostas', len, ' propostas? apresentadas?'), ('leis', leis, ' (?:viraram|virou) lei')):
+                a, b, c = (rf'.*?(?<!\d){pontos(conta(l))}{fim}' if conta(l) else '' for l in (do_mandato, da_leg, lista))
+                yield 'propostas', rf'(?s)\A(?:(?=.*{diz}no mandato de){a}|(?=.*{diz}na legislatura de){b}|(?!.*{diz}n[oa] (?:mandato|legislatura) de){c})', que
+            r = {}
+        else:
+            r = {'total': len(do_mandato), 'lei': sum(y['status'] == 'lei' for y in do_mandato)}
     if r.get('total'):
         yield 'propostas', rf'{pontos(r["total"])} propostas? apresentadas?', 'propostas'
         if r.get('lei'):
@@ -222,8 +232,8 @@ with sync_playwright() as p:
                     abas.nth(k).click()
                     pg.wait_for_timeout(250)
                 pg.evaluate("document.querySelectorAll('main details').forEach(d=>d.open=true)")
-                # o nome da pessoa pode ter uma palavra comum ("Roberto Cidade")
-                achou = [y for y in pg.evaluate(JS) if y[1].strip() != nome.strip()]
+                # o nome da pessoa ou da cidade pode ter uma palavra comum ("Roberto Cidade", "Governador Valadares")
+                achou = [y for y in pg.evaluate(JS) if y[1].strip() != nome.strip() and 'Governador Valadares' not in y[1]]
                 ok(not achou, f'{i} em inglês, aba {k}: sem português solto', achou[:3])
             ok(not erros, f'{i} em inglês: sem erro', erros[:2])
             pg.evaluate("localStorage.removeItem('ep-lang')")

@@ -142,7 +142,7 @@ const LegendaFolhas = ({ autor, coautor }: { autor?: number; coautor?: number })
 function Caminho({ p, abre, passado, dobra }: { p: Perfil; abre: Abre; passado?: boolean; /** já está dentro de uma dobra com este título */ dobra?: boolean }) {
   const pr = p.propostas!
   const { r, total, partes, etapa, porFolha, teto } = etapas(p, abre)
-  const escopo = ((idioma.en && !pr.escopo_en ? ESCOPO_EN[p.tipo] : campo(pr.escopo, pr.escopo_en)) ?? '').replace(/\.$/, '') + (pr.doMandato ? t(` no mandato de ${pr.doMandato}`, ` in the ${pr.doMandato} term`) : '')
+  const escopo = ((idioma.en && !pr.escopo_en ? ESCOPO_EN[p.tipo] : campo(pr.escopo, pr.escopo_en)) ?? '').replace(/\.$/, '') + (pr.doMandato ?? '')
   if (!total)
     return (
       <>

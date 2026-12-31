@@ -18,7 +18,7 @@ import { data, dataLonga, doEstado, hoje, idade, nomeUf, num, partido } from '@/
 import { esfera, oQueFazCargo, trabalho } from '@/lib/cargos'
 import { fatos, type Fato, type Secao } from '@/lib/fatos'
 import { dentro, perfilDeHoje, resumoDe, todasAsFontes, usePessoa, useVista, type Vazio } from '@/lib/pessoa'
-import { cargoLugar, fontesItem, periodoT, resultadoT, rotuloT, useHistoria, type Historia, type MandatoT } from '@/lib/trajetoria'
+import { cargoLugar, fontesItem, noPeriodo, periodoT, resultadoT, rotuloT, useHistoria, type Historia, type MandatoT } from '@/lib/trajetoria'
 import { useTrilha } from '@/lib/trilha'
 import { url, useMonta, useRolaAte, useTrocaParams } from '@/lib/urls'
 import type { Perfil } from '@/lib/tipos'
@@ -95,7 +95,7 @@ function abasDe(p: Perfil, md?: MandatoT): Aba[] {
       ver: () => (
         <>
           {leis && <section id="leis" className="mb-10 scroll-mt-20">{md && !p.executivo ? <SemDados v={p} md={md} oque="leis" /> : <LeisAssinadas p={p} />}</section>}
-          {temProp ? <Propostas p={p} periodo={md && periodoT(md)} /> : md && <SemDados v={p} md={md} oque="propostas" />}
+          {temProp ? <Propostas p={p} periodo={md && noPeriodo(md)} /> : md && <SemDados v={p} md={md} oque="propostas" />}
         </>
       ),
     })

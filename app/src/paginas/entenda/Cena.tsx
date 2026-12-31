@@ -7,7 +7,7 @@ import { Iso } from '@/diagramas/pecas'
 import { guarda, lembra } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
 
-const CENAS: Record<number, () => Promise<{ monta: Montador }>> = { 3: () => import('@/cena3d/cenas/parte3'), 1: () => import('@/cena3d/cenas/parte1'), 2: () => import('@/cena3d/cenas/parte2') }
+const CENAS: Record<number, () => Promise<{ monta: Montador }>> = { 3: () => import('@/cena3d/cenas/parte3'), 1: () => import('@/cena3d/cenas/parte1'), 2: () => import('@/cena3d/cenas/parte2'), 4: () => import('@/cena3d/cenas/parte4') }
 
 // A escolha da pessoa vale mais que o padrão; sem escolha, respeita "menos movimento" e "economia de dados".
 const CHAVE = 'ep-animacao-3d'

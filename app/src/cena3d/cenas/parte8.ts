@@ -75,10 +75,10 @@ export const monta: Montador = ({ en }) => {
   const notas = [0, 1, 2].map((i) => tem(folhaDeFrente(), lt(10 + i * 18, 6 + (i % 2) * 3), [[8, 8]], { tam: 1.1 }))
   const lupa2 = tem(Poder.lupa3d().peca(), lt(10, 18, 25), [[8, 8]], FRENTE)
   const pegada = () => new Forma().bola(0, 0, 0.6, 2, T3.escuro, 0.3).bola(0.4, 3.1, 0.5, 1.3, T3.escuro, 0.3)
-  Array.from({ length: 6 }, (_, i) => tem(pegada().peca(false), lt(-36 + i * 13, 8 + (i % 2) * 7), [[9, 9]], { tam: 1.5, gira: Math.PI * 0.75 }))
-  const lupa3 = tem(Poder.lupa3d().peca(), lt(-20, 12, 22), [[9, 9]], { tam: 0.9, ...FRENTE })
-  placa(p('Polícia Federal', 'Federal Police'), 44, lt(-26, -22, 24), 9)
-  placa(p('Polícia Civil', 'Civil Police'), 40, lt(30, -22, 24), 9)
+  Array.from({ length: 6 }, (_, i) => tem(pegada().peca(false), lt(-36 + i * 13, 23 + (i % 2) * 7), [[9, 9]], { tam: 1.5, gira: Math.PI * 0.75 }))
+  const lupa3 = tem(Poder.lupa3d().peca(), lt(-20, 31, 14), [[9, 9]], { tam: 0.9, ...FRENTE })
+  placa(p('Polícia Federal', 'Federal Police'), 44, lt(-28, 5, 0), 9)
+  placa(p('Polícia Civil', 'Civil Police'), 40, lt(30, 5, 0), 9)
   tem(Poder.planalto3d().peca(), lt(0, -16), [[10, 10]])
   const lupa4 = tem(Poder.lupa3d().peca(), lt(-20, 14, 26), [[10, 10]], { tam: 1.15, ...FRENTE })
   placa('CGU', 24, lt(22, 24, 0), 10)
@@ -214,7 +214,7 @@ export const monta: Montador = ({ en }) => {
     },
     { v: v(lt(4, 2), 16, 118, 84), g: quem(so(0, lt(-14, 8, 3)), so(1, lt(6, 8, 3))), vida(k, t) { conversa(k, t, [0, 1], 2.4); em(falas[0], lt(-14, 9, 22)); mostra(falas[0], k * vez(t, 2, 2.4, 0)); em(falas[1], lt(6, 9, 22)); mostra(falas[1], k * vez(t, 2, 2.4, 1)); gratis.scale.multiplyScalar(1 + k * 0.06 * onda(t, 3)) } },
     { v: v(lt(4, 2), 17, 126, 88), g: quem(so(0, lt(-4, 30)), so(1, lt(58, 26))), vida(k, t) { const x = ciclo(t, 6) * 3; const i = Math.floor(x); passeia(lupa2, k, ciclo(t, 6), [[0, lt(10, 18, 25)], [0.33, lt(28, 20, 25)], [0.66, lt(46, 18, 25)], [0.95, lt(46, 18, 25)], [1, lt(10, 18, 25)]]); salta(notas[i], k * morro(x - i, 0.2, 0.4, 0.6, 0.8), 2); voa(moedas[0], x - i, lt(-32, 8, 26), lt(10 + i * 18, 8, 16), 10, k * 1.2) } },
-    { v: v(lt(0, 0), 15, 132, 88), g: quem(so(12, lt(-26, -20)), so(13, lt(30, -20))), vida(k, t) { passeia(lupa3, k, ciclo(t, 8), [[0, lt(-20, 12, 22)], [0.45, lt(32, 14, 22)], [0.55, lt(32, 14, 22)], [1, lt(-20, 12, 22)]]); conversa(k, t, [12, 13], 2.4) } },
+    { v: v(lt(0, 2), 12, 132, 88), g: quem(so(12, lt(-28, -18)), so(13, lt(30, -18))), vida(k, t) { passeia(lupa3, k, ciclo(t, 8), [[0, lt(-20, 31, 14)], [0.45, lt(32, 33, 14)], [0.55, lt(32, 33, 14)], [1, lt(-20, 31, 14)]]); conversa(k, t, [12, 13], 2.4) } },
     { v: v(lt(0, 0), 17, 124, 88), g: quem(so(0, lt(4, 28)), so(1, lt(44, 26))), vida(k, t) { olha(lupa4, t, k, 16, 7); conversa(k, t, [0, 1], 2.6) } },
 
     {

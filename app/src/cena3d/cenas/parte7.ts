@@ -50,7 +50,7 @@ export const monta: Montador = ({ en }) => {
   // de dois em dois anos
   const nomes = (l: string[], onde: Ponto[], de: number, w: number[]) => l.map((t, i) => tem(Poder.placa(t, w[i]), onde[i], [[de, de]]))
   const pais = [Poder.planalto3d(), Poder.congresso3d(), Poder.palacioEstado3d()].map((f, i) => tem(f.peca(), la([-62, 0, 62][i], [-6, -30, -6][i]), [[2, 2]], { tam: 0.72 }))
-  nomes([p('Presidente', 'President'), p('Senadores e deputados', 'Senators and deputies'), p('Governador', 'Governor')], [la(-62, 14, 0), la(0, -22, 30), la(62, 14, 0)], 2, [42, 58, 42])
+  nomes([p('Presidente', 'President'), p('Senadores e deputados', 'Senators and deputies'), p('Governador', 'Governor')], [la(-62, 14, 0), la(0, -22, 26), la(62, 14, 0)], 2, [42, 58, 42])
   const ano = tem(folhinha(p('Eleição', 'Election'), '2026', 38), la(0, 38), [[2, 2]])
   const cidade = [Poder.prefeitura3d(), Poder.camaraMunicipal3d()].map((f, i) => tem(f.peca(), la([-46, 46][i], -14), [[3, 3]], { tam: 0.85 }))
   nomes([p('Prefeito', 'Mayor'), p('Vereadores', 'City councilors')], [la(-46, 12, 0), la(46, 12, 0)], 3, [38, 48])
@@ -169,7 +169,7 @@ export const monta: Montador = ({ en }) => {
       v: v(la(0, 0), 17, 190, 118), g: quem([0, 3, (i) => la(-64 + i * 11, 40 + (i % 2) * 4)], [4, 13, pertoDaUrna]),
       vida(k, t) { votam(k, t, [4, 7, 10, 13, 6], la(36, -8, 42), 8, 1.4); const x = ciclo(t, 8) * 4; const i = Math.floor(x); const g = gente[i].position; voa(votos[1], (x - i - 0.1) / 0.6, [g.x, g.z, 14], la(-48, 26, 11), 7, k * 0.5); salta(caixinha, k * morro(ciclo(t, 4), 0.1, 0.2, 0.3, 0.45), 1.4); salta(caixa, k * morro(ciclo(t, 4), 0.55, 0.65, 0.75, 0.9), 2) },
     },
-    { v: v(la(0, 4), 16, 184, 112), g: quem([0, 7, (i) => la([-78, -66, -54, -30, 28, 52, 64, 76][i], 34 + (i % 2) * 7)]), vida(k, t) { ano.scale.multiplyScalar(1 + k * 0.05 * onda(t, 3)); const i = Math.floor(ciclo(t, 7.2) * 3); salta(pais[i], k * morro(ciclo(t, 2.4), 0.1, 0.3, 0.6, 0.9), 3); votamAlto(gente, t, k, 8) } },
+    { v: v(la(0, 2), 25, 184, 112), g: quem([0, 7, (i) => la([-78, -66, -54, -30, 28, 52, 64, 76][i], 34 + (i % 2) * 7)]), vida(k, t) { ano.scale.multiplyScalar(1 + k * 0.05 * onda(t, 3)); const i = Math.floor(ciclo(t, 7.2) * 3); salta(pais[i], k * morro(ciclo(t, 2.4), 0.1, 0.3, 0.6, 0.9), 3); votamAlto(gente, t, k, 8) } },
     { v: v(la(0, 4), 16, 168, 108), g: quem([0, 7, (i) => la([-70, -58, -46, -30, 30, 46, 58, 70][i], 34 + (i % 2) * 7)]), vida(k, t) { ano2.scale.multiplyScalar(1 + k * 0.05 * onda(t, 3)); const i = Math.floor(ciclo(t, 4.8) * 2); salta(cidade[i], k * morro(ciclo(t, 2.4), 0.1, 0.3, 0.6, 0.9), 3); votamAlto(gente, t, k, 8) } },
     { v: v(la(2, 4), 32, 134, 92), g: quem([0, 6, (i) => la(-52 + i * 17, 36 + (i % 2) * 5)]), vida(k, t) { mes1.scale.multiplyScalar(1 + k * 0.03 * onda(t, 3.2)); hora.scale.multiplyScalar(1 + k * 0.03 * onda(t, 3.2, 0.5)); votamAlto(gente, t, k, 7) } },
     { v: v(la(0, 4), 32, 134, 92), g: quem([0, 1, (i) => la([26, 53][i], 0, 13.6)], [2, 6, (i) => la(-54 + i * 27, 38 + (i % 2) * 5)]), vida(k, t) { mes2.scale.multiplyScalar(1 + k * 0.03 * onda(t, 3.2)); for (const i of [0, 1]) { const x = k * vez(t, 2, 2.4, i); mao(gente[i], x); acena(gente[i], i, t, x); fala(gente[i], t, x, i) } } },

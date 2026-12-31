@@ -3,7 +3,7 @@
 - Em todas: "undefined", "null", "NaN", "[object" no texto visível.
 - Em ?lang=en: palavras que só existem em português, fora de elementos marcados com lang="pt-BR"
   (textos oficiais, como ementas e nomes de órgãos, ficam marcados e não contam).
-Uso: python testes/verifica_texto.py "pessoa.html?id=pres-lula&lang=en" ...   (precisa do servidor em 8770)
+Uso: python testes/verifica_texto.py "pessoa.html?id=pres-lula&lang=en" ...   (servidor: EP_B, como em testes/apoio.py)
 """
 import asyncio
 import collections
@@ -11,7 +11,8 @@ import sys
 
 from playwright.async_api import async_playwright
 
-BASE = __import__("os").environ.get("EP_BASE", "http://127.0.0.1:8770/")  # outro servidor: EP_BASE=http://127.0.0.1:8771/
+from apoio import B
+
 sys.stdout.reconfigure(encoding="utf-8")
 
 JS = r"""() => {
@@ -59,7 +60,7 @@ async def main():
         total = 0
         for url in urls:
             await pg.goto("about:blank")
-            await pg.goto(BASE + url, wait_until="networkidle")
+            await pg.goto(B + "/" + url.lstrip("/"), wait_until="networkidle")
             await pg.wait_for_timeout(1800)
             # abre "mostrar mais" e blocos recolhidos, para conferir o texto escondido também
             await pg.evaluate("""() => { document.querySelectorAll('details').forEach(d => d.open = true); }""")
@@ -73,4 +74,5 @@ async def main():
         print(f"\nTOTAL: {total}")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

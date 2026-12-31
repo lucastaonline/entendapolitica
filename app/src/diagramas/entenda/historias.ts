@@ -1,6 +1,6 @@
 import { camara, escola, lixo, onibus, policia, posto, praca, prefeitura, rua } from '../modelosCidade'
 import { cadeira, casaCamara, casaSenado, congresso, constituicaoLivro, folhaLei, palacioEstado, palacioPlanalto, stf, tribunal, votantes } from '../modelosPoderes'
-import { arvore, C, caixa, cil, type Cor, gente, lin, PELE, t } from '../iso'
+import { arvore, bola, C, caixa, cil, type Cor, e, gente, lin, PELE, t } from '../iso'
 import * as E from './pecasEntenda'
 
 /** O desenho parado de cada frase da história, na mesma ordem das frases. */
@@ -38,6 +38,23 @@ const aposentados = () => [[9, 25], [25, 9]].map(([x, y], i) => gente(x, y, 0, [
 const dinheiro = () => caixa(5, 7, 0, 22, 18, 13, C.cinza) + caixa(8, 10, 13, 8, 10, 4, C.azul) + moeda(29, 12, 0) + moeda(30, 20, 0) + moeda(29, 28, 0) + moeda(18, 30, 0)
 const tropa = () => bandeira() + [C.folha, C.marinho, C.azul].map((c, i) => gente(6 + i * 14, 37, 0, c, PELE[i], 0.9)).join('')
 const visita = () => caixa(4, 8, 0, 14, 14, 14, C.azul) + caixa(24, 8, 0, 14, 14, 14, C.tijolo) + gente(16, 32, 0, C.azul, PELE[1], 1.1) + gente(25, 32, 0, C.tijolo, PELE[2], 1.1)
+
+const CORES = [C.tijolo, C.azul, C.lilas, C.folha, C.marinho] as const
+const pes = (l: readonly (readonly [number, number, number?])[], k = 1, z = 0) => l.map(([x, y, i = 0]) => gente(x, y, z, CORES[i % 5], PELE[i % 5], k)).join('')
+const torre = (x: number, y: number, n: number, c: Cor = C.ouro, l = 7) => Array.from({ length: n }, (_, i) => caixa(x, y, i * 3.2, l, l, 2.6, c)).join('')
+/** Tempo no cargo: oito blocos para o senador, quatro para os outros. */
+const anos = () => [[3, 8], [12, 4], [21, 4], [30, 4]].map(([x, n], i) => torre(x, 10, n, i ? C.areia : C.ouro, 6) + gente(x + 3, 26, 0, CORES[i], PELE[i], 1.2)).join('')
+const duplas = () => [2, 15, 28].map((x, i) => caixa(x, 12, 0, 11, 16, 3, C.branco) + gente(x + 3.5, 18, 3, CORES[i], PELE[i], 1.1) + gente(x + 8, 24, 3, CORES[i], PELE[i + 1], 0.8)).join('')
+const fila = () => [[4, 13, 0], [15, 10, 1], [26, 7, 2]].map(([x, h, i]) => caixa(x, 12, 0, 9, 9, h, i === 1 ? C.ouro : C.branco) + gente(x + 4.5, 17, h, CORES[i], PELE[i], 1)).join('')
+const trio = (...l: (() => string)[]) => E.mini(l[0](), 11, 0, 0, 0.5) + E.mini(l[1](), 0, 20, 0, 0.5) + E.mini(l[2](), 20, 20, 0, 0.5)
+const predios = (n: number) => Array.from({ length: n }, (_, i) => caixa(3 + i * 12, 6, 0, 8, 22, 13, C.vidro) + caixa(2 + i * 12, 5, 13, 10, 24, 1.6, C.branco)).join('')
+/** Cada figurinha vale umas 1.700 vagas: 34 de vereador, 7 de prefeito e vice, 1 de todas as outras. */
+const vagas = () => t(0, 0, 40, 27, 0.1, C.folha[0]) + t(0, 29, 28, 11, 0.1, C.azul[0]) + t(30, 29, 10, 11, 0.1, C.ouro[0]) + Array.from({ length: 34 }, (_, i) => gente(3 + (i % 9) * 4.2, 4 + Math.floor(i / 9) * 6.2, 0, C.folha, PELE[i % 5], 0.55)).join('') + Array.from({ length: 7 }, (_, i) => gente(3 + i * 3.7, 35, 0, C.marinho, PELE[i % 5], 0.55)).join('') + gente(35, 35, 0, C.tijolo, PELE[1], 0.55)
+const salarios = (l: readonly number[]) => l.map((n, i) => torre(2 + i * 13, 8, n, C.ouro, 8) + gente(6 + i * 13, 25, 0, CORES[i], PELE[i], 1.1)).join('')
+const teto = () => salarios([3, 5, 2]) + caixa(0, 4, 19, 39, 14, 1.6, C.marinho)
+/** O círculo e o quadrado do exemplo inventado, com o que cada um quer. */
+const inventados = () => E.mini(parque(), 0, 0, 0, 0.5) + E.mini(onibus(), 20, 0, 0, 0.5) + caixa(4, 27, 0, 12, 3, 12, C.branco) + bola(10, 30.2, 6, 3.4, C.lilas) + caixa(24, 27, 0, 12, 3, 12, C.branco) + e(27, 3, 6, 6, 30.2, C.azul[1])
+const federacao = () => caixa(2, 10, 0, 36, 20, 3, C.ouro) + pes([[8, 16, 0], [13, 23, 0], [7, 25, 0]], 1.1, 3) + pes([[25, 16, 1], [31, 21, 1], [26, 26, 1]], 1.1, 3)
 
 export const CENAS_PARADAS: Record<number, CenaParada[]> = {
   1: [
@@ -110,6 +127,19 @@ export const CENAS_PARADAS: Record<number, CenaParada[]> = {
     cena(() => dupla(C.tijolo, C.lilas), -14), cena(() => dupla(C.tijolo, C.lilas), -14), cena(() => dupla(C.tijolo, C.lilas), -14), cena(E.urna, -13), cena(quadra, 2), cena(() => dupla(C.tijolo, C.lilas), -14),
     cena(aparelho, -24), cena(E.noticia, -20), cena(E.noticia, -20), cena(aparelho, -24), cena(tela, -24), cena(() => aparelho() + sinal(8, 33, false), -24),
     cena(E.titulo, 1), cena((s) => (s.q9 > 0 ? tela() : aparelho()), -24),
+    cena(bandeira, -31),
+  ],
+  4: [
+    cena(E.pulpitos, -14),
+    cena(() => E.andares(), -34), cena(() => palacioPlanalto() + pes([[8, 37, 3], [20, 38, 1], [32, 37, 4]], 0.8), -28), cena(() => palacioEstado() + pes([[8, 37, 4], [32, 37, 4]], 0.8), -40), cena(prefeitura, -30), cena(E.calendarios, -16), cena(() => cadeira(C.ouro) + gente(20, 20, 9, C.tijolo, PELE[1], 1.2), -18), cena(E.doisTurnos, -14),
+    cena(folhaLei, 4), cena(casaSenado, -26), cena(casaCamara, -30), cena(E.plenarioIso, -5), cena(camara, -14), cena(anos, -22), cena(votantes, -6),
+    cena(duplas, -14), cena(() => cadeira(C.ouro) + pes([[34, 26, 1]], 1.3), -18), cena(() => cadeira(C.marinho) + pes([[32, 16, 1], [32, 30, 2]], 1.1), -18), cena(fila, -20),
+    cena(E.roda, -5), cena(E.grupos, -3), cena(() => trio(palacioEstado, prefeitura, E.roda), -24), cena(E.cadeiraVazia, -14),
+    cena(() => predios(3), -14), cena(() => trio(posto, escola, E.cofre), -14), cena(() => E.mini(parque(), 0, 9, 0, 0.5) + E.mini(visita(), 20, 9, 0, 0.5), -10), cena(() => E.mini(predios(3), 0, 0, 0, 0.62) + E.mini(folhaLei(), 18, 18, 0, 0.55), -12),
+    cena(vagas, -5),
+    cena(() => salarios([4, 4, 4]), -14), cena(congresso, -33), cena(() => salarios([2, 4, 3]), -14), cena(teto, -26),
+    cena(E.grupos, -3), cena(E.pulpitos, -14), cena(inventados, -12), cena(federacao, -10),
+    cena((s) => (s.q10 > 0 ? anos() : E.calendarios()), -22), cena((s) => (s.q11 > 0 ? E.grupos() : palacioPlanalto()), -28),
     cena(bandeira, -31),
   ],
 }

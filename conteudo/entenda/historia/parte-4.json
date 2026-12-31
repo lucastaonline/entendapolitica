@@ -1,0 +1,278 @@
+{
+ "parte": 4,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "Cada cargo tem uma tarefa",
+    "en": "Each office has a job",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Uns governam. Outros fazem as leis.",
+     "en": "Some govern. Others make the laws.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "cf-art76-84-87",
+    "cf-art44",
+    "cf-art28",
+    "cf-art29"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Presidente, governador e prefeito",
+    "en": "President, governor and mayor",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Eles governam: colocam as leis em prática e cuidam dos serviços públicos.",
+     "en": "They govern: they put the laws into practice and take care of public services.",
+     "de": "texto"
+    },
+    {
+     "pt": "O presidente governa o país e comanda o Exército, a Marinha e a Aeronáutica.",
+     "en": "The president governs the country and commands the Army, the Navy and the Air Force.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "O governador governa o estado. Ele comanda as polícias do estado.",
+     "en": "The governor governs the state. The governor commands the state’s police forces.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "O prefeito governa a cidade, que cuida das ruas, da luz e dos postos de saúde.",
+     "en": "The mayor governs the city, which takes care of streets, streetlights and health clinics.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "Os três ficam 4 anos no cargo. Esse tempo se chama mandato.",
+     "en": "All three stay in office for 4 years. This time is called a term.",
+     "de": "cards.0.dados.0"
+    },
+    {
+     "pt": "Quem ganha pode ser eleito de novo, mas só uma vez seguida.",
+     "en": "The winner can be elected again, but only once in a row.",
+     "de": "cards.0.dados.1"
+    },
+    {
+     "pt": "Para vencer, o presidente precisa de mais da metade dos votos válidos. Se ninguém conseguir, há outra votação.",
+     "en": "To win, the president needs more than half of the valid votes. If nobody gets there, there is another vote.",
+     "de": "cards.0.dados.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Senador, deputados e vereador",
+    "en": "Senator, deputies and city councilor",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Eles fazem as leis e ajudam a vigiar quem governa.",
+     "en": "They make the laws and help keep watch over those who govern.",
+     "de": "texto"
+    },
+    {
+     "pt": "O senador faz leis para o país. São 3 por estado e 3 pelo Distrito Federal.",
+     "en": "The senator makes laws for the country. There are 3 for each state and 3 for the Federal District.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "O deputado federal também faz leis para o país. Ele representa o povo na Câmara dos Deputados.",
+     "en": "The federal deputy also makes laws for the country, representing the people in the Chamber of Deputies.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "O deputado estadual faz as leis do estado, na Assembleia Legislativa.",
+     "en": "The state deputy makes the state’s laws, in the Legislative Assembly.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "O vereador faz as leis da cidade e fiscaliza o prefeito.",
+     "en": "The city councilor makes the city’s laws and keeps a check on the mayor.",
+     "de": "cards.3"
+    },
+    {
+     "pt": "O senador fica 8 anos no cargo. Os outros ficam 4.",
+     "en": "The senator stays in office for 8 years. The others stay for 4.",
+     "de": "cards.0.dados.0"
+    },
+    {
+     "pt": "Eles podem ser eleitos de novo, sem limite de vezes.",
+     "en": "They can be elected again, with no limit on how many times.",
+     "de": "texto"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Quem fica no lugar de quem sai?",
+    "en": "Who takes the place of someone who leaves?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Presidente, governador e prefeito têm um vice, eleito junto com eles.",
+     "en": "President, governor and mayor each have a vice, elected together with them.",
+     "de": "colunas.0.itens.1"
+    },
+    {
+     "pt": "Se o prefeito deixar o cargo, a vice-prefeita vira prefeita.",
+     "en": "If the mayor leaves office, the vice mayor becomes mayor.",
+     "de": "colunas.0.exemplo"
+    },
+    {
+     "pt": "Cada senador é eleito com 2 suplentes, que são os substitutos dele.",
+     "en": "Each senator is elected with 2 alternates, who are the senator’s substitutes.",
+     "de": "colunas.1.itens.0"
+    },
+    {
+     "pt": "O suplente do deputado e do vereador é o próximo mais votado do mesmo partido ou federação de partidos.",
+     "en": "For deputies and councilors, the alternate is the next most voted person in the same party or party federation.",
+     "de": "colunas.1.itens.1"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Quem ajuda a governar?",
+    "en": "Who helps to govern?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Quem governa monta uma equipe. Essas pessoas não são eleitas: são escolhidas.",
+     "en": "Those who govern put together a team. These people are not elected: they are chosen.",
+     "de": "texto"
+    },
+    {
+     "pt": "O presidente escolhe os ministros. Cada um cuida de uma área, como saúde ou educação.",
+     "en": "The president chooses the ministers. Each one takes care of one area, such as health or education.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "O governador e o prefeito escolhem os secretários.",
+     "en": "The governor and the mayor choose the secretaries.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Quem escolhe também pode trocar a pessoa quando quiser.",
+     "en": "Whoever chooses can also replace the person at any time.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O que é um ministério?",
+    "en": "What is a ministry?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "É uma parte do governo do país que cuida de um assunto.",
+     "en": "It is a part of the country’s government that takes care of one subject.",
+     "de": "texto"
+    },
+    {
+     "pt": "Um cuida da saúde. Outro, da educação. Outro, do dinheiro do governo do país.",
+     "en": "One takes care of health. Another, education. Another, the money of the country’s government.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "Outro cuida das florestas. Outro, da relação do Brasil com outros países.",
+     "en": "Another takes care of forests. Another, Brazil’s relations with other countries.",
+     "de": "cards.3"
+    },
+    {
+     "pt": "A lista de ministérios muda conforme o governo. Quem decide é uma lei.",
+     "en": "The list of ministries changes with each government. A law decides it.",
+     "de": "cards.5"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Quantas pessoas eleitas o Brasil tem?",
+    "en": "How many elected people does Brazil have?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "São mais de 71 mil vagas. A grande maioria é de vereadores.",
+     "en": "There are more than 71 thousand seats. The great majority are city councilors.",
+     "de": "texto"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Quanto ganha quem é eleito?",
+    "en": "How much do elected people earn?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Em 2026, presidente, vice, ministros, deputados federais e senadores ganham R$ 46.366,19 por mês, antes dos descontos.",
+     "en": "In 2026, president, vice, ministers, federal deputies and senators earn R$ 46,366.19 a month, before deductions.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Quem decide esse valor é o próprio Congresso.",
+     "en": "Congress itself decides this amount.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Deputado estadual e vereador ganham menos. Quanto maior a cidade, maior o limite do vereador.",
+     "en": "State deputies and councilors earn less. The larger the city, the higher the limit for councilors.",
+     "de": "itens.3"
+    },
+    {
+     "pt": "Existe um teto: pela regra, nenhum salário público pode passar do que ganha um ministro do STF, o Supremo.",
+     "en": "There is a ceiling: by the rule, no public salary can be higher than that of a Supreme Court (STF) justice.",
+     "de": "itens.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Por que todo candidato tem partido?",
+    "en": "Why does every candidate have a party?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Partido é um grupo de pessoas com ideias parecidas sobre como cuidar do país.",
+     "en": "A party is a group of people with similar ideas about how to take care of the country.",
+     "de": "texto"
+    },
+    {
+     "pt": "Só pode ser candidato quem está inscrito em um partido.",
+     "en": "Only someone who is a member of a party can be a candidate.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Exemplo inventado: o Partido Círculo quer mais parquinhos; o Quadrado, mais ônibus. Você escolhe com quem concorda.",
+     "en": "A made-up example: the Circle Party wants more playgrounds; the Square Party, more buses. You choose who you agree with.",
+     "de": "coruja"
+    },
+    {
+     "pt": "Dois ou mais partidos podem se juntar e agir como um só. Isso é uma federação.",
+     "en": "Two or more parties can join and act as one. That is a federation.",
+     "de": "itens.4"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

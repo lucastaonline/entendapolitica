@@ -260,7 +260,8 @@ html {
     z-index: 1;
     display: flex;
     min-height: calc(var(--spacing) * 11);
-    padding: 0 calc(var(--spacing) * 5) calc(var(--spacing) * 1);
+    padding: 0 calc(var(--spacing) * 5);
+    line-height: 1.2;
     background: var(--ceu);
   }
   .ceu:not(.apertado) .doca:has(.na-doca) .extras {
@@ -287,7 +288,7 @@ html {
     margin-bottom: calc(-1 * var(--alto));
     margin-left: 39%;
     background: none;
-    mask-image: linear-gradient(to right, transparent, black 13%);
+    mask-image: linear-gradient(to right, transparent, black 9%);
   }
   .cena .tela {
     mask-image: none;

@@ -58,15 +58,33 @@ export function useGestos(ligado: boolean, andar: Andar) {
     const viaja = () => a.current.viaja()
     // quem sai de um "Saber mais" no embalo para no primeiro momento, sem passar correndo pelos outros
     let margem: [number, number] | undefined
-    let preso = 0
+    let preso = false
+    // batidas sem nenhum giro. Página travada não bate: assim um engasgo no meio do embalo não parece uma pausa da pessoa
+    let calado = 9
+    let relogio = 0
+    const conta = () => {
+      calado = 0
+      relogio ||= window.setInterval(() => {
+        if (++calado < 4) return
+        clearInterval(relogio)
+        relogio = 0
+        if (preso) solta()
+      }, 45)
+    }
     const raiz = document.documentElement
-    const solta = () => { clearTimeout(preso); preso = 0; margem = undefined; raiz.style.overflowY = raiz.style.scrollbarGutter = '' }
-    const segura = () => { clearTimeout(preso); preso = window.setTimeout(solta, 170) }
+    const solta = () => { preso = false; margem = undefined; raiz.style.overflowY = raiz.style.scrollbarGutter = '' }
+    const segura = () => { preso = true; conta() }
     const marcaMargem = () => {
       margem = undefined
       const ms = momentos()
       const d = detalhes().find((x) => { const r = x.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight })
-      if (!d || ampliado()) return
+      if (ampliado()) return
+      // quem volta do rodapé para no último momento
+      if (!d) {
+        const fim = ondeFica(ms[ms.length - 1])
+        if (momentoAtual() === ms.length - 1 && scrollY >= fim - 3) margem = [fim, Infinity]
+        return
+      }
       const depois = ms.findIndex((m) => d.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING)
       if (depois > 0) margem = [ondeFica(ms[depois - 1]), ondeFica(ms[depois])]
     }
@@ -89,11 +107,12 @@ export function useGestos(ligado: boolean, andar: Andar) {
       const agora = performance.now()
       const outro = d !== sentido
       const passou = e.timeStamp - ultimo
-      const parou = passou > 170
+      const parou = passou > 170 && calado > 2
       const agoras = [forca, forca * 16 / Math.max(16, passou)]
       // o embalo só diminui: se a força voltou a crescer, ou não caiu, é a pessoa de novo
       const empurrou = gasto && !viaja() && agora - saiu > 800 && forca > 10 && (agoras.every((f, i) => f > vales[i] * 1.8 + 6) || agoras.every((f, i) => f >= picos[i] * 0.8))
       ultimo = e.timeStamp
+      conta()
       if (outro || parou || empurrou) {
         sentido = d
         soma = 0
@@ -108,8 +127,7 @@ export function useGestos(ligado: boolean, andar: Andar) {
         picos = agoras.map((f, i) => Math.max(picos[i], f))
       }
       if (quem === 'pagina') {
-        if (preso) segura()
-        else a.current.para()
+        if (!preso) a.current.para()
         return
       }
       if (e.cancelable) e.preventDefault()
@@ -230,6 +248,7 @@ export function useGestos(ligado: boolean, andar: Andar) {
     addEventListener('resize', assenta)
     return () => {
       clearTimeout(id)
+      clearInterval(relogio)
       solta()
       removeEventListener('wheel', roda)
       removeEventListener('touchstart', poe)

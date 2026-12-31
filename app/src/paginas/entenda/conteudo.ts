@@ -60,7 +60,7 @@ export function carregaParte(n: number, en: boolean, teste: boolean) {
   const ja = guardadas.get(k)
   if (ja) return ja
   const vai = (async () => {
-    if (teste && n === 1) return { parte: (await import('../../../../testes/parte-teste.json')).default as unknown as Parte, traduzida: true }
+    if (teste && n === 1) return { parte: (await import('./parte-teste.json')).default as unknown as Parte, traduzida: true }
     const pega = pastas[`${raiz}${en ? 'en/' : ''}parte-${n}.json`]
     if (en && pega) {
       try {

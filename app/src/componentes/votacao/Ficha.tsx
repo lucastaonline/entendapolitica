@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { Abas } from '@/componentes/Abas'
-import { Carregando, Externo, Falhou, Fonte, Ir, OutraAba } from '@/componentes/basico'
+import { Carregando, Externo, Falhou, Fonte, Ir, OutraAba, Veiculo } from '@/componentes/basico'
 import { abreDobra, Dobra, SaberMais } from '@/componentes/Dobra'
 import { useDados } from '@/lib/dados'
 import { corta, data, dataLonga, hora, norm, num } from '@/lib/formato'
@@ -268,7 +268,7 @@ export function Fontes({ l, atualizado }: { l: TFonte[]; atualizado?: string }) 
         {l.map((x) => (
           <li key={x.url}>
             <a href={x.url} target="_blank" rel="noopener noreferrer" className="inline-block rounded-sm py-1.5 underline decoration-current/30 underline-offset-3 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/60">
-              <b className="font-semibold text-foreground">{x.veiculo}</b>: {x.titulo}<OutraAba />
+              <b className="font-semibold text-foreground"><Veiculo n={x.veiculo} /></b>: <Veiculo n={x.titulo} /><OutraAba />
             </a>
           </li>
         ))}

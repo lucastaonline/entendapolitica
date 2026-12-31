@@ -19,7 +19,7 @@ export function SeletorMandato({ termos, termo, modo, className, guardaUf }: { t
         const q = quando(x)
         const opcao = (valor: string, resto: string) => <NativeSelectOption key={valor} value={valor}>{rotulo(x)}{resto}</NativeSelectOption>
         return [
-          ...(faltaPosse(x) ? [opcao(x.id, t(' (vai começar)', ' (upcoming)'))] : []),
+          ...(faltaPosse(x) ? [opcao(x.id, q === 'agora' ? t(' (quem ainda vai assumir)', ' (taking office soon)') : t(' (vai começar)', ' (upcoming)'))] : []),
           ...(q === 'agora' ? [opcao('', t(' (agora)', ' (now)'))] : q === 'passado' ? [opcao(x.id, '')] : []),
         ]
       })}

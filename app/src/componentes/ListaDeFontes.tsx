@@ -1,14 +1,14 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { t } from '@/lib/idioma'
 import type { Fonte } from '@/lib/tipos'
-import { Externo, GatilhoFontes } from './basico'
+import { Externo, GatilhoFontes, Veiculo } from './basico'
 
 export function Lista({ l }: { l: Fonte[] }) {
   return (
     <ul className="space-y-3 text-sm">
       {l.map((f) => (
         <li key={f.url + f.titulo}>
-          <Externo href={f.url} className="inline font-medium">{f.veiculo}</Externo>
+          <Externo href={f.url} className="inline font-medium"><Veiculo n={f.veiculo} /></Externo>
           <span lang="pt-BR" className="block text-muted-foreground">{f.titulo}</span>
         </li>
       ))}

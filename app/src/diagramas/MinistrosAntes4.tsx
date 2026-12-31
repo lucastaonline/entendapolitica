@@ -24,6 +24,7 @@ export default function MinistrosAntes4({ mandato }: { mandato: string }) {
   const [q, setQ] = useState('')
   useDesce(!!governos)
   const acha = (p: PastaAntes) => norm([p.nome, p.nome_en, ...p.pessoas.flatMap((x) => [x.nome, x.conhecido])].join(' ')).includes(norm(q.trim()))
+  if (erro?.message === '404') return <Aviso><p>{t('Este site ainda não tem a lista de ministros deste mandato.', 'This site does not have the list of ministers for this term yet.')}</p></Aviso>
   if (erro) return <Falhou erro={erro} />
   const n = governos?.reduce((s, g) => s + g.pastas.filter(acha).length, 0) ?? 0
   return (

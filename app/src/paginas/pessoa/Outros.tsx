@@ -1,4 +1,4 @@
-import { Aviso, Externo, Fonte } from '@/componentes/basico'
+import { Aviso, comAspas, Externo, Fonte } from '@/componentes/basico'
 import { Dobra, SaberMais } from '@/componentes/Dobra'
 import { gastosEmConferencia } from '@/lib/fatos'
 import { dinheiro } from '@/lib/formato'
@@ -72,7 +72,13 @@ export function Gastos({ p }: { p: Perfil }) {
           <div className="max-w-prose space-y-3">
             <p>{verba}</p>
             {nome && <p><b>{t('O que entra aqui:', 'What is counted here:')}</b> <span lang={idioma.en && !g.nome_en ? 'pt-BR' : undefined}>{nome}</span></p>}
-            {g.obs && <p>{frase('obs', g.obs, g.obs_en)}</p>}
+            {p.tipo === 'sen' ? (
+              // o aviso que vem nos dados cita um nome interno e só existe em português
+              <p>{comAspas(t(
+                `O nome oficial é “Cota para o exercício da atividade parlamentar” (CEAPS). O Senado devolve o dinheiro que a pessoa gastou no trabalho. A soma de todo o período começa em ${mesAno(g.desde ?? '2023-02')}, do mesmo jeito para todos.`,
+                `The official name is “Cota para o exercício da atividade parlamentar” (CEAPS). The Senate pays back the money the person spent on the job. The all-time total starts in ${mesAno(g.desde ?? '2023-02')}, the same way for everyone.`,
+              ))}</p>
+            ) : g.obs && <p>{frase('obs', g.obs, g.obs_en)}</p>}
           </div>
         </Dobra>
       </SaberMais>

@@ -2,6 +2,7 @@ import type { ElementType, ReactNode } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
+import { comAspas } from '@/componentes/basico'
 import { abreDobra, botaoGrande, fraseGrande, linkPontilhado } from '@/componentes/Dobra'
 import type { Frase } from '@/lib/fraseVoto'
 import { trecho } from '@/lib/fraseVoto'
@@ -43,7 +44,7 @@ export function Primeira({ Titulo, H, pagina, sigla, quando, frase, texto, esper
       </p>
       <section id={ancora('resultado')} className="-mx-4 mt-4 grid scroll-mt-4 gap-x-6 gap-y-6 bg-secondary px-4 py-6 sm:-mx-8 sm:grid-cols-2 sm:grid-rows-[auto_1fr] sm:px-8">
         <div>
-          <H className="text-[1.375rem] leading-[1.2] font-extrabold tracking-[-0.01em] text-balance md:text-[1.75rem]">{frase.deu.replace(/(\d) (?=votos|votes|“)/g, '$1\u00a0')}</H>
+          <H className="text-[1.375rem] leading-[1.2] font-extrabold tracking-[-0.01em] text-balance md:text-[1.75rem]">{comAspas(frase.deu.replace(/(\d) (?=votos|votes|“)/g, '$1\u00a0'))}</H>
           {frase.precisava && <p className="mt-2 text-lg font-semibold md:text-xl">{frase.precisava}</p>}
           {frase.nota && <p className="mt-2 max-w-prose">{frase.nota}</p>}
           {aviso && <p className="mt-3 max-w-prose text-sm">{aviso}</p>}

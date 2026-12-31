@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { cn } from 'cn'
-import { Carregando, Falhou, Fonte, Mais } from '@/componentes/basico'
+import { Carregando, comAspas, Falhou, Fonte, Mais } from '@/componentes/basico'
 import { Toque } from '@/componentes/Dobra'
 import { Iso } from '@/diagramas/pecas'
 import { alturaTorre, torre } from '@/diagramas/Pilhas'
@@ -96,7 +96,7 @@ function Cartao({ v, teto, nivel, casa }: { v: VotacaoLocal; teto: number; nivel
       <div className="min-w-0 flex-1 self-center">
         <p className="text-sm text-muted-foreground">{data(v.data)}{v.proposta && <> · <span lang="pt-BR">{v.proposta}</span></>}</p>
         <LinkLocal id={v.id} className="linha-inteira text-lg leading-snug font-bold text-balance">{f.oque}</LinkLocal>
-        <p className="mt-0.5 leading-snug font-semibold">{f.deu}{naLista(f) && <span className="block text-sm font-normal text-muted-foreground">{naLista(f)}</span>}</p>
+        <p className="mt-0.5 leading-snug font-semibold">{comAspas(f.deu)}{naLista(f) && <span className="block text-sm font-normal text-muted-foreground">{naLista(f)}</span>}</p>
         {(v.ementa || v.descricao) && <p lang="pt-BR" className="mt-0.5 line-clamp-3 text-[0.9375rem] leading-snug text-muted-foreground">“{trecho(v.ementa || v.descricao || '')}”</p>}
       </div>
     </li>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { cn } from 'cn'
-import { Carregando, Externo, Falhou, Fonte, Mais } from '@/componentes/basico'
+import { Carregando, comAspas, Externo, Falhou, Fonte, Mais } from '@/componentes/basico'
 import { Dobra, fraseTela, SaberMais } from '@/componentes/Dobra'
 import { CampoTexto, Filtrar } from '@/componentes/Filtro'
 import { Pilula } from '@/componentes/Rotulo'
@@ -123,7 +123,7 @@ export function VotosDaPessoa({ p }: { p: Perfil }) {
                   ) : x.url ? (
                     <Externo href={x.url} className={elo}>{nome}</Externo>
                   ) : <span className="text-lg leading-snug font-bold">{nome}</span>}
-                  {f ? <p className="mt-0.5 leading-snug font-semibold">{f.deu}{f.nota && <span className="block text-sm font-normal text-muted-foreground">{f.nota}</span>}</p>
+                  {f ? <p className="mt-0.5 leading-snug font-semibold">{comAspas(f.deu)}{f.nota && <span className="block text-sm font-normal text-muted-foreground">{f.nota}</span>}</p>
                     : x.v.resultado && <p className="mt-0.5 leading-snug font-semibold">{resultado(x.v.resultado, x.v.descricao).txt}</p>}
                   {oficial && <p lang="pt-BR" className="mt-1 max-w-prose leading-snug text-pretty text-muted-foreground">“{x.casa ? corta(semPlacar(oficial), 180) : trecho(oficial, 180)}”</p>}
                 </div>

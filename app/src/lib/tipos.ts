@@ -149,7 +149,7 @@ export type Cidade = {
   onde?: OndeVer
 }
 export type Prefeitura = Gente & {
-  interino?: boolean; comoAssumiu?: string; comoAssumiu_en?: string; vago?: boolean; txt?: string; txt_en?: string
+  interino?: boolean; comoAssumiu?: string; comoAssumiu_en?: string; vago?: boolean; txt?: string; txt_en?: string; nota_en?: string
   deixou?: { txt?: string; txt_en?: string; fontes?: Fonte[] }; aConfirmar?: boolean; votosDaChapa?: boolean
   executivo?: { leisSancionadas?: number; periodo?: { inicio?: string }; nota?: string; nota_en?: string; fonte?: Fonte }
 }

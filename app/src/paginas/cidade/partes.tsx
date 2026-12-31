@@ -5,7 +5,7 @@ import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Aviso, Externo, Fonte } from '@/componentes/basico'
+import { Aviso, Externo, Fonte, Veiculo } from '@/componentes/basico'
 import { Dobra } from '@/componentes/Dobra'
 import { ComVotos } from '@/componentes/votacao/ListaLocal'
 import { leiDeAcesso } from '@/diagramas/leis'
@@ -95,7 +95,7 @@ export function Eleicao2024({ c, className, linha }: { c: Cidade; className?: st
     <>
       <p>
         {campo(mv.txt, mv.txt_en)}{' '}
-        {mv.fontes[0] && <Externo href={mv.fontes[0].url}>{t('fonte:', 'source:')} {mv.fontes[0].veiculo}</Externo>}
+        {mv.fontes[0] && <Externo href={mv.fontes[0].url}>{t('fonte:', 'source:')} <Veiculo n={mv.fontes[0].veiculo} /></Externo>}
       </p>
       {m.length > 0 && (
         <p className="mt-2">

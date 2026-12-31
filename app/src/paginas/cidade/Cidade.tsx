@@ -49,7 +49,7 @@ function Uma({ ibge, mandato }: { ibge: string; mandato: string }) {
   return <Suspense fallback={<div className="mx-auto max-w-6xl px-4 pt-8 md:px-6"><Carregando /></div>}><Cidade4 d={d} c={c} /></Suspense>
 }
 
-export type Quem = { p?: Gente | null; pref?: Prefeitura | null; vice: boolean; vago: boolean; naoConferido: boolean; cargo: string; detalhe: string; como: string; fontes: TFonte[]; txt: string }
+export type Quem = { p?: Gente | null; pref?: Prefeitura | null; vice: boolean; vago: boolean; naoConferido: boolean; cargo: string; detalhe: string; como: string; fontes: TFonte[]; txt: string; nota: string }
 /** Prefeito e vice, de hoje ou eleitos noutro mandato, com os casos especiais: interino, cargo vago e não conferido. */
 export function quem(d: LugarCidade, c: TCidade, vice: boolean): Quem {
   const pref = d.passado ? null : vice ? c.vice : c.prefeito
@@ -62,6 +62,7 @@ export function quem(d: LugarCidade, c: TCidade, vice: boolean): Quem {
     detalhe: d.passado ? (p as Gente | undefined)?.nota ?? '' : pref?.desde ? t(`no cargo desde ${dataLonga(pref.desde)}`, `in office since ${dataLonga(pref.desde)}`) : votos || frase('situacao', pref?.situacao),
     como: campo(pref?.comoAssumiu, pref?.comoAssumiu_en),
     txt: campo(pref?.txt, pref?.txt_en) || campo(pref?.deixou?.txt, pref?.deixou?.txt_en),
+    nota: campo(pref?.nota, pref?.nota_en),
     fontes: [...listaFontes(pref?.fontes), ...listaFontes(pref?.deixou?.fontes)],
   }
 }

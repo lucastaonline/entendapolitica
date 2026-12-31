@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { cn } from 'cn'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Externo, Fonte, Ir, Mais } from '@/componentes/basico'
+import { comAspas, Externo, Fonte, Ir, Mais } from '@/componentes/basico'
 import { Dobra, fraseTela, linkPontilhado, SaberMais } from '@/componentes/Dobra'
 import { CampoTexto, Filtrar } from '@/componentes/Filtro'
 import { Pilula } from '@/componentes/Rotulo'
@@ -262,7 +262,7 @@ export function LeisAssinadas({ p }: { p: Perfil }) {
         <p>{t(`Quase todo projeto aprovado ${por(c.casa)} passa ${por(c.chefe)}, venha de quem vier. Por isso, este número mostra o que ${c.casa} aprovou e ${c.chefe} assinou, e não o que ${c.chefe} propôs.`, `Almost every bill passed by ${c.casa} goes to ${c.chefe}, no matter who proposed it. So this number shows what ${c.casa} passed and ${c.chefe} signed, not what ${c.chefe} proposed.`)}</p>
         <p>{t(`Vetar também é uma tarefa prevista ${c.regra}: o número, sozinho, não diz se as decisões foram boas ou ruins.`, `Vetoing is also a task set by ${c.regra}: the number alone does not say whether the decisions were good or bad.`)}</p>
         {!!pr && <p>{t(`${Mai(c.casa)} promulga a própria lei quando derruba um veto ou quando ${c.chefe} não sanciona nem veta no prazo.`, `${Mai(c.casa)} promulgates a law itself when it overrides a veto or when ${c.chefe} neither signs nor vetoes it in time.`)}</p>}
-        {como && <p className="text-sm text-muted-foreground"><b>{t('Como contamos:', 'How we count:')}</b> <span lang={idioma.en && !e.nota_en && !e.obs_en ? 'pt-BR' : undefined}>{como}</span></p>}
+        {como && <p className="text-sm text-muted-foreground"><b>{t('Como contamos:', 'How we count:')}</b> <span lang={idioma.en && !e.nota_en && !e.obs_en ? 'pt-BR' : undefined}>{comAspas(como)}</span></p>}
       </div>
       </Dobra>
     </div>

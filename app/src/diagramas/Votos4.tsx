@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { cn } from 'cn'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Carregando, Falhou, Fonte, Ir, Mais } from '@/componentes/basico'
+import { Carregando, comAspas, Falhou, Fonte, Ir, Mais } from '@/componentes/basico'
 import { botaoGrande, Dobra, fraseTela, SaberMais } from '@/componentes/Dobra'
 import { ListaVotacoes } from '@/componentes/ListaVotacoes'
 import { Folha, h2de3, Palco } from '@/componentes/Palco'
@@ -43,7 +43,7 @@ export default function Votos4() {
             <div>
               <p className={fraseTela}>{f.oque}</p>
               <p className="mt-2 max-w-2xl leading-snug"><span lang="pt-BR">“{trecho(dado ? citavel(v, dado) : v.descricao)}”</span> <span className="block text-sm text-palco-suave">{t('Trecho do texto oficial', 'From the official text (in Portuguese)')} · <Numero q={v.qual} casa={v.casa} /></span></p>
-              <p className="mt-4 text-xl leading-tight font-extrabold md:text-2xl">{f.deu}</p>
+              <p className="mt-4 text-xl leading-tight font-extrabold md:text-2xl">{comAspas(f.deu)}</p>
               {f.precisava && <p className="mt-1 text-lg font-semibold">{f.precisava}</p>}
               {f.nota && <p className="mt-1 text-sm text-palco-suave">{f.nota}</p>}
             </div>
@@ -122,7 +122,7 @@ function Cartao({ v }: { v: Recente }) {
       <div className="min-w-0 flex-1 self-center">
         <p className="text-sm text-muted-foreground">{data(v.data)} · <Numero q={v.qual} casa={v.casa} /></p>
         <LinkVotacao casa={v.casa} chave={v.chave} className="linha-inteira text-lg leading-snug font-bold text-balance">{f.oque}</LinkVotacao>
-        <p className="mt-0.5 font-semibold">{f.deu}{f.nota && <span className="block text-sm font-normal text-muted-foreground">{f.nota}</span>}</p>
+        <p className="mt-0.5 font-semibold">{comAspas(f.deu)}{f.nota && <span className="block text-sm font-normal text-muted-foreground">{f.nota}</span>}</p>
         <p lang="pt-BR" className="mt-0.5 line-clamp-3 text-[0.9375rem] leading-snug text-muted-foreground">{d ? `“${trecho(citavel(v, d))}”` : '…'}</p>
       </div>
     </li>

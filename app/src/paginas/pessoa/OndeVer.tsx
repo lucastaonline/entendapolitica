@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Aviso, Externo } from '@/componentes/basico'
+import { Aviso, comAspas, Externo } from '@/componentes/basico'
 import { esfera, poderes } from '@/lib/cargos'
 import { data, hoje, num } from '@/lib/formato'
 import { campo, idioma, t } from '@/lib/idioma'
@@ -13,7 +13,7 @@ const boa = (u?: string) => (u && /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : '')
 type L = { url: string; nome: ReactNode; desc?: string }
 type Nota = [string, string | undefined]
 /** O texto só existe em português: em inglês, avisa o leitor de tela. */
-const Pt = ({ pt, en }: { pt: string; en?: string }) => (idioma.en && en ? en : <span lang={idioma.en ? 'pt-BR' : undefined}>{pt}</span>)
+const Pt = ({ pt, en }: { pt: string; en?: string }) => (idioma.en && en ? comAspas(en) : <span lang={idioma.en ? 'pt-BR' : undefined}>{pt}</span>)
 
 const nomeCasa = (p: Perfil) =>
   campo(p.infoCasa?.casa, p.infoCasa?.casa_en) ||
@@ -44,10 +44,10 @@ const Links = ({ l }: { l: L[] }) =>
 const PedirInformacao = () => (
   <Dobra titulo={t('Como pedir uma informação que não está na internet?', 'How to ask for information that is not online?')}>
     <p>
-      {t(
+      {comAspas(t(
         'Pela Lei de Acesso à Informação, qualquer pessoa pode pedir informações a um órgão público, como uma Câmara, uma Assembleia, uma prefeitura ou um governo, sem precisar dizer por quê. O pedido é de graça, e a resposta tem que sair em até 20 dias (que podem virar 30, se o órgão explicar o motivo). Procure “Acesso à Informação” ou “e-SIC” no site oficial do órgão.',
         'Under the Access to Information Law, anyone can ask public bodies (such as city councils, state legislatures, city governments and state governments) for information, without having to say why. The request is free, and the answer must come within 20 days (which can become 30 if the body explains why). Look for “Acesso à Informação” or “e-SIC” on the body’s official website.',
-      )}{' '}
+      ))}{' '}
       <Externo href={LAI}>{t('Lei nº 12.527/2011', 'Law No. 12,527/2011')}</Externo>
     </p>
   </Dobra>

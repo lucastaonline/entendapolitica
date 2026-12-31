@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ComponentType, type ReactNode } from 'react'
 import { cn } from 'cn'
 import { TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Externo, Foto } from '@/componentes/basico'
+import { Externo, Foto, Veiculo } from '@/componentes/basico'
 import { aba3, abas3, Palco } from '@/componentes/Palco'
 import { texto2026 } from '@/lib/gente'
 import { cargo, idioma, t } from '@/lib/idioma'
@@ -64,7 +64,7 @@ export function ListaFontes({ l }: { l: Fonte[] }) {
       <ul className="mt-1 divide-y">
         {l.map((f) => (
           <li key={f.url + f.titulo} className="py-2.5 text-sm">
-            {f.url ? <Externo href={f.url} className="font-semibold">{f.veiculo ?? new URL(f.url).hostname}</Externo> : <b>{f.veiculo}</b>}
+            {f.url ? <Externo href={f.url} className="font-semibold"><Veiculo n={f.veiculo ?? new URL(f.url).hostname} /></Externo> : <b><Veiculo n={f.veiculo} /></b>}
             <span lang={(f as { lang?: string }).lang === 'en' ? undefined : 'pt-BR'} className="block text-muted-foreground">{f.titulo}{f.data && /^\d{4}-\d{2}-\d{2}/.test(f.data) && ` · ${data(f.data)}`}</span>
           </li>
         ))}

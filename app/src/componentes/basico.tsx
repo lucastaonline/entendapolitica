@@ -5,7 +5,7 @@ import { cn } from 'cn'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { t } from '@/lib/idioma'
+import { idioma, t } from '@/lib/idioma'
 import { data, quantos } from '@/lib/formato'
 import { listaFontes, texto2026 } from '@/lib/gente'
 import { url, useMonta, useVer } from '@/lib/urls'
@@ -93,6 +93,13 @@ function VariasFontes({ l }: { l: ReturnType<typeof listaFontes> }) {
   return <Suspense fallback={simples}><ListaDeFontes l={l} aberta={aberta} troca={setAberta} /></Suspense>
 }
 
+/** O nome da fonte (um órgão, um jornal) fica em português; em inglês, avisa o leitor de tela. */
+export const Veiculo = ({ n }: { n?: string }) => <span lang={idioma.en && !/^(Constitution|Law) /.test(n ?? '') ? 'pt-BR' : undefined}>{n}</span>
+
+/** Em inglês, marca como português o que a frase cita entre aspas ("Look for “Acesso à Informação”"). */
+export const comAspas = (txt?: string | null): ReactNode =>
+  !idioma.en || !txt ? txt : txt.split(/([“"][^”"]+[”"])/).map((x, k) => (k % 2 && !/^.(yes|no|abstain)\b/i.test(x) ? <span key={k} lang="pt-BR">{x}</span> : x))
+
 /** Uma fonte: o link aparece. Várias: um botão com a lista. */
 export function Fonte({ de, className, atualizado }: { de: Fontes; className?: string; atualizado?: string }) {
   const vistas = new Set<string>()
@@ -102,7 +109,7 @@ export function Fonte({ de, className, atualizado }: { de: Fontes; className?: s
   if (l.length === 1)
     return (
       <span className={cn('text-xs text-muted-foreground', className)}>
-        {t('Fonte:', 'Source:')} <Externo href={l[0].url}>{l[0].veiculo}</Externo>
+        {t('Fonte:', 'Source:')} <Externo href={l[0].url}><Veiculo n={l[0].veiculo} /></Externo>
         {quando}
       </span>
     )

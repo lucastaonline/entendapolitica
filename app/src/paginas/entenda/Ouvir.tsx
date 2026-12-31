@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { t } from '@/lib/idioma'
 import { cala, fala, leitorDaPagina, temVoz, useLendo } from '@/lib/voz'
 
-/** Lê em voz alta as frases curtas do passo, a partir da que está na tela, com a voz do próprio aparelho. Nunca começa sozinho. */
+/** Lê em voz alta as frases curtas do passo, a partir da que está na tela, com a voz do navegador. Nunca começa sozinho. */
 export function Ouvir({ falas, doJogo, de = 0, en, aoFalar, enxuto, className }: { enxuto?: boolean; falas: string[]; /** No jogo, o texto muda a cada resposta: vale o que está na tela. */ doJogo?(): string[]; de?: number; en: boolean; aoFalar(i: number, inicio: boolean): void; className?: string }) {
   const lendo = useLendo()
   const comeca = useCallback(() => {

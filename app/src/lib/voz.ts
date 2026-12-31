@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-/** O aparelho lê a página em voz alta. O texto vem do que está na tela, na ordem, no idioma de cada pedaço. */
+/** O navegador lê a página em voz alta. As vozes naturais costumam ser da internet: o texto vai para quem faz o navegador. O texto vem do que está na tela, na ordem, no idioma de cada pedaço. */
 export const temVoz = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
 
 let lendo = false
@@ -50,28 +50,40 @@ function pedacos(raiz: Element) {
     }
     if (!(no instanceof Element) || no.matches(PULA) || !no.checkVisibility({ visibilityProperty: true })) return
     const lingua = no.getAttribute('lang')
-    const bloco = BLOCO.test(no.tagName) || !/^inline/.test(getComputedStyle(no).display)
+    const escondido = no.matches('span.sr-only')
+    const bloco = !escondido && (BLOCO.test(no.tagName) || !/^inline/.test(getComputedStyle(no).display))
     if (bloco) quebra = true
+    // o complemento que só o leitor de tela vê ("Saber mais" + ": a eleição") continua a mesma frase
+    if (escondido && l.length && !quebra && /^[\p{L}\p{N}]/u.test(no.textContent ?? '')) l.at(-1)!.txt += ' '
     no.childNodes.forEach((f) => anda(f, lingua ? lingua.startsWith('en') : en))
     if (bloco) quebra = true
   }
   anda(raiz, document.documentElement.lang.startsWith('en'))
   return l
 }
-/** Frases de até 200 letras: há navegadores que param de falar no meio de um texto comprido. */
+/** Frases de até 160 letras: há vozes da internet que param depois de uns 15 segundos. "5.569" e "art. 66" não são fim de frase. */
+const ABREVIA = /(^|[\s(“"])(arts?|nº|drs?|dra|srs?|sra|inc|pág|p|vs)\.\s*$/i
 function frases(txt: string) {
   const l: string[] = []
-  for (const frase of txt.trim().match(/[^.!?;:]+[.!?;:]*\s*/g) ?? []) {
-    let resto = frase.trim()
-    while (resto.length > 200) {
-      const corte = resto.lastIndexOf(' ', 200)
-      const n = corte > 60 ? corte : 200
-      l.push(resto.slice(0, n))
-      resto = resto.slice(n).trim()
-    }
-    if (/[\p{L}\p{N}]/u.test(resto)) l.push(resto)
+  let junta = ''
+  for (const pedaco of txt.trim().match(/(?:[^.!?]|[.!?](?!["”’)]*(?:\s|$)))+[.!?]*["”’)]*\s*/g) ?? [txt]) {
+    junta += pedaco
+    if (ABREVIA.test(junta)) continue
+    poeFrase(l, junta.trim())
+    junta = ''
   }
+  poeFrase(l, junta.trim())
   return l
+}
+function poeFrase(l: string[], resto: string) {
+  while (resto.length > 160) {
+    const pausa = Math.max(...[', ', '; ', ': '].map((x) => resto.lastIndexOf(x, 158))) + 1
+    const corte = pausa > 60 ? pausa : resto.lastIndexOf(' ', 160)
+    const n = corte > 60 ? corte : 160
+    l.push(resto.slice(0, n).trim())
+    resto = resto.slice(n).trim()
+  }
+  if (/[\p{L}\p{N}]/u.test(resto)) l.push(resto)
 }
 
 type Frase = { f: string; en: boolean; aoFalar?(): void }
@@ -89,20 +101,46 @@ export function le() {
   if (alvo) fala(pedacos(alvo).flatMap(({ txt, en }) => frases(txt).map((f) => ({ f, en }))))
 }
 
-/** Fala as frases em ordem, com a voz do aparelho no idioma de cada uma. */
+/** Quanto menor, mais a voz parece a de uma pessoa. As naturais costumam vir pela internet; as do aparelho ficam de reserva. */
+const robotica = (v: SpeechSynthesisVoice) =>
+  /natural|neural|premium|enhanced|aprimorada/i.test(v.name) ? 0
+    : /google/i.test(v.name) ? 1
+      : !v.localService ? 2
+        // vozes antigas da Apple, que vêm antes da boa na lista
+        : /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/.test(v.name) ? 4 : 3
+function acha(l: string, soDoAparelho: boolean) {
+  const vozes = speechSynthesis.getVoices().filter((v) => v.lang.slice(0, 2).toLowerCase() === l.slice(0, 2) && (!soDoAparelho || v.localService))
+  const exata = vozes.filter((v) => v.lang.replace('_', '-') === l)
+  return (exata.length ? exata : vozes).sort((a, b) => robotica(a) - robotica(b))[0] ?? null
+}
+/** Na primeira vez, o navegador pode ainda estar buscando a lista de vozes. */
+function comVozes(f: () => void) {
+  if (speechSynthesis.getVoices().length) return f()
+  let foi = false
+  const vai = () => {
+    if (foi) return
+    foi = true
+    speechSynthesis.removeEventListener?.('voiceschanged', vai)
+    f()
+  }
+  speechSynthesis.addEventListener?.('voiceschanged', vai)
+  setTimeout(vai, 600)
+}
+if (temVoz()) speechSynthesis.getVoices()
+
+const ESPERA = 3000
+/** Fica guardada: há navegadores que esquecem a fala no meio se ninguém a segura. */
+let atual: SpeechSynthesisUtterance | undefined
+
+/** Fala as frases em ordem, no idioma de cada uma. Se a voz da internet falhar, a do aparelho repete a frase e segue até o fim. */
 export function fala(fila: Frase[]) {
   speechSynthesis.cancel()
   poeMudo(false)
   if (!fila.length) return
   const minha = ++vez
-  const vozes = speechSynthesis.getVoices()
-  const acha = (l: string) => {
-    const lg = vozes.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(l.slice(0, 2)))
-    const exata = lg.filter((v) => v.lang.replace('_', '-') === l)
-    return exata.find((v) => v.localService) ?? exata[0] ?? lg[0] ?? null
-  }
   let k = 0
   let falou = false
+  let soDoAparelho = false
   const proxima = () => {
     if (minha !== vez) return
     if (k >= fila.length) {
@@ -112,18 +150,46 @@ export function fala(fila: Frase[]) {
     const { f, en, aoFalar } = fila[k++]
     const u = new SpeechSynthesisUtterance(f)
     u.lang = en ? 'en-US' : 'pt-BR'
-    u.voice = acha(u.lang)
+    u.voice = acha(u.lang, soDoAparelho)
     u.rate = 0.93
-    u.onstart = () => minha === vez && aoFalar?.()
-    u.onend = () => { falou = true; proxima() }
+    const reserva = !!u.voice && !u.voice.localService && !!acha(u.lang, true)
+    let vale = true
+    const troca = () => {
+      vale = false
+      soDoAparelho = true
+      k--
+      speechSynthesis.cancel()
+      setTimeout(proxima, 60)
+    }
+    let relogio: number | undefined
+    const espera = (ms: number) => {
+      clearTimeout(relogio)
+      if (reserva) relogio = window.setTimeout(() => { if (vale && minha === vez) troca() }, ms)
+    }
+    espera(ESPERA)
+    const acaba = () => {
+      clearTimeout(relogio)
+      const v = vale && minha === vez
+      if (v) vale = false
+      return v
+    }
+    u.onstart = () => {
+      if (!vale || minha !== vez) return
+      // a internet também pode cair com a frase já começada
+      espera(5000 + f.length * 160)
+      aoFalar?.()
+    }
+    u.onend = () => { if (acaba()) { falou = true; proxima() } }
     u.onerror = (e) => {
-      if (minha !== vez) return
+      if (!acaba()) return
       if (e.error === 'interrupted' || e.error === 'canceled' || e.error === 'not-allowed') poe(false)
+      else if (reserva) troca()
       else if (/^(voice|language|synthesis)-unavailable$/.test(e.error)) { poeMudo(true); poe(false) }
       else proxima()
     }
-    speechSynthesis.speak(u)
+    atual = u
+    speechSynthesis.speak(atual)
   }
   poe(true)
-  proxima()
+  comVozes(proxima)
 }

@@ -47,7 +47,7 @@ export function Controles({ andar, lugar, prox, aoFim, extras, dica, coberto }: 
           ? <Button asChild variant="outline" className={cn(volta, 'lateral min-w-30 max-[359px]:min-w-24 max-[359px]:gap-1.5 max-[359px]:px-2.5 max-[359px]:text-base')}><Ir para="entenda.html"><MapaIcone aria-hidden="true" /><span className="nome">{t('Mapa', 'Map')}</span></Ir></Button>
           : <Button variant="outline" className={cn(volta, 'lateral min-w-30 max-[359px]:min-w-24 max-[359px]:gap-1.5 max-[359px]:px-2.5 max-[359px]:text-base')} onClick={() => andar.anda(-1)}><ArrowUp aria-hidden="true" /><span className="nome">{t('Voltar', 'Back')}</span></Button>}
         {lugar === 'fim' && prox
-          ? <Button asChild className={cn(cheio, 'px-3 text-base leading-tight')}><Ir para={`entenda.html#parte-${prox.n}`} onClick={naoAinda}><span>{t('Próxima parada: ', 'Next stop: ')}{prox.nome}</span><ArrowRight aria-hidden="true" className="size-6" strokeWidth={2.6} /></Ir></Button>
+          ? <Button asChild className={cn(cheio, 'px-3 py-1.5 text-base leading-tight')}><Ir para={`entenda.html#parte-${prox.n}`} onClick={naoAinda}><span>{t('Próxima parada: ', 'Next stop: ')}{prox.nome}</span><ArrowRight aria-hidden="true" className="size-6" strokeWidth={2.6} /></Ir></Button>
           : (
             <Button variant={lugar === 'pergunta' ? 'outline' : 'default'} className={lugar === 'pergunta' ? cn(volta, 'principal px-2 max-[359px]:gap-1') : cheio} onClick={() => (lugar === 'fim' ? aoFim() : andar.anda(1))}>
               {lugar === 'comeco' ? t('Começar', 'Start') : lugar === 'pergunta' ? t('Pular pergunta', 'Skip question') : t('Continuar', 'Continue')}

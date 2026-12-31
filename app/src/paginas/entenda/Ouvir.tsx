@@ -11,7 +11,7 @@ const voz = (en: boolean) => {
 }
 
 /** Lê em voz alta as frases curtas do passo, a partir da que está na tela, com a voz do próprio aparelho. Nunca começa sozinho. */
-export function Ouvir({ falas, de = 0, en, aoFalar, enxuto, className }: { enxuto?: boolean; falas: string[]; de?: number; en: boolean; aoFalar(i: number, inicio: boolean): void; className?: string }) {
+export function Ouvir({ falas: frases, doJogo, de = 0, en, aoFalar, enxuto, className }: { enxuto?: boolean; falas: string[]; /** No jogo, o texto muda a cada resposta: vale o que está na tela. */ doJogo?(): string[]; de?: number; en: boolean; aoFalar(i: number, inicio: boolean): void; className?: string }) {
   const [lendo, setLendo] = useState(false)
   const [semVoz, setSemVoz] = useState(false)
   const vez = useRef(0)
@@ -32,6 +32,8 @@ export function Ouvir({ falas, de = 0, en, aoFalar, enxuto, className }: { enxut
     setSemVoz(false)
     setLendo(true)
     const v = voz(en)
+    const doMomento = doJogo?.() ?? []
+    const falas = doMomento.length ? doMomento : frases
     const diz = (i: number) => {
       if (vez.current !== minha) return
       if (i >= falas.length) return setLendo(false)

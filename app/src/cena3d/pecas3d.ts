@@ -1,6 +1,6 @@
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace,
-  TorusGeometry, type Material, type Object3D, type Scene,
+  TorusGeometry, type InstancedMesh, type Material, type Object3D, type Scene,
 } from 'three'
 import { C, PELE, type Cor } from '@/diagramas/iso'
 import type { Ponto } from './linha'
@@ -26,8 +26,8 @@ export class Forma {
   cil(x: number, y: number, z: number, r: number, h: number, cor: Cor | string, topo = r, lados = 20) {
     return this.poe(new CylinderGeometry(topo, r, h, lados).translate(x, z + h / 2, y), cor)
   }
-  bola(x: number, y: number, z: number, r: number, cor: Cor | string, achata = 1) {
-    return this.poe(new SphereGeometry(r, 16, 11).scale(1, achata, 1).translate(x, z, y), cor)
+  bola(x: number, y: number, z: number, r: number, cor: Cor | string, achata = 1, lados = 16) {
+    return this.poe(new SphereGeometry(r, lados, Math.round(lados * 0.7)).scale(1, achata, 1).translate(x, z, y), cor)
   }
   /** Roda ou disco em pé, virado para y (frente) ou x (lado). */
   disco(x: number, y: number, z: number, r: number, grossura: number, cor: Cor | string, para: 'x' | 'y' = 'y') {
@@ -151,7 +151,8 @@ export function solta(raiz: Scene) {
   const feito = new Set<unknown>()
   const larga = (x?: { dispose(): void } | null) => { if (x && !feito.has(x)) { feito.add(x); x.dispose() } }
   raiz.traverse((o) => {
-    const m = o as Mesh
+    const m = o as Mesh & Partial<InstancedMesh>
+    if (m.isInstancedMesh) m.dispose!()
     larga(m.geometry as BufferGeometry | undefined)
     for (const k of [m.material].flat() as (Material & { map?: CanvasTexture | null })[]) { larga(k?.map); larga(k) }
   })

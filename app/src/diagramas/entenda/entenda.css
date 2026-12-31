@@ -39,7 +39,8 @@ html {
   --topo: calc(var(--spacing) * 14);
   --pe: calc(var(--passo-site) * 16 + 1px + env(safe-area-inset-bottom));
   --doca: calc(var(--spacing) * 28);
-  --cena: max(0px, min(44svh, 63svh - 13.9rem));
+  /* --texto é a altura medida da frase mais comprida */
+  --cena: max(0px, min(44svh, 63svh - 13.9rem) - 1.75rem, min(56svh, 100svh - var(--topo) - var(--doca) - var(--pe) - var(--texto, 100svh)));
   --faixa: calc(100svh - var(--topo) - var(--cena) - var(--doca) - var(--pe));
   background: var(--ceu);
 }
@@ -180,6 +181,17 @@ html {
   justify-content: start;
   padding: calc(var(--spacing) * 4) 0 0;
 }
+@media (max-width: 359px) {
+  .ceu:not(.apertado) .extras {
+    gap: 0;
+    padding-inline: calc(var(--spacing) * 4);
+    letter-spacing: -0.01em;
+  }
+  .ceu:not(.apertado) .extras > * {
+    padding-inline: calc(var(--spacing) * 1);
+    font-size: 0.9375rem;
+  }
+}
 @container doca (max-width: 17rem) {
   .andar .lateral {
     min-width: 0;
@@ -238,7 +250,9 @@ html {
   .dica svg {
     width: 1.5rem;
   }
-  /* tela baixa: na primeira frase, a dica usa o lugar de "Saber mais" */
+}
+@media (max-width: 559px), (max-width: 1023px) and (min-height: 481px) {
+  /* na primeira frase, a dica usa o lugar de "Saber mais" */
   .ceu:not(.apertado) .dica.no-texto {
     display: none;
   }
@@ -251,6 +265,9 @@ html {
   }
   .ceu:not(.apertado) .doca:has(.na-doca) .extras {
     display: none;
+  }
+  .ceu:not(.apertado) .momento:not(:first-of-type, [data-segura]) {
+    justify-content: center;
   }
 }
 @media (min-width: 768px) {

@@ -34,8 +34,8 @@ export class Forma {
     const g = new CylinderGeometry(r, r, grossura, 20)
     return this.poe((para === 'y' ? g.rotateX(Math.PI / 2) : g.rotateZ(Math.PI / 2)).translate(x, z, y), cor)
   }
-  argola(x: number, y: number, z: number, r: number, tubo: number, cor: Cor | string) {
-    return this.poe(new TorusGeometry(r, tubo, 6, 20, Math.PI).translate(x, z, y), cor)
+  argola(x: number, y: number, z: number, r: number, tubo: number, cor: Cor | string, inteira = false) {
+    return this.poe(new TorusGeometry(r, tubo, 6, 20, inteira ? Math.PI * 2 : Math.PI).translate(x, z, y), cor)
   }
   /** Telhado de duas águas, com a cumeeira ao longo de x. */
   telhado(x: number, y: number, z: number, w: number, d: number, h: number, cor: Cor | string, aba = 2) {

@@ -286,6 +286,30 @@ export const pagina: Pagina = {
         },
         {
           titulo: [
+            "Vozes das histórias do Entenda",
+            "Voices of the Learn stories"
+          ],
+          corpo: [
+            [
+              "**O que usamos:** as três vozes que leem as histórias do Entenda não são de pessoas. Elas foram feitas por computador com o programa Kokoro-82M, de licença Apache 2.0, que deixa qualquer pessoa usar. As vozes leem o mesmo texto que está na tela. Nas outras páginas, quem lê é a voz do seu navegador.",
+              "**What we use:** the three voices that read the Learn stories are not real people. They were made by computer with a program called Kokoro-82M, under the Apache 2.0 license, which lets anyone use it. The voices read the same text shown on the screen. On the other pages, your browser's own voice does the reading."
+            ],
+            {
+              lista: [
+                [
+                  "[[https://huggingface.co/hexgrad/Kokoro-82M|Kokoro-82M (página do programa, em inglês)]]",
+                  "[[https://huggingface.co/hexgrad/Kokoro-82M|Kokoro-82M (the program's page)]]"
+                ],
+                [
+                  "[[https://www.apache.org/licenses/LICENSE-2.0|Licença Apache 2.0 (em inglês)]]",
+                  "[[https://www.apache.org/licenses/LICENSE-2.0|Apache License 2.0]]"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          titulo: [
             "Supremo Tribunal Federal (STF)",
             "Federal Supreme Court ({{Supremo Tribunal Federal}}, STF)"
           ],

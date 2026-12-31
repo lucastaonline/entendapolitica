@@ -23,7 +23,7 @@ import { Fim } from './Fim'
 import { momentoAtual, momentos, ondeFica, useAndar } from './andar'
 import { useGestos } from './gestos'
 import { falasDe, Historinha, passosDosMomentos } from './Historinha'
-import { Ouvir } from './Ouvir'
+import { BotaoVoz, Ouvir } from './Ouvir'
 import { Passo } from './Passos'
 import { marcaFeita, useFeitos } from './progresso'
 import { Rodape } from './Rodape'
@@ -344,10 +344,10 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
             ))}
           </ol>
           <div className={cn('mx-auto min-w-0 flex-1 px-1', !historia && 'lg:hidden')}>
-            <p className="truncate text-center text-sm font-bold">{visto === total ? t('Fim da parada', 'End of the stop') : t(`Passo ${visto} de ${total - 1}`, `Step ${visto} of ${total - 1}`)}</p>
+            <p className="truncate text-center text-sm font-bold">{visto === total ? t('Fim da parada', 'End of the stop') : <><span className="max-[359px]:sr-only">{t('Passo', 'Step')} </span>{visto} {t('de', 'of')} {total - 1}</>}</p>
             <div aria-hidden="true" className="mx-auto mt-1 h-1.5 max-w-60 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-destaque transition-[width] duration-500" style={{ width: `${(moradas ? (m + 1) / moradas.length : Math.min(visto, total - 1) / (total - 1)) * 100}%` }} /></div>
           </div>
-          {falas && <Ouvir key={`${visto}-${andar.vezes}`} falas={falas} doJogo={() => [...(secao(visto)?.querySelectorAll<HTMLElement>('[data-ouve]') ?? [])].map((x) => x.innerText)} enxuto={!!apertado} de={falaDaqui} en={en} aoFalar={aoFalar} className={botaoPalco} />}
+          {falas && <><Ouvir key={`${visto}-${andar.vezes}`} parte={parte.parte} falas={falas} doJogo={() => [...(secao(visto)?.querySelectorAll<HTMLElement>('[data-ouve]') ?? [])].map((x) => x.innerText)} enxuto={!!apertado} de={falaDaqui} en={en} aoFalar={aoFalar} className={botaoPalco} /><BotaoVoz en={en} className={botaoPalco} /></>}
           {!historia && <>
           <Button variant="ghost" size="icon" className={botaoPalco} disabled={visto === 1} onClick={() => vai(visto - 1)} aria-label={t('Passo anterior', 'Previous step')}><ArrowLeft aria-hidden="true" /></Button>
           <Button variant="ghost" size="icon" className={cn(botaoPalco, 'bg-destaque text-destaque-texto hover:bg-destaque/85 hover:text-destaque-texto')} disabled={visto === total} onClick={() => vai(visto + 1)} aria-label={t('Próximo passo', 'Next step')}><ArrowRight aria-hidden="true" /></Button>

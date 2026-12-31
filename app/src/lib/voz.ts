@@ -21,11 +21,29 @@ const poeMudo = (v: boolean) => {
 export const useSemVoz = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => void ouvintes.delete(f) }, () => mudo)
 export const useLendo = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => void ouvintes.delete(f) }, () => lendo)
 
+/** Como parar o som de quem não usa a voz do navegador. */
+let para: (() => void) | undefined
+function paraTudo() {
+  vez++
+  const p = para
+  para = undefined
+  p?.()
+  if (temVoz()) speechSynthesis.cancel()
+}
 export function cala() {
   if (!lendo) return
-  vez++
-  speechSynthesis.cancel()
+  paraTudo()
   poe(false)
+}
+/** A voz gravada entra na mesma fila: só uma coisa fala de cada vez, e qualquer botão de parar vale para ela. */
+export function tomaVez(aoParar: () => void) {
+  paraTudo()
+  para = aoParar
+  const minha = vez
+  poeMudo(false)
+  poe(true)
+  const vale = () => minha === vez
+  return { vale, acaba: () => { if (vale()) cala() } }
 }
 
 const PULA = 'svg, script, style, select, input, textarea, [aria-hidden="true"], [hidden], [inert], [data-nao-ler]'
@@ -86,7 +104,7 @@ function poeFrase(l: string[], resto: string) {
   if (/[\p{L}\p{N}]/u.test(resto)) l.push(resto)
 }
 
-type Frase = { f: string; en: boolean; aoFalar?(): void }
+export type Frase = { f: string; en: boolean; aoFalar?(): void }
 /** Uma página que tem o próprio jeito de ser lida (a história do Entenda, frase por frase) diz aqui como. */
 let daPagina: (() => void) | undefined
 export function leitorDaPagina(f: () => void) {
@@ -134,10 +152,10 @@ let atual: SpeechSynthesisUtterance | undefined
 
 /** Fala as frases em ordem, no idioma de cada uma. Se a voz da internet falhar, a do aparelho repete a frase e segue até o fim. */
 export function fala(fila: Frase[]) {
-  speechSynthesis.cancel()
-  poeMudo(false)
-  if (!fila.length) return
-  const minha = ++vez
+  paraTudo()
+  poeMudo(!temVoz())
+  if (!temVoz() || !fila.length) return poe(false)
+  const minha = vez
   let k = 0
   let falou = false
   let soDoAparelho = false

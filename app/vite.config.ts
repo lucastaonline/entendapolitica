@@ -18,11 +18,12 @@ const TIPOS: Record<string, string> = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
+  '.mp3': 'audio/mpeg',
 }
 
 const SOLTOS = ['/favicon.ico', '/site.webmanifest', '/robots.txt', '/sitemap.xml']
 
-// Os robôs escrevem em ../dados e ../img todos os dias: aqui só lemos de lá, sem copiar nada para app/.
+// Os robôs escrevem em ../dados e ../img todos os dias, e ../audio tem as vozes gravadas: aqui só lemos de lá, sem copiar nada para app/.
 function dadosDoSite(): Plugin {
   const serve: Connect.NextHandleFunction = (req, res, next) => {
     let caminho: string
@@ -32,9 +33,9 @@ function dadosDoSite(): Plugin {
       return next()
     }
     const solto = SOLTOS.includes(caminho)
-    if (!solto && !/^\/(dados|img)\//.test(caminho)) return next()
+    if (!solto && !/^\/(dados|img|audio)\//.test(caminho)) return next()
     const arquivo = resolve(SITE, '.' + caminho)
-    const dentro = solto || ['dados', 'img'].some((p) => arquivo.startsWith(resolve(SITE, p) + sep))
+    const dentro = solto || ['dados', 'img', 'audio'].some((p) => arquivo.startsWith(resolve(SITE, p) + sep))
     const tipo = TIPOS[extname(arquivo).toLowerCase()]
     try {
       if (!dentro || !tipo || !statSync(arquivo).isFile()) throw new Error('fora')

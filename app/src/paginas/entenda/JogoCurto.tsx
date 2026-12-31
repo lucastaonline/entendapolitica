@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { t } from '@/lib/idioma'
 import { janela } from './andar'
 import type { De } from './conteudo'
+import { nomesDoJogo, placarDoJogo, recado } from './falasDoJogo'
 import { Texto } from './Texto'
 
 type Jogo = De<'quem-cuida'>
@@ -14,7 +15,7 @@ const COR: Record<Quem, string> = { pais: 'bg-[#6f9ad8]', estado: 'bg-[#ae98de]'
 
 /** O jogo "quem cuida disso?" dentro da história: uma coisa de cada vez, e a cena leva a coisa ao andar certo. */
 export function JogoCurto({ s, k, ativo, marca }: { s: Jogo; k: number; ativo: boolean; marca(n: string, v: number): void }) {
-  const nomes: Record<Quem, string> = { pais: t('País', 'Country'), estado: t('Estado', 'State'), cidade: t('Cidade', 'City'), todos: t('Todos juntos', 'All together') }
+  const nomes = nomesDoJogo()
   const [aqui, setAqui] = useState(0)
   const [dadas, setDadas] = useState<Partial<Record<number, Quem>>>({})
   const pergunta = useRef<HTMLHeadingElement>(null)
@@ -53,7 +54,7 @@ export function JogoCurto({ s, k, ativo, marca }: { s: Jogo; k: number; ativo: b
   }
   return (
     <div>
-      <p data-ouve="" className="text-base text-muted-foreground"><Texto de={s.titulo} /> <span className="whitespace-nowrap">{t(`${aqui + 1} de ${n}`, `${aqui + 1} of ${n}`)}</span></p>
+      <p className="text-base text-muted-foreground"><span data-ouve=""><Texto de={s.titulo} /></span> <span className="whitespace-nowrap">{t(`${aqui + 1} de ${n}`, `${aqui + 1} of ${n}`)}</span></p>
       <h2 ref={pergunta} data-ouve="" id={`titulo-${k}`} tabIndex={-1} className="mt-0.5 text-[1.375rem] leading-tight font-extrabold tracking-tight text-balance outline-none max-[359px]:text-lg sm:text-2xl xl:text-3xl"><Texto de={item.txt} /></h2>
       <div role="group" aria-label={t('Quem cuida disso?', 'Who takes care of this?')} className="mt-3 grid grid-cols-2 gap-2 max-[359px]:mt-2 lg:mt-4 lg:gap-2.5">
         {(['pais', 'estado', 'cidade', 'todos'] as const).map((q) => {
@@ -73,9 +74,9 @@ export function JogoCurto({ s, k, ativo, marca }: { s: Jogo; k: number; ativo: b
       </div>
       <div ref={aviso} tabIndex={-1} role="status" className="outline-none">
         {deu && (
-          <p data-ouve="" className="sobe mt-3 max-w-3xl text-lg leading-snug">
-            <b className="font-extrabold">{deu === item.quem ? t('Isso!', 'Yes!') : t('Quase!', 'Almost!')}</b> <Texto de={item.explica} />
-            {feitas === n && <b className="font-extrabold"> {t(`Você acertou ${certas} de ${n}.`, `You got ${certas} of ${n} right.`)}</b>}
+          <p className="sobe mt-3 max-w-3xl text-lg leading-snug">
+            <b data-ouve="" className="font-extrabold">{recado(deu === item.quem)}</b> <span data-ouve=""><Texto de={item.explica} /></span>
+            {feitas === n && <> <b data-ouve="" className="font-extrabold">{placarDoJogo(certas, n)}</b></>}
           </p>
         )}
       </div>

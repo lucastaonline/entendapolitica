@@ -10,6 +10,7 @@ import { useTema } from '@/lib/tema'
 import { temVoz } from '@/lib/voz'
 import { useSite } from '@/lib/contexto'
 import { Compartilhar } from './Compartilhar'
+import { EscolheVoz } from './EscolheVoz'
 import { BotaoLeitura } from './Leitura'
 import { Ouvir } from './Ouvir'
 
@@ -65,6 +66,7 @@ export default function PainelLeitura({ aberto, troca, className }: { aberto: bo
           <Chave nome={t('Menos movimento', 'Less motion')} txt={t('Desliga as animações.', 'Turns animations off.')} valor={l.movimento} troca={(movimento) => mudaLeitura({ movimento })} />
           <Chave nome={t('Mais espaço no texto', 'More space in the text')} txt={t('Mais espaço entre letras, palavras e linhas.', 'More space between letters, words and lines.')} valor={l.espaco} troca={(espaco) => mudaLeitura({ espaco })} />
         </div>
+        <div className="mb-3 border-t pt-3"><EscolheVoz en={en} titulo={t('Voz das histórias do Entenda', 'Voice of the Learn stories')} txt={t('Vale só para as histórias.', 'Only for the stories.')} /></div>
         <div className="grid gap-2 border-t pt-3">
           {temVoz() && <Ouvir texto className="h-11 w-full justify-start" />}
           {!en && (

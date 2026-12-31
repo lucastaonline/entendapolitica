@@ -6,7 +6,8 @@ import { semMovimento } from '@/lib/leitura'
 export type Vista = readonly [x: number, y: number, z: number, largura: number, altura: number, giro: number]
 export type Sinais = Record<string, number>
 /** Uma cena é uma conta: o mesmo T dá sempre o mesmo desenho, indo ou voltando. `vida` soma, por cima, o que se mexe sozinho com o relógio t. */
-export type CenaPronta = { raiz: Object3D; quadro(T: number, sinais: Sinais): Vista; vida?(T: number, t: number, forca: number, sinais: Sinais): void; tema?(escuro: boolean): void }
+/** `folga`: no computador, onde a esquerda da cena some no azul, o desenho fica centrado no pedaço que se vê. */
+export type CenaPronta = { folga?: boolean; raiz: Object3D; quadro(T: number, sinais: Sinais): Vista; vida?(T: number, t: number, forca: number, sinais: Sinais): void; tema?(escuro: boolean): void }
 export type Montador = (o: { en: boolean }) => CenaPronta
 export type Palco3d = {
   vai(T: number, sinais?: Sinais): void
@@ -77,6 +78,7 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
     cena.tema?.(escuro)
     pede()
   }
+  let folga = 1
   function tamanho() {
     const w = el.clientWidth
     const h = el.clientHeight
@@ -84,6 +86,10 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
     r.setPixelRatio(simples ? 1 : Math.min(devicePixelRatio, 2, Math.sqrt(1_600_000 / (w * h))))
     r.setSize(w, h, false)
     camera.aspect = w / h
+    const some = cena.folga && getComputedStyle(el.parentElement!).maskImage !== 'none'
+    folga = some ? 1.08 : 1
+    if (some) camera.setViewOffset(w, h, -0.055 * w, 0, w, h)
+    else camera.clearViewOffset()
     camera.updateProjectionMatrix()
     pede()
   }
@@ -91,7 +97,7 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
     const [x, y, z, largura, altura, giro] = cena.quadro(T, agora)
     cena.vida?.(T, relogio, forca, agora)
     const meia = Math.tan((FOV / 2) * (Math.PI / 180))
-    const longe = Math.max(altura / 2 / meia, largura / 2 / meia / camera.aspect)
+    const longe = Math.max(altura / 2 / meia, (largura * folga) / 2 / meia / camera.aspect)
     const a = Math.PI / 4 + (giro * Math.PI) / 180
     const sobe = 0.6155
     alvo.set(x, z, y)

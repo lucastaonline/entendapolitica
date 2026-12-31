@@ -67,7 +67,7 @@ export const monta: Montador = ({ en }) => {
   const cartao = soltos(titulo3d(en, 15), 2)
   const maquina = tem(urnaEletronica(en), (T) => (T < 8 ? la(0, -22) : T < 10.5 ? la(0, -14) : T < 12.5 ? la(0, -8) : T < 13.5 ? la(-42, -4) : la(0, -8)), [[7, 7], [10, 14]], { quando: (T) => (T < 8 ? 1 : T < 10.5 ? 0.85 : T < 12.5 ? 1.9 : T < 13.5 ? 1 : 1.25) })
   tem(Poder.placa(p('De 18 a 70 anos', 'Age 18 to 70'), 54), la(0, 50, 0), [[7, 7]])
-  const livres = [p('16 e 17 anos', '16 and 17'), p('Mais de 70', 'Over 70'), p('Não sabe ler', 'Cannot read')].map((t, i) => tem(Poder.placa(t, 44), la([-50, 0, 50][i], 34, 0), [[8, 8]]))
+  const livres = [p('16 e 17 anos', '16 and 17'), p('Mais de 70', 'Over 70'), p('Não sabe ler', 'Cannot read')].map((t, i) => tem(Poder.placa(t, 44), la([-47, 0, 47][i], 34, 0), [[8, 8]]))
   const talvez = tem(cartaz(26, (c) => { balao(c); interroga(c) }), la(0, -22, 18), [[8, 8]])
   tem(folhinha(p('dias', 'days'), '60', 36), la(-42, -8), [[9, 9]])
   tem(Poder.bancada(40).peca(), la(18, -6), [[9, 9]], FRENTE)
@@ -97,7 +97,7 @@ export const monta: Montador = ({ en }) => {
 
   // segundo turno
   const donos2 = [Poder.planalto3d(), Poder.palacioEstado3d(), Poder.prefeitura3d()].map((f, i) => tem(f.peca(), lc([-60, 0, 60][i], [-4, -22, -4][i]), [[18, 18]], { tam: 0.74 }))
-  ;[p('Presidente', 'President'), p('Governador', 'Governor'), p('Prefeito', 'Mayor'), p('+ de 200 mil eleitores', 'Over 200,000 voters')].map((t, i) => tem(Poder.placa(t, i === 3 ? 58 : 42), [lc(-60, 18, 0), lc(0, 4, 0), lc(60, 12, 0), lc(54, 42, 0)][i], [[18, 18]]))
+  ;[p('Presidente', 'President'), p('Governador', 'Governor'), p('Prefeito', 'Mayor'), p('+ de 200 mil eleitores', 'Over 200,000 voters')].map((t, i) => tem(Poder.placa(t, i === 3 ? 58 : 42), [lc(-60, 18, 0), lc(0, 4, 0), lc(60, 12, 0), lc(48, 42, 0)][i], [[18, 18]]))
   const fila = (n: number, i: number): Ponto => lc(-(n - 1) * 5.5 + i * 11, 4)
   const dez = Array.from({ length: 10 }, (_, i) => tem(new Forma().bloco(-4.6, -4.6, 0, 9.2, 9.2, 8, i < 6 ? cor(0) : i < 9 ? cor(1) : cor(2)).peca(), fila(10, i), [[19, 19]], FRENTE))
   const doze = Array.from({ length: 12 }, (_, i) => tem(new Forma().bloco(-4.6, -4.6, 0, 9.2, 9.2, 8, i < 5 ? cor(0) : i < 9 ? cor(1) : cor(2)).peca(), fila(12, i), [[20, 20]], FRENTE))
@@ -163,7 +163,7 @@ export const monta: Montador = ({ en }) => {
     voa(votos[0], (x - i - 0.18) / 0.62, [g.x, g.z, 15], alvo, 12, k * tam)
   }
 
-  return pronta([
+  return { folga: true, ...pronta([
     { v: v(la(0, -4), 15, 132, 94), g: quem([0, 8, roda], so(9, la(0, -38, 17.6))), vida(k, t) { votam(k, t, [0, 2, 4, 6, 8, 1, 3, 5, 7], la(0, 2, 23), 13); mao(gente[9], k * vez(t, 2, 3, 0)); acena(gente[9], 9, t, k) } },
     {
       v: v(la(0, 0), 17, 190, 118), g: quem([0, 3, (i) => la(-64 + i * 11, 40 + (i % 2) * 4)], [4, 13, pertoDaUrna]),
@@ -175,7 +175,7 @@ export const monta: Montador = ({ en }) => {
     { v: v(la(0, 4), 32, 134, 92), g: quem([0, 1, (i) => la([26, 53][i], 0, 13.6)], [2, 6, (i) => la(-54 + i * 27, 38 + (i % 2) * 5)]), vida(k, t) { mes2.scale.multiplyScalar(1 + k * 0.03 * onda(t, 3.2)); for (const i of [0, 1]) { const x = k * vez(t, 2, 2.4, i); mao(gente[i], x); acena(gente[i], i, t, x); fala(gente[i], t, x, i) } } },
     { v: v(la(0, 2), 26, 126, 92), g: quem([0, 1, (i) => la([-50, 46][i], 34)]), vida(k, t) { const x = ciclo(t, 6); voa(cartao[0], (x - 0.15) / 0.5, la(-24, 10, 22), la(33, 8, 20), 14, k); salta(titulo, k * morro(x, 0.02, 0.1, 0.16, 0.26), 2.4); fone.scale.multiplyScalar(1 + k * 0.06 * morro(x, 0.6, 0.68, 0.76, 0.9)); mao(gente[1], k * morro(x, 0.6, 0.7, 0.9, 1)) } },
     {
-      v: v(la(0, 2), 16, 132, 92), g: quem([0, 6, (i) => la(-54 + i * 18, 22 - Math.abs(i - 3) * 2)]),
+      v: v(la(0, 2), 16, 144, 98), g: quem([0, 6, (i) => la(-54 + i * 18, 22 - Math.abs(i - 3) * 2)]),
       vida(k, t) { const x = ciclo(t, 10.5) * 7; const i = Math.floor(x); const g = gente[i].position; mao(gente[i], k * morro(x - i, 0, 0.15, 0.7, 0.95)); voa(cartao[0], (x - i) / 0.8, [g.x, g.z, 14], la(0, -18, 24), 12, k * 0.8); carimba(vale[0], k, x - i, 0.6, 0.9, 0.9); em(vale[0], la(0, -16, 32)) },
     },
     {
@@ -183,7 +183,7 @@ export const monta: Montador = ({ en }) => {
       vida(k, t) { flutua(talvez, t, k, 2); livres.forEach((o, i) => { const x = k * vez(t, 3, 2.6, i); o.scale.multiplyScalar(1 + x * 0.12); mao(gente[i * 2], x); acena(gente[i * 2], i, t, x) }) },
     },
     {
-      v: v(la(2, 4), 17, 138, 92), g: quem(so(0, la(-10, 24)), so(20, la(18, -16))),
+      v: v(la(2, 4), 17, 150, 98), g: quem(so(0, la(-10, 24)), so(20, la(18, -16))),
       vida(k, t) {
         const x = ciclo(t, 11)
         const [a, b] = [x < 0.5 ? x * 2 : (x - 0.5) * 2, x < 0.5]
@@ -226,7 +226,7 @@ export const monta: Montador = ({ en }) => {
         for (const c of cadeiras8) void c
       },
     },
-    { v: v(lc(0, 2), 17, 176, 110), g: quem([0, 5, (i) => lc(-66 + i * 18, 52 + (i % 2) * 5)]), vida(k, t) { const i = Math.floor(ciclo(t, 7.2) * 3); salta(donos2[i], k * morro(ciclo(t, 2.4), 0.1, 0.3, 0.6, 0.9), 3); votamAlto(gente, t, k, 6) } },
+    { v: v(lc(0, 2), 17, 190, 116), g: quem([0, 5, (i) => lc(-66 + i * 18, 52 + (i % 2) * 5)]), vida(k, t) { const i = Math.floor(ciclo(t, 7.2) * 3); salta(donos2[i], k * morro(ciclo(t, 2.4), 0.1, 0.3, 0.6, 0.9), 3); votamAlto(gente, t, k, 6) } },
     {
       v: v(lc(0, 2), 14, 132, 88), g: quem(so(0, lc(-28, -22)), so(1, lc(28, -22)), so(2, lc(50, -22))), maos: (i) => i === 0,
       vida(k, t) { const x = ciclo(t, 6.5); dez.forEach((b, i) => { if (i < 6) { const y = mistura(1, morro(x, 0.05 + i * 0.08, 0.11 + i * 0.08, 0.93, 1), k); b.scale.multiplyScalar(Math.max(0.001, y)) } }); acena(gente[0], 0, t, k); salta(gente[0], k * Math.abs(onda(t, 1.2)) * morro(x, 0.56, 0.62, 0.85, 0.92), 3) },
@@ -261,11 +261,11 @@ export const monta: Montador = ({ en }) => {
 
     { v: v(la(6, 0), 27, 130, 92), g: quem(so(0, la(-40, 28))), vida(k, t) { const x = ciclo(t, 4.6); const [a, b] = [morro(x, 0.1, 0.16, 0.26, 0.32), morro(x, 0.5, 0.56, 0.66, 0.72)]; aperta(telinha[0].branco, k * a); aperta(telinha[0].confirma, k * b); teclas[0].scale.multiplyScalar(1 + k * 0.16 * a); okei.scale.multiplyScalar(1 + k * 0.16 * b); mao(gente[0], k * Math.max(a, b)) } },
     { v: v(la(6, 0), 27, 130, 92), g: quem(so(0, la(-40, 28))), vida(k, t) { const x = ciclo(t, 4.6); const [a, b] = [morro(x, 0.06, 0.1, 0.14, 0.18) + morro(x, 0.24, 0.28, 0.32, 0.36), morro(x, 0.54, 0.6, 0.7, 0.76)]; aperta(telinha[1].numeros, k * a); aperta(telinha[1].confirma, k * b); teclas[1].scale.multiplyScalar(1 + k * 0.16 * a); okei.scale.multiplyScalar(1 + k * 0.16 * b); mao(gente[0], k * Math.max(a, b)) } },
-    { v: v(lc(0, 4), 18, 138, 94), g: quem(so(0, lc(-46, 0, 30)), so(1, lc(-20, 0, 18))), vida(k, t) { const i = passaAnel(arinho, k, t, [lc(-46, 0, 1), lc(-20, 0, 1)], 1.8); salta(validos[i], k * 0.6 * vez(t, 2, 1.8, i), 1.6); fora.forEach((o) => o.scale.multiplyScalar(1 - k * 0.06 * (1 + onda(t, 3.6)))) } },
+    { v: v(lc(0, 4), 18, 152, 100), g: quem(so(0, lc(-46, 0, 30)), so(1, lc(-20, 0, 18))), vida(k, t) { const i = passaAnel(arinho, k, t, [lc(-46, 0, 1), lc(-20, 0, 1)], 1.8); salta(validos[i], k * 0.6 * vez(t, 2, 1.8, i), 1.6); fora.forEach((o) => o.scale.multiplyScalar(1 - k * 0.06 * (1 + onda(t, 3.6)))) } },
     { v: v(lc(0, 4), 21, 146, 100), maos: (i) => i === 0, vida(k, t) { acena(gente[0], 0, t, k); vale3.scale.multiplyScalar(1 + k * 0.08 * onda(t, 2.4)); foraMuitos.forEach((o, i) => { o.scale.y *= mistura(1, 0.4 + 0.6 * morro(ciclo(t, 6), 0.05 + i * 0.05, 0.35 + i * 0.05, 0.94, 1), k) }) } },
     { v: v(lc(0, 4), 21, 146, 100), q: 'q10', vida(k, t, s) { flutua(pergunta, t, k, 2); const c = k * Math.max(0, s.q10 ?? 0); salta(vale3, c * (0.5 + 0.5 * onda(t, 2.4)), 2); acena(gente[0], 0, t, c); em(aro, lc(0, 0)) } },
     { v: [0, 2, 30, 226, 168, 0], g: quem([0, 13, (i) => { const a = (i / 14) * 6.283; return la(Math.cos(a) * 38, 6 + Math.sin(a) * 30) }]), maos: () => true, vida(k, t) { for (let i = 0; i < 14; i++) acena(gente[i], i, t, k); tremula(bandeira.children[0] as Parameters<typeof tremula>[0], t, k, 40) } },
-  ], pisos)
+  ], pisos) }
 }
 void telaVazia
 

@@ -1,0 +1,294 @@
+{
+ "parte": 8,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "Quem vigia se as regras são cumpridas?",
+    "en": "Who makes sure the rules are followed?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "No futebol, o juiz apita quando alguém sai da regra.",
+     "en": "In soccer, the referee blows the whistle when someone breaks a rule.",
+     "de": "texto"
+    },
+    {
+     "pt": "Na política, várias instituições fazem isso: umas fiscalizam, outras julgam.",
+     "en": "In politics, several institutions do this: some oversee, others judge.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "cf-judiciario",
+    "cf-mp-def",
+    "cf-contas"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Juízes e tribunais",
+    "en": "Judges and courts",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Os juízes resolvem conflitos e decidem casos usando as leis.",
+     "en": "Judges settle conflicts and decide cases using the laws.",
+     "de": "texto"
+    },
+    {
+     "pt": "O STF é o tribunal mais alto. Sua tarefa principal é proteger a Constituição.",
+     "en": "The STF is the highest court. Its main job is to protect the Constitution.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "O STF tem 11 ministros. O presidente indica, e o Senado precisa aprovar.",
+     "en": "The STF has 11 ministers (judges). The president nominates them, and the Senate must approve.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Há outros tribunais, como o do Trabalho, o Eleitoral e o de cada estado.",
+     "en": "There are other courts, like the Labor, the Electoral and the one in each state.",
+     "de": "itens.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Os fiscais das leis e do dinheiro público",
+    "en": "Watching over the laws and public money",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O Ministério Público defende a sociedade e acusa, na Justiça, quem comete crimes.",
+     "en": "The Public Prosecutor’s Office defends society and, in court, accuses people who commit crimes.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "A Defensoria Pública defende, de graça, quem não pode pagar um advogado.",
+     "en": "The Public Defender’s Office defends, for free, people who cannot pay a lawyer.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "Os Tribunais de Contas conferem como o dinheiro público foi usado.",
+     "en": "The Courts of Accounts check how public money was used.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "As Polícias Federal e Civil investigam crimes.",
+     "en": "The Federal and Civil Police investigate crimes.",
+     "de": "cards.3"
+    },
+    {
+     "pt": "A CGU, a Controladoria-Geral da União, fiscaliza o governo federal por dentro.",
+     "en": "The CGU, the Comptroller General’s Office, oversees the federal government from the inside.",
+     "de": "cards.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Imagine que a merenda começou a sumir...",
+    "en": "Imagine that the school lunches started to disappear...",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Na cidade inventada de Vila Feliz, a merenda da escola começou a faltar.",
+     "en": "In the made-up town of Vila Feliz, the school lunches started to run out.",
+     "de": "quadros.0"
+    },
+    {
+     "pt": "O conselho escolar percebeu e avisou as autoridades.",
+     "en": "The school council noticed and told the authorities.",
+     "de": "quadros.1"
+    },
+    {
+     "pt": "O Tribunal de Contas conferiu as notas da compra da merenda.",
+     "en": "The Court of Accounts checked the receipts for the school lunches.",
+     "de": "quadros.2"
+    },
+    {
+     "pt": "A polícia investigou. O Ministério Público levou o caso à Justiça.",
+     "en": "The police investigated. The Public Prosecutor’s Office took the case to court.",
+     "de": "quadros.3"
+    },
+    {
+     "pt": "O juiz ouviu os dois lados. A Defensoria defendeu quem não tinha advogado.",
+     "en": "The judge heard both sides. The Public Defender’s Office defended those who had no lawyer.",
+     "de": "quadros.4"
+    },
+    {
+     "pt": "E ninguém é culpado antes do fim do processo.",
+     "en": "And no one is guilty before the end of the legal process.",
+     "de": "moral"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "CPI: o Congresso investiga",
+    "en": "CPI: Congress investigates",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "CPI é um grupo de deputados ou senadores que investiga um assunto.",
+     "en": "A CPI is a group of deputies or senators who investigate a subject.",
+     "de": "texto"
+    },
+    {
+     "pt": "Para criar uma, um terço da Casa assina: 171 deputados ou 27 senadores.",
+     "en": "To create one, a third of the House signs: 171 deputies or 27 senators.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Ela investiga um fato determinado, tem prazo e pode investigar quase como um juiz.",
+     "en": "It investigates a specific fact, has a deadline and can investigate almost like a judge.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "A CPI não condena ninguém. No fim, manda suas conclusões ao Ministério Público.",
+     "en": "A CPI does not convict anyone. At the end, it sends its conclusions to the Public Prosecutor’s Office.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Impeachment, passo a passo",
+    "en": "Impeachment, step by step",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "É o processo que pode tirar o presidente do cargo por atos graves contra a Constituição.",
+     "en": "It is the process that can remove the president from office for serious acts against the Constitution.",
+     "de": "texto"
+    },
+    {
+     "pt": "1. Qualquer cidadão pode apresentar uma denúncia. O presidente da Câmara decide se ela segue.",
+     "en": "1. Any citizen can file a complaint. The Speaker of the Chamber decides whether it goes ahead.",
+     "de": "passos.0"
+    },
+    {
+     "pt": "2. Para seguir, 342 dos 513 deputados precisam votar a favor.",
+     "en": "2. To go on, 342 of the 513 deputies must vote in favor.",
+     "de": "passos.1"
+    },
+    {
+     "pt": "3. O Senado abre o processo. O presidente fica afastado por até 180 dias, e o vice assume.",
+     "en": "3. The Senate opens the process. The president is suspended for up to 180 days, and the vice takes over.",
+     "de": "passos.2"
+    },
+    {
+     "pt": "4. O Senado julga. Para condenar, são precisos 54 dos 81 senadores.",
+     "en": "4. The Senate holds the trial. To convict, 54 of the 81 senators are needed.",
+     "de": "passos.3"
+    },
+    {
+     "pt": "5. Se condenado, perde o cargo e fica 8 anos sem poder exercer função pública.",
+     "en": "5. If convicted, the president loses the office and cannot hold public office for 8 years.",
+     "de": "passos.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Isso já aconteceu duas vezes depois de 1988",
+    "en": "This has happened twice since 1988",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1992, Fernando Collor. A Câmara autorizou o processo, por 441 votos a 38.",
+     "en": "1992, Fernando Collor. The Chamber authorized the process, by 441 votes to 38.",
+     "de": "colunas.0"
+    },
+    {
+     "pt": "No dia do julgamento no Senado, ele renunciou ao cargo.",
+     "en": "On the day of the trial in the Senate, he resigned.",
+     "de": "colunas.0"
+    },
+    {
+     "pt": "O Senado seguiu e decidiu, por 76 a 3: 8 anos sem função pública.",
+     "en": "The Senate went on and decided, by 76 to 3: 8 years without public office.",
+     "de": "colunas.0"
+    },
+    {
+     "pt": "2016, Dilma Rousseff. A Câmara autorizou o processo, por 367 votos a 137.",
+     "en": "2016, Dilma Rousseff. The Chamber authorized the process, by 367 votes to 137.",
+     "de": "colunas.1"
+    },
+    {
+     "pt": "O Senado a condenou, por 61 a 20, e ela perdeu o cargo.",
+     "en": "The Senate convicted her, by 61 to 20, and she lost the office.",
+     "de": "colunas.1"
+    },
+    {
+     "pt": "Em outra votação, o Senado decidiu não aplicar os 8 anos sem função pública.",
+     "en": "In a separate vote, the Senate decided not to apply the 8 years without public office.",
+     "de": "colunas.1"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Cassação e direito de defesa",
+    "en": "Removal from office and the right to a defense",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Deputados e senadores podem perder o mandato. Isso se chama cassação.",
+     "en": "Deputies and senators can lose their term of office. This is called removal from office.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Um motivo é agir de forma que não combina com o cargo, como receber vantagens indevidas.",
+     "en": "One reason is acting in a way that does not fit the office, like receiving undue advantages.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "A própria Câmara ou o Senado decide. A pessoa tem direito de se defender.",
+     "en": "The Chamber or the Senate itself decides. The person has the right to defend themselves.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "Investigado não é culpado. Só é culpado quem foi condenado e não pode mais recorrer.",
+     "en": "Being investigated is not being guilty. Only those convicted who can no longer appeal are guilty.",
+     "de": "itens.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Todo mundo pode fiscalizar",
+    "en": "Everyone can oversee",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O Portal da Transparência mostra como o governo federal usa o dinheiro.",
+     "en": "The Transparency Portal shows how the federal government uses money.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Qualquer pessoa pode pedir dados públicos. A resposta tem até 20 dias, e às vezes mais 10.",
+     "en": "Anyone can ask for public data. The answer can take up to 20 days, and sometimes 10 more.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "A imprensa livre também fiscaliza. A Constituição proíbe a censura.",
+     "en": "A free press also keeps watch. The Constitution forbids censorship.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ChevronDown, Map as MapaIcone, RotateCcw, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Map as MapaIcone, RotateCcw, X } from 'lucide-react'
 import { cn } from 'cn'
 import { Ir } from '@/componentes/basico'
 import { Button } from '@/components/ui/button'
@@ -26,23 +26,29 @@ export const passosDosMomentos = (h: Historia, passos: Estado['passos']) => [...
 /** O jogo que se joga na própria história, sem abrir "Saber mais". */
 const jogoDe = (s: Estado['passos'][number], h: Historia, i: number) => (s.tipo === 'simulador' && s.id === 'quem-cuida' && !h.passos[i].linhas.length ? s as De<'quem-cuida'> : undefined)
 
+const fimDe = ({ parte: p, avancado }: Pick<Estado, 'parte' | 'avancado'>) => avancado
+  ? { titulo: t('Parte avançada concluída!', 'Advanced part completed!'), antes: t('Você foi a fundo em: ', 'You dug into: '), nome: p.avancado!.nome }
+  : { titulo: t('Parada concluída!', 'Stop completed!'), antes: t('Você aprendeu: ', 'You learned: '), nome: p.nome }
+
 /** Junta, para cada passo, as frases que aparecem uma de cada vez. */
-export function falasDe(h: Historia, e: Pick<Estado, 'parte' | 'total'>, passos: Estado['passos'], en: boolean) {
+export function falasDe(h: Historia, e: Pick<Estado, 'parte' | 'total' | 'avancado'>, passos: Estado['passos'], en: boolean) {
   const x = passos.map((s, i) => {
     if (s.tipo === 'quiz') return [s.pergunta, ...s.opcoes.map((o, k) => `${'ABCDEF'[k]}: ${o}`)]
     if (jogoDe(s, h, i)) return [tituloDoPasso(s, e.parte)]
     const p = h.passos[i]
     return [p.titulo ? lingua(p.titulo, en) : tituloDoPasso(s, e.parte), ...p.linhas.map((l) => lingua(l, en))]
   })
-  return [...x, [t('Parada concluída!', 'Stop completed!'), t('Você aprendeu: ', 'You learned: ') + e.parte.nome]].map((l) => l.map((f) => f.replace(/[*{}]/g, '')))
+  return [...x, ((f) => [f.titulo, f.antes + f.nome])(fimDe(e))].map((l) => l.map((f) => f.replace(/[*{}]/g, '')))
 }
 
-export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, andar, m, apertado }: {
-  h: Historia; e: Estado; feitos: Record<string, boolean>; abertos: ReadonlySet<number>; abre(k: number, rola?: boolean): void; fecha(k: number): void; aoAvancado(): void
+export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, aoSimples, simples, andar, m, apertado }: {
+  h: Historia; e: Estado; feitos: Record<string, boolean>; abertos: ReadonlySet<number>; abre(k: number, rola?: boolean): void; fecha(k: number): void; aoAvancado(): void; aoSimples(): void; simples: string
   andar: Andar; m: number; apertado: 'apertado' | 'baixinho' | ''
 }) {
   const { en } = useSite()
-  const { passos, parte, total, visto } = e
+  const { passos, parte, total, visto, avancado } = e
+  const resumo = avancado ? parte.avancado?.resumo : parte.resumo
+  const fim = fimDe(e)
   const caixa = useRef<HTMLDivElement>(null)
   const ouvintes = useRef(new Set<(T: number) => void>())
   const T = useRef(0)
@@ -153,7 +159,7 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
   return (
     <>
       <div className={cn('ceu relative', apertado && 'apertado', apertado)}>
-        <Cena parte={parte.parte} T={T} ouvintes={ouvintes} sinais={sinais} en={en} coberto={tapada} />
+        <Cena parte={`${parte.parte}${avancado ? 'a' : ''}`} T={T} ouvintes={ouvintes} sinais={sinais} en={en} coberto={tapada} />
         <div ref={caixa} className="historinha relative">
           {passos.map((s, i) => {
             const k = i + 1
@@ -175,6 +181,7 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
                     <Momento key={n}>
                       {n === 0 && <T1 id={`titulo-${k}`} className="frase-titulo">{p.titulo ? lingua(p.titulo, en) : <Texto de={s.titulo} />}</T1>}
                       {l && <p data-fala={n + 1} className={n === 0 ? 'frase' : 'frase-so'}>{lingua(l, en)}</p>}
+                      {k === 1 && n === 0 && avancado && <a href={simples} tabIndex={visto === 1 ? undefined : -1} onClick={(x) => { x.preventDefault(); aoSimples() }} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md text-base font-bold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/60"><ArrowLeft aria-hidden="true" className="size-5" />{t('Voltar ao caminho simples', 'Back to the simple path')}</a>}
                       {k === 1 && n === 0 && m0 && <Dica className={cn('no-texto', andou && 'invisible')} />}
                       {n === linhas.length - 1 && extras}
                     </Momento>
@@ -183,7 +190,8 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
                 <Detalhes k={k} titulo={tituloDoPasso(s, parte)} aberto={abertos.has(k)} abre={abre} fecha={fecha}>
                   <Cuidado titulo={tituloDoPasso(s, parte)} k={-k}>
                     {!quiz && <Passo s={s} k={k} e={e} dentro />}
-                    {k === 1 && parte.resumo !== s.texto && <p className="mt-3 max-w-prose text-lg leading-relaxed"><Texto de={parte.resumo} /></p>}
+                    {k === 1 && resumo && resumo !== s.texto && <p className="mt-3 max-w-prose text-lg leading-relaxed"><Texto de={resumo} /></p>}
+                    {k === total - 1 && !avancado && parte.avancado?.convite && <p className="mt-3 max-w-prose text-lg leading-relaxed"><Texto de={parte.avancado.convite} /></p>}
                     <Rodape s={p.fontes ? { ...s, fontes: p.fontes } : s} p={parte} aoFim={() => e.vai(total)} />
                   </Cuidado>
                 </Detalhes>
@@ -192,15 +200,16 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
           })}
           <section id={`passo-${total}`} tabIndex={-1} aria-labelledby={`titulo-${total}`} className="passinho outline-none">
             <Momento segura>
-              <h2 id={`titulo-${total}`} className="frase-titulo">{t('Parada concluída!', 'Stop completed!')}</h2>
-              <p data-fala={1} className="frase">{t('Você aprendeu: ', 'You learned: ')}<b className="font-extrabold">{parte.nome}</b></p>
+              <h2 id={`titulo-${total}`} className="frase-titulo">{fim.titulo}</h2>
+              <p data-fala={1} className="frase">{fim.antes}<b className="font-extrabold">{fim.nome}</b></p>
               {e.acertos > 0 && <p className="mt-2 text-lg">{e.perguntas === 1 ? t('Você acertou a pergunta de primeira.', 'You got the question right on the first try.') : t(`Você acertou ${e.acertos} de ${e.perguntas} perguntas de primeira.`, `You got ${e.acertos} of ${e.perguntas} questions right on the first try.`)}</p>}
               <div className="mt-4 flex flex-col items-start gap-2.5">
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="outline" className={largo}><Ir para="entenda.html" tabIndex={noFim}><MapaIcone aria-hidden="true" />{t('Voltar ao mapa', 'Back to the map')}</Ir></Button>
                   <Button variant="outline" className={largo} tabIndex={noFim} onClick={() => e.vai(1)}><RotateCcw aria-hidden="true" />{t('Ver de novo', 'See it again')}</Button>
                 </div>
-                {parte.avancado && temAvancado(parte) && <Button variant="outline" className={largo} tabIndex={noFim} onClick={aoAvancado}><span><Texto de={parte.avancado.botao || parte.avancado.nome} /></span><ArrowRight aria-hidden="true" /></Button>}
+                {avancado && <Button variant="outline" className={largo} tabIndex={noFim} onClick={aoSimples}><ArrowLeft aria-hidden="true" />{t('Voltar ao caminho simples', 'Back to the simple path')}</Button>}
+                {!avancado && parte.avancado && temAvancado(parte) && <Button variant="outline" className={largo} tabIndex={noFim} onClick={aoAvancado}><span><Texto de={parte.avancado.botao || parte.avancado.nome} /></span><ArrowRight aria-hidden="true" /></Button>}
               </div>
             </Momento>
           </section>

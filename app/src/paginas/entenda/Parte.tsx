@@ -45,7 +45,7 @@ export default function Parte({ lugar, teste }: { lugar: Endereco; teste: boolea
         const sims: Simuladores = {}
         // um joguinho que não carrega vira um aviso no lugar dele; o resto da parada aparece
         await Promise.all([...nomes].map(async (n) => { sims[n] = await SIMULADORES[n]?.().then((m) => m.default as never, () => undefined) }))
-        const historia = lugar.avancado || teste ? undefined : await carregaHistoria(c.parte)
+        const historia = teste ? undefined : await carregaHistoria(c.parte, lugar.avancado)
         if (vale) setCarga({ ...c, sims, historia })
       } catch (e) {
         if (vale) setErro(e as Error)
@@ -55,7 +55,17 @@ export default function Parte({ lugar, teste }: { lugar: Endereco; teste: boolea
   }, [lugar.n, lugar.avancado, en, teste])
   if (erro) return <div className="mx-auto max-w-6xl space-y-4 px-4 py-10"><Falhou erro={erro} /><Button asChild variant="outline"><Ir para="entenda.html"><MapaIcone aria-hidden="true" />{t('Voltar ao mapa', 'Back to the map')}</Ir></Button></div>
   if (!carga) return <div className="mx-auto min-h-screen max-w-6xl px-4 py-10"><Carregando /></div>
+  const certo = acertaEndereco(carga.parte, lugar)
+  if (certo.avancado !== lugar.avancado) return <Desvio para={endereco(certo)} />
   return <Trilha carga={carga} lugar={lugar} />
+}
+
+/** Endereço antigo que hoje mora na outra trilha: troca o endereço, e a trilha certa carrega do zero. */
+function Desvio({ para }: { para: string }) {
+  const navega = useNavigate()
+  const { state } = useLocation()
+  useEffect(() => void navega({ pathname: location.pathname, search: location.search, hash: para }, { replace: true, preventScrollReset: true, state }), [navega, para, state])
+  return <div className="mx-auto min-h-screen max-w-6xl px-4 py-10"><Carregando /></div>
 }
 
 const secao = (k: number) => document.getElementById(`passo-${k}`)
@@ -308,7 +318,7 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
 
   const quizzes = passos.flatMap((s, i) => (s.tipo === 'quiz' ? i + 1 : []))
   const estado: Estado = { parte, passos, avancado, total, visto, vai, hashDe, sims, acertos: quizzes.filter((k) => placar[k]).length, perguntas: quizzes.length, respondeu: (k, ok) => setPlacar((p) => (k in p ? p : { ...p, [k]: ok })) }
-  const falas = historia && falasDe(historia, { parte, total }, passos, en)[visto - 1]
+  const falas = historia && falasDe(historia, { parte, total, avancado }, passos, en)[visto - 1]
   const segue = useRef(true)
   useEffect(() => {
     const solta = () => { segue.current = false }
@@ -347,7 +357,7 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
             <p className="truncate text-center text-sm font-bold">{visto === total ? t('Fim da parada', 'End of the stop') : <><span className="max-[359px]:sr-only">{t('Passo', 'Step')} </span>{visto} {t('de', 'of')} {total - 1}</>}</p>
             <div aria-hidden="true" className="mx-auto mt-1 h-1.5 max-w-60 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-destaque transition-[width] duration-500" style={{ width: `${(moradas ? (m + 1) / moradas.length : Math.min(visto, total - 1) / (total - 1)) * 100}%` }} /></div>
           </div>
-          {falas && <><Ouvir key={`${visto}-${andar.vezes}`} parte={parte.parte} falas={falas} doJogo={() => [...(secao(visto)?.querySelectorAll<HTMLElement>('[data-ouve]') ?? [])].map((x) => x.innerText)} enxuto={!!apertado} de={falaDaqui} en={en} aoFalar={aoFalar} className={botaoPalco} /><BotaoVoz en={en} className={botaoPalco} /></>}
+          {falas && <><Ouvir key={`${visto}-${andar.vezes}`} parte={`${parte.parte}${avancado ? 'a' : ''}`} falas={falas} doJogo={() => [...(secao(visto)?.querySelectorAll<HTMLElement>('[data-ouve]') ?? [])].map((x) => x.innerText)} enxuto={!!apertado} de={falaDaqui} en={en} aoFalar={aoFalar} className={botaoPalco} /><BotaoVoz en={en} className={botaoPalco} /></>}
           {!historia && <>
           <Button variant="ghost" size="icon" className={botaoPalco} disabled={visto === 1} onClick={() => vai(visto - 1)} aria-label={t('Passo anterior', 'Previous step')}><ArrowLeft aria-hidden="true" /></Button>
           <Button variant="ghost" size="icon" className={cn(botaoPalco, 'bg-destaque text-destaque-texto hover:bg-destaque/85 hover:text-destaque-texto')} disabled={visto === total} onClick={() => vai(visto + 1)} aria-label={t('Próximo passo', 'Next step')}><ArrowRight aria-hidden="true" /></Button>
@@ -359,7 +369,7 @@ function Trilha({ carga, lugar }: { carga: Carga; lugar: Endereco }) {
         </div>
       </nav>
       {!traduzida && <div className="mx-auto max-w-6xl px-4 pt-4 md:px-6"><Aviso><p lang="en">Not translated yet: showing the Portuguese original.</p></Aviso></div>}
-      {historia ? <Historinha h={historia} e={estado} andar={andar} m={m} apertado={apertado} feitos={{ ...feitos, [parte.parte]: true }} abertos={abertos} abre={abre} fecha={fecha} aoAvancado={() => { guardaSimples(parte.parte, visto); troca(hashDe(1, true), { state: { topo: true } }) }} /> : <>
+      {historia ? <Historinha h={historia} e={estado} andar={andar} m={m} apertado={apertado} feitos={{ ...feitos, [parte.parte]: true }} abertos={abertos} abre={abre} fecha={fecha} simples={hashDe(1, false)} aoSimples={() => troca(hashDe(voltaSimples(parte.parte), false), { state: { topo: true } })} aoAvancado={() => { guardaSimples(parte.parte, visto); troca(hashDe(1, true), { state: { topo: true } }) }} /> : <>
       <Cuidado titulo={nomes[0]} k={1}><Abertura e={estado} s={passos[0]} /></Cuidado>
       <div className="mx-auto max-w-6xl px-4 pt-6 md:px-6 md:pt-10">
         {avancado && (

@@ -19,7 +19,7 @@ const vite = await createServer({
 try {
   const de = (x) => vite.ssrLoadModule('/src/' + x)
   const { idioma } = await de('lib/idioma.ts')
-  const { PARADAS, carregaHistoria, carregaParte, trilhaDe } = await de('paginas/entenda/conteudo.ts')
+  const { PARADAS, carregaHistoria, carregaParte, temAvancado, trilhaDe } = await de('paginas/entenda/conteudo.ts')
   const { falasDe } = await de('paginas/entenda/Historinha.tsx')
   const { falasDoJogo } = await de('paginas/entenda/falasDoJogo.ts')
   const tudo = { pt: [], en: [] }
@@ -28,18 +28,21 @@ try {
     const sem = []
     for (const n of PARADAS) {
       const { parte, traduzida } = await carregaParte(n, en, false)
-      const historia = await carregaHistoria(parte)
       if (!traduzida) throw new Error(`parte ${n} sem tradução`)
-      if (!historia) {
-        sem.push(n)
-        continue
+      for (const avancado of temAvancado(parte) ? [false, true] : [false]) {
+        const nome = avancado ? `${n}a` : n
+        const historia = await carregaHistoria(parte, avancado)
+        if (!historia) {
+          sem.push(nome)
+          continue
+        }
+        const { passos } = trilhaDe(parte, avancado)
+        falasDe(historia, { parte, total: passos.length + 1, avancado }, passos, en).forEach((falas, i) => {
+          const s = passos[i]
+          const jogo = s?.tipo === 'simulador' && s.id === 'quem-cuida' && !historia.passos[i].linhas.length ? falasDoJogo(s) : []
+          tudo[lingua].push({ parte: nome, passo: i + 1, frases: [...new Set([...falas, ...jogo])] })
+        })
       }
-      const { passos } = trilhaDe(parte, false)
-      falasDe(historia, { parte, total: passos.length + 1 }, passos, en).forEach((falas, i) => {
-        const s = passos[i]
-        const jogo = s?.tipo === 'simulador' && s.id === 'quem-cuida' && !historia.passos[i].linhas.length ? falasDoJogo(s) : []
-        tudo[lingua].push({ parte: n, passo: i + 1, frases: [...new Set([...falas, ...jogo])] })
-      })
     }
     const frases = tudo[lingua].flatMap((p) => p.frases)
     console.log(`${lingua}: ${tudo[lingua].length} passos, ${new Set(frases).size} frases diferentes, ${frases.join('').length} letras${sem.length ? `; ainda sem história: ${sem.join(', ')}` : ''}`)

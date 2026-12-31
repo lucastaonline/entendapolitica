@@ -8,7 +8,7 @@ import { guarda, lembra } from '@/lib/contexto'
 import { t } from '@/lib/idioma'
 import { semMovimento, useLeitura } from '@/lib/leitura'
 
-const CENAS: Record<number, () => Promise<{ monta: Montador }>> = { 1: () => import('@/cena3d/cenas/parte1'), 2: () => import('@/cena3d/cenas/parte2'), 3: () => import('@/cena3d/cenas/parte3'), 4: () => import('@/cena3d/cenas/parte4'), 5: () => import('@/cena3d/cenas/parte5'), 6: () => import('@/cena3d/cenas/parte6'), 7: () => import('@/cena3d/cenas/parte7'), 8: () => import('@/cena3d/cenas/parte8'), 9: () => import('@/cena3d/cenas/parte9') }
+const CENAS: Record<string, () => Promise<{ monta: Montador }>> = { 1: () => import('@/cena3d/cenas/parte1'), 2: () => import('@/cena3d/cenas/parte2'), 3: () => import('@/cena3d/cenas/parte3'), 4: () => import('@/cena3d/cenas/parte4'), 5: () => import('@/cena3d/cenas/parte5'), 6: () => import('@/cena3d/cenas/parte6'), 7: () => import('@/cena3d/cenas/parte7'), 8: () => import('@/cena3d/cenas/parte8'), 9: () => import('@/cena3d/cenas/parte9'), 10: () => import('@/cena3d/cenas/parte10'), '10a': () => import('@/cena3d/cenas/parte10a') }
 
 // A escolha da pessoa vale mais que o padrão; sem escolha, respeita "menos movimento" e "economia de dados".
 const CHAVE = 'ep-animacao-3d'
@@ -37,7 +37,7 @@ function temPlaca() {
   }
 }
 
-export function Cena({ parte, T, ouvintes, sinais, en, coberto }: { coberto: boolean; parte: number; T: RefObject<number>; ouvintes: RefObject<Set<(T: number) => void>>; sinais: Record<string, number>; en: boolean }) {
+export function Cena({ parte, T, ouvintes, sinais, en, coberto }: { coberto: boolean; parte: string; T: RefObject<number>; ouvintes: RefObject<Set<(T: number) => void>>; sinais: Record<string, number>; en: boolean }) {
   const [quer, setQuer] = useAnimacao()
   const chao = useRef<HTMLDivElement>(null)
   const palco = useRef<Palco3d>(null)
@@ -120,7 +120,7 @@ export function Cena({ parte, T, ouvintes, sinais, en, coberto }: { coberto: boo
 }
 
 /** Os desenhos parados de cada momento: valem quando não há 3D e enquanto ele chega. */
-function Parado({ parte, i, sinais }: { parte: number; i: number; sinais: Record<string, number> }) {
+function Parado({ parte, i, sinais }: { parte: string; i: number; sinais: Record<string, number> }) {
   const cenas = CENAS_PARADAS[parte]
   const c = cenas?.[Math.min(i, cenas.length - 1)]
   const svg = useMemo(() => c && laje() + c.svg(sinais), [c, sinais])

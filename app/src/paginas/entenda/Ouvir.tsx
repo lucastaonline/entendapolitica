@@ -9,7 +9,7 @@ import { conta } from '@/lib/gravada'
 import { cala, leitorDaPagina, useLendo } from '@/lib/voz'
 
 /** Lê em voz alta as frases curtas do passo, a partir da que está na tela, com a voz gravada que a pessoa escolheu. Nunca começa sozinho. */
-export function Ouvir({ parte, falas, doJogo, de = 0, en, aoFalar, enxuto, className }: { parte: number; enxuto?: boolean; falas: string[]; /** No jogo, o texto muda a cada resposta: vale o que está na tela. */ doJogo?(): string[]; de?: number; en: boolean; aoFalar(i: number, inicio: boolean): void; className?: string }) {
+export function Ouvir({ parte, falas, doJogo, de = 0, en, aoFalar, enxuto, className }: { parte: string; enxuto?: boolean; falas: string[]; /** No jogo, o texto muda a cada resposta: vale o que está na tela. */ doJogo?(): string[]; de?: number; en: boolean; aoFalar(i: number, inicio: boolean): void; className?: string }) {
   const lendo = useLendo()
   const comeca = useCallback(() => {
     const naTela = doJogo?.() ?? []

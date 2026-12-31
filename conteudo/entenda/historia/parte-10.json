@@ -1,0 +1,258 @@
+{
+ "parte": 10,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "O caminho do voto",
+    "en": "The path of a vote",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Vamos seguir o caminho do voto: antes da eleição, no dia e depois.",
+     "en": "Let’s follow the path of a vote: before the election, on the day and after.",
+     "de": "texto"
+    },
+    {
+     "pt": "Em cada passo, você vai ver quem confere e como.",
+     "en": "At each step, you will see who checks it and how.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "je-auditoria",
+    "je-detalhes"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O que é a urna eletrônica?",
+    "en": "What is the voting machine?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "É um computador feito só para votar. O Brasil usa urnas eletrônicas desde 1996.",
+     "en": "It is a computer made only for voting. Brazil has used electronic voting machines since 1996.",
+     "de": "texto"
+    },
+    {
+     "pt": "Ela não se liga à internet nem a outra rede. Não tem wi-fi nem bluetooth.",
+     "en": "It does not connect to the internet or any network. It has no wi-fi and no bluetooth.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "Ao ligar, um chip confere se os programas são os oficiais. Se não forem, a urna trava e desliga.",
+     "en": "When it turns on, a chip checks if the programs are the official ones. If not, it locks and shuts down.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "Na cabine, você só usa o teclado e a tela.",
+     "en": "In the booth, you only use the keypad and the screen.",
+     "de": "itens.3.txt"
+    },
+    {
+     "pt": "Ela tem bateria, para funcionar mesmo onde falta luz.",
+     "en": "It has a battery, so it works even where there is no power.",
+     "de": "itens.4.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O caminho, passo a passo",
+    "en": "The path, step by step",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1. Um ano antes, partidos, OAB, universidades e outros grupos podem olhar os programas numa sala do TSE.",
+     "en": "1. One year before, parties, the Bar, universities and other groups can look at the programs in a TSE room.",
+     "de": "etapas.0.txt"
+    },
+    {
+     "pt": "2. No ano anterior, pessoas de fora do TSE tentam atacar a urna, para achar falhas.",
+     "en": "2. The year before, people from outside the TSE try to attack the machine, to find flaws.",
+     "de": "etapas.1.txt"
+    },
+    {
+     "pt": "3. Até 20 dias antes, os programas são assinados e guardados num cofre do TSE.",
+     "en": "3. Up to 20 days before, the programs are signed and kept in a TSE safe.",
+     "de": "etapas.2.txt"
+    },
+    {
+     "pt": "4. Cerca de um mês antes, cada urna recebe os programas e ganha lacres assinados.",
+     "en": "4. About a month before, each machine gets the programs and signed seals.",
+     "de": "etapas.3.txt"
+    },
+    {
+     "pt": "5. No dia, antes das 8h, a urna imprime um papel: zero votos para todos.",
+     "en": "5. On the day, before 8 a.m., the machine prints a paper: zero votes for everyone.",
+     "de": "etapas.4.txt"
+    },
+    {
+     "pt": "6. O mesário confere seus dados e sua foto. A urna confere a sua digital.",
+     "en": "6. The poll worker checks your details and photo. The machine checks your fingerprint.",
+     "de": "etapas.5.txt"
+    },
+    {
+     "pt": "7. Na cabine, você digita os números e confirma. O voto é guardado sem o seu nome.",
+     "en": "7. In the booth, you type the numbers and confirm. The vote is stored without your name.",
+     "de": "etapas.6.txt"
+    },
+    {
+     "pt": "8. Às 17h, a urna soma os votos e imprime o resultado. Uma via fica pregada na seção.",
+     "en": "8. At 5 p.m., the machine adds the votes and prints the result. A copy is posted at the polling place.",
+     "de": "etapas.7.txt"
+    },
+    {
+     "pt": "9. Os arquivos viajam pela rede da Justiça Eleitoral. Os sistemas conferem e somam tudo.",
+     "en": "9. The files travel through the Electoral Justice network. The systems check and add everything up.",
+     "de": "etapas.8.txt"
+    },
+    {
+     "pt": "10. O TSE publica o resultado de cada urna na internet. Qualquer pessoa pode baixar e comparar.",
+     "en": "10. The TSE publishes each machine’s result online. Anyone can download and compare.",
+     "de": "etapas.9"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Muitas proteções juntas",
+    "en": "Many protections together",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Segundo o TSE, a segurança vem de várias proteções somadas, conferidas por gente diferente.",
+     "en": "According to the TSE, security comes from many protections combined, checked by different people.",
+     "de": "texto"
+    },
+    {
+     "pt": "A urna só liga programa com a assinatura certa, não tem internet e leva lacres que mostram se alguém abriu.",
+     "en": "The machine only runs correctly signed programs, has no internet, and carries seals that show if someone opened it.",
+     "de": "itens"
+    },
+    {
+     "pt": "Um papel mostra que ela começou sem votos. Outro mostra o resultado, antes de ele viajar.",
+     "en": "One paper shows it started with no votes. Another shows the result, before it travels.",
+     "de": "itens"
+    },
+    {
+     "pt": "Os sistemas conferem os arquivos antes de somar. E tudo vai para a internet, para qualquer pessoa conferir.",
+     "en": "The systems check the files before adding. And everything goes online, for anyone to check.",
+     "de": "itens"
+    },
+    {
+     "pt": "No dia, urnas escolhidas ou sorteadas recebem votos de cédulas de papel, em público, para testar.",
+     "en": "On the day, chosen or randomly drawn machines receive votes from paper ballots, in public, as a test.",
+     "de": "itens.7.txt"
+    },
+    {
+     "pt": "Isso não quer dizer que nunca acham falhas. O Teste Público existe justamente para achar.",
+     "en": "This does not mean flaws are never found. The Public Test exists exactly to find them.",
+     "de": "coruja"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "titulo": {
+    "pt": "O boletim de urna",
+    "en": "The machine report",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Às 17h, se a fila acabou, a votação termina. A urna imprime o boletim de urna: o resultado dali.",
+     "en": "At 5 p.m., if the line is over, voting ends. The machine prints its report: the result from that machine.",
+     "de": "texto"
+    },
+    {
+     "pt": "Mesários e fiscais assinam. Uma via fica num lugar da seção onde todos podem ver.",
+     "en": "Poll workers and inspectors sign it. A copy stays where everyone at the polling place can see it.",
+     "de": "itens"
+    },
+    {
+     "pt": "Ele mostra quantas pessoas votaram, os votos de cada candidato e partido, os brancos e os nulos.",
+     "en": "It shows how many people voted, the votes for each candidate and party, and the blank and null votes.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "Um aplicativo do TSE lê o código do papel e guarda uma cópia no celular.",
+     "en": "A TSE app reads the code on the paper and saves a copy on your phone.",
+     "de": "itens.3.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Confira o boletim",
+    "en": "Check the report",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Exemplo inventado: o papel diz 87 votos e o site diz 78. Quem compara os dois percebe a diferença.",
+     "en": "Made-up example: the paper says 87 votes and the website says 78. Whoever compares them notices the difference.",
+     "de": "acerto"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Voto impresso: só os fatos",
+    "en": "Printed vote: just the facts",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Em 2002, uma lei mandou a urna imprimir o voto. Isso foi testado em parte do país.",
+     "en": "In 2002, a law told the machine to print the vote. This was tested in part of the country.",
+     "de": "quadros.0.txt"
+    },
+    {
+     "pt": "Em 2003, outra lei trocou o papel pelo registro digital de cada voto.",
+     "en": "In 2003, another law replaced the paper with a digital record of each vote.",
+     "de": "quadros.1.txt"
+    },
+    {
+     "pt": "Em 2009, uma lei criou o voto impresso. Em 2013, o STF decidiu que essa regra ia contra a Constituição.",
+     "en": "In 2009, a law created the printed vote. In 2013, the STF ruled that this went against the Constitution.",
+     "de": "quadros.2.txt"
+    },
+    {
+     "pt": "Em 2015, uma lei trouxe a impressão de volta. Em 2020, o STF decidiu que isso ia contra a Constituição.",
+     "en": "In 2015, a law brought printing back. In 2020, the STF ruled that this went against the Constitution.",
+     "de": "quadros.3.txt"
+    },
+    {
+     "pt": "O motivo que o STF deu nas duas vezes: risco ao segredo do voto.",
+     "en": "The reason the STF gave both times: a risk to the secrecy of the vote.",
+     "de": "quadros"
+    },
+    {
+     "pt": "Em 2021, a Câmara votou uma mudança na Constituição para o voto ter também um papel, que o eleitor confere: 229 “sim” e 218 “não”.",
+     "en": "In 2021, the Chamber voted on changing the Constitution so each vote would also have a paper the voter can check: 229 “yes” and 218 “no”.",
+     "de": "quadros.4.txt"
+    },
+    {
+     "pt": "Uma mudança assim precisava de 308 votos “sim”. A proposta foi rejeitada e arquivada.",
+     "en": "A change like this needed 308 “yes” votes. The proposal was rejected and shelved.",
+     "de": "quadros.4.txt"
+    },
+    {
+     "pt": "O Congresso faz as leis. O STF confere se elas respeitam a Constituição.",
+     "en": "Congress makes the laws. The STF checks if they respect the Constitution.",
+     "de": "moral"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

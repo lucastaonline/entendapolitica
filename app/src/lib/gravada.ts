@@ -15,7 +15,7 @@ export const useVoz = () => useSyncExternalStore(assina, () => voz)
 export const useVozFalhou = () => useSyncExternalStore(assina, () => falhou)
 
 type Trecho = [arquivo: string, inicio: number, fim: number]
-type Leitura = { fila: Frase[]; k: number; parte: number; en: boolean }
+type Leitura = { fila: Frase[]; k: number; /** "10a" é a trilha avançada da parte 10. */ parte: string; en: boolean }
 /** A história que está sendo lida agora com a voz gravada. */
 let agora: Leitura | undefined
 
@@ -28,7 +28,7 @@ async function pega(url: string) {
   if (!r.ok) throw new Error(String(r.status))
   return r
 }
-function lista(pasta: string, parte: number) {
+function lista(pasta: string, parte: string) {
   const url = `${pasta}parte-${parte}.json`
   const vai = listas.get(url) ?? pega(url).then((r) => r.json()).then((j: { frases: Record<string, Trecho> }) => j.frases)
   listas.set(url, vai)
@@ -124,7 +124,7 @@ async function toca(l: Leitura, semSom: () => void) {
 }
 
 /** Lê um passo da história. Sem a gravação, o passo inteiro sai na voz do navegador, para não misturar vozes. */
-export function conta(fila: Frase[], parte: number, en: boolean, k = 0) {
+export function conta(fila: Frase[], parte: string, en: boolean, k = 0) {
   if (!fila.length) return
   const l = { fila, k, parte, en }
   void toca(l, () => fala(fila.slice(k)))
@@ -139,5 +139,5 @@ export function escolheVoz(v: Voz, en: boolean) {
   falhou = false
   avisa()
   if (agora) return conta(agora.fila, agora.parte, agora.en, agora.k)
-  void toca({ fila: [{ f: AMOSTRA[en ? 'en' : 'pt'], en }], k: 0, parte: 0, en }, () => { cala(); falhou = true; avisa() })
+  void toca({ fila: [{ f: AMOSTRA[en ? 'en' : 'pt'], en }], k: 0, parte: '0', en }, () => { cala(); falhou = true; avisa() })
 }

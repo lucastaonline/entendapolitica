@@ -101,12 +101,13 @@ export const plenarioIso = () => {
   l.sort((a, b) => a[0] + a[1] - b[0] - b[1])
   return t(1, 1, 38, 38, 0.1, C.areia[0]) + l.map(([x, y, z, i]) => caixa(x - 2, y - 2, 0, 4, 4, 1.5 + z, C.azul) + pessoa(x, y, 1.5 + z, i, 0.62)).join('') + pessoa(20, 29, 0, 1, 0.9) + caixa(12, 31, 0, 16, 4.5, 6, C.madeira)
 }
-/** O cofre do dinheiro de todos. */
-export const cofre = () => {
+export const cofreFechado = () => {
   let s = t(1, 1, 38, 38, 0.1, C.areia[0]) + caixa(6, 5, 0, 26, 20, 26, C.cinza) + e(8.5, 2.5, 21, 21, 25.1, C.grafite[0]) + e(10, 4, 18, 18, 25.2, C.cinza[0])
   s += naEsq(19, 25.3, 13, `<circle r="5" fill="${C.grafite[1]}"/><circle r="2" fill="${C.ouro[0]}"/><path d="M0-7V7M-7 0H7" stroke="${C.ouro[1]}" stroke-width="1.5" stroke-linecap="round"/>`)
-  return s + pilha(36, 21, 3, 3.6) + pilha(12, 33, 6, 4.2) + pilha(22, 34, 4, 4.2) + pilha(32, 32, 2, 4.2)
+  return s
 }
+/** O cofre do dinheiro de todos. */
+export const cofre = () => cofreFechado() + pilha(36, 21, 3, 3.6) + pilha(12, 33, 6, 4.2) + pilha(22, 34, 4, 4.2) + pilha(32, 32, 2, 4.2)
 /** Um mapa dobrado, com o lugar marcado. */
 export const mapaDobrado = () => {
   let s = t(1, 1, 38, 38, 0.1, C.areia[0])

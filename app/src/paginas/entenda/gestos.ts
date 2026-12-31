@@ -3,6 +3,7 @@ import { janela, momentoAtual, momentos, ondeFica, type Andar } from './andar'
 
 const DELA = '[role=dialog], [data-radix-popper-content-wrapper], [role=listbox], [role=menu], textarea, select, input'
 const detalhes = () => [...document.querySelectorAll<HTMLElement>('.detalhes:not([hidden])')]
+const LARGAM = ['wheel', 'touchstart', 'keydown', 'pointerdown']
 const ampliado = () => (window.visualViewport?.scale ?? 1) > 1.05
 /** Quanto da tela está tomado por um "Saber mais" aberto. */
 const lendo = () => detalhes().reduce((s, d) => { const r = d.getBoundingClientRect(); return s + Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) }, 0) / innerHeight
@@ -215,9 +216,49 @@ export function useGestos(ligado: boolean, andar: Andar) {
     let y9 = scrollY
     let desceu = 0
     let id = 0
+    // girou o celular, mudou a janela ou a letra: as alturas mudam todas, e a página volta para onde a pessoa lia
+    let ficou: { el: HTMLElement; momento: boolean; y: number } | undefined
+    let firme = 0
+    const anota = () => {
+      const ms = momentos()
+      if (!ms.length) return
+      const meio = document.elementFromPoint(innerWidth / 2, innerHeight / 2) as HTMLElement | null
+      if (meio?.closest('.detalhes')) {
+        ficou = { el: meio, momento: false, y: meio.getBoundingClientRect().top / innerHeight }
+        return
+      }
+      const el = ms[momentoAtual()]
+      const [de, ate] = faixaDe(el)
+      ficou = scrollY >= de - 6 && scrollY <= ate + 6 ? { el, momento: true, y: 0 } : undefined
+    }
+    const larga = () => { cancelAnimationFrame(firme); firme = 0 }
+    const tamanho = () => [innerWidth, innerHeight, parseFloat(getComputedStyle(raiz).fontSize)]
+    let era = tamanho()
+    const mudou = () => {
+      const e = tamanho()
+      const [l, a, f] = e.map((x, i) => Math.abs(x - era[i]))
+      if (!l && !a && !f) return
+      era = e
+      // a barra de endereço do celular que some e volta não conta
+      if (!ficou?.el.isConnected || tocando || ampliado() || (!l && !f && a < 130)) return
+      larga()
+      const fim = performance.now() + 450
+      const poe = () => {
+        if (!ficou || viaja()) return larga()
+        scrollTo({ top: ficou.momento ? ondeFica(ficou.el) : scrollY + ficou.el.getBoundingClientRect().top - ficou.y * innerHeight, behavior: 'instant' })
+        firme = performance.now() < fim ? requestAnimationFrame(poe) : 0
+        if (!firme) assenta()
+      }
+      poe()
+    }
+    const olheiro = new ResizeObserver(mudou)
+    const historinha = document.querySelector('.historinha')
+    if (historinha) olheiro.observe(historinha)
     const assenta = () => { clearTimeout(id); id = window.setTimeout(pousa, 160) }
     const pousa = () => {
-      if (tocando || viaja() || ampliado() || !momentos().length || lendo() > 0.1) return
+      if (firme || tocando || viaja() || ampliado() || !momentos().length) return
+      anota()
+      if (lendo() > 0.1) return
       const ms = momentos()
       const i = momentoAtual()
       const [de, ate] = faixaDe(ms[i])
@@ -245,11 +286,18 @@ export function useGestos(ligado: boolean, andar: Andar) {
     addEventListener('touchcancel', tira)
     addEventListener('keydown', tecla)
     addEventListener('scroll', rola, { passive: true })
+    addEventListener('resize', mudou)
     addEventListener('resize', assenta)
+    for (const n of LARGAM) addEventListener(n, larga, { passive: true, capture: true })
+    assenta()
     return () => {
       clearTimeout(id)
       clearInterval(relogio)
       solta()
+      larga()
+      olheiro.disconnect()
+      for (const n of LARGAM) removeEventListener(n, larga, { capture: true })
+      removeEventListener('resize', mudou)
       removeEventListener('wheel', roda)
       removeEventListener('touchstart', poe)
       removeEventListener('touchmove', mexe)

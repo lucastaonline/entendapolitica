@@ -83,10 +83,10 @@ html {
 }
 .cena .parado {
   position: absolute;
-  inset: 4% 0 6%;
+  inset: 4% 0 calc(6% + var(--sobe));
   margin: auto;
   width: 88%;
-  height: 90%;
+  height: calc(90% - var(--sobe));
 }
 .liga-animacao {
   position: absolute;

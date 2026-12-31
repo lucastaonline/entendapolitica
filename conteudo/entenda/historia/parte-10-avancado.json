@@ -1,0 +1,444 @@
+{
+ "parte": 10,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "A parte técnica",
+    "en": "The technical side",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Aqui você vê mais detalhes de cada passo do caminho do voto.",
+     "en": "Here you see more details about each step of the path of a vote.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "je-auditoria",
+    "je-detalhes"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Abrir, atacar, conferir e lacrar",
+    "en": "Open, attack, check and seal",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1. A partir de 12 meses antes, quem fiscaliza pode olhar os programas, numa sala do TSE sem internet.",
+     "en": "1. From 12 months before, oversight groups can look at the programs, in a TSE room with no internet.",
+     "de": "cards.0.txt"
+    },
+    {
+     "pt": "2. No ano anterior, pessoas selecionadas atacam a urna no TSE, para achar falhas. Em 2025, foram 29 planos.",
+     "en": "2. The year before, selected people attack the machine at the TSE, to find flaws. In 2025, there were 29 plans.",
+     "de": "cards.1.txt"
+    },
+    {
+     "pt": "3. Quem achou um problema volta e refaz o mesmo teste na versão corrigida.",
+     "en": "3. Whoever found a problem comes back and redoes the same test on the fixed version.",
+     "de": "cards.2.txt"
+    },
+    {
+     "pt": "4. Até 20 dias antes, os programas são assinados, lacrados e guardados num cofre do TSE.",
+     "en": "4. Up to 20 days before, the programs are signed, sealed and kept in a TSE safe.",
+     "de": "cards.3.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O que os testes já acharam",
+    "en": "What the tests have found",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Em 2009, um rádio captou uma tecla, a 5 centímetros da urna. O TSE passou a proteger esse sinal.",
+     "en": "In 2009, a radio picked up one key, 5 centimeters from the machine. The TSE started protecting that signal.",
+     "de": "quadros.0.txt"
+    },
+    {
+     "pt": "Em 2012, um grupo ordenou os votos guardados. Para o TSE, isso enfraqueceu o sigilo, sem revelar quem votou em quem. A mistura foi reforçada.",
+     "en": "In 2012, a group sorted the stored votes. For the TSE, this weakened secrecy, without revealing who voted for whom. The shuffling was strengthened.",
+     "de": "quadros.1.txt"
+    },
+    {
+     "pt": "Em 2016, um boletim alterado entrou num sistema usado só em casos especiais. O TSE mudou a conferência do boletim.",
+     "en": "In 2016, an altered report got into a system used only in special cases. The TSE changed how reports are checked.",
+     "de": "quadros.2.txt"
+    },
+    {
+     "pt": "Também em 2016, um grupo gravou o áudio da urna, com as teclas e o voto. O áudio passou a ligar só para quem precisa, com aviso na tela.",
+     "en": "Also in 2016, a group recorded the machine’s audio, with the keys and the vote. The audio started turning on only for those who need it, with a notice on the screen.",
+     "de": "quadros.2.txt"
+    },
+    {
+     "pt": "Em 2017, acharam a chave que protegia as mídias e, no teste, mudaram o comportamento do programa. O TSE corrigiu.",
+     "en": "In 2017, they found the key protecting the storage devices and, in the test, changed how the program behaved. The TSE fixed it.",
+     "de": "quadros.3.txt"
+    },
+    {
+     "pt": "Em 2019, invadiram computadores que preparam as urnas e mudaram ajustes, mas não o programa da urna. O TSE reforçou a proteção.",
+     "en": "In 2019, they broke into computers that prepare the machines and changed settings, but not the machine’s program. The TSE strengthened protection.",
+     "de": "quadros.4.txt"
+    },
+    {
+     "pt": "Em 2021 e 2023, também acharam problemas. Nos novos testes, os ataques não funcionaram mais.",
+     "en": "In 2021 and 2023, they also found problems. In the new tests, the attacks no longer worked.",
+     "de": "quadros.6.txt"
+    },
+    {
+     "pt": "Em 2025, houve 3 achados. Dois foram testados de novo e estavam corrigidos. O terceiro foi resolvido com explicações do TSE, sem novo teste.",
+     "en": "In 2025, there were 3 findings. Two were tested again and were fixed. The third was settled with the TSE’s explanations, without a new test.",
+     "de": "quadros.7.txt"
+    },
+    {
+     "pt": "Achar falhas é o objetivo: o TSE corrige, e quem achou volta para conferir.",
+     "en": "Finding flaws is the goal: the TSE fixes them, and whoever found them comes back to check.",
+     "de": "moral"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O lacre digital",
+    "en": "The digital seal",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "É um código calculado a partir de um arquivo, como uma impressão digital dele.",
+     "en": "It is a code calculated from a file, like the file’s fingerprint.",
+     "de": "texto"
+    },
+    {
+     "pt": "Qualquer mudança no arquivo gera outro código.",
+     "en": "Any change in the file makes a different code.",
+     "de": "texto"
+    },
+    {
+     "pt": "O TSE publica a lista de códigos. Se o da urna bate com a lista, o programa é o mesmo que foi lacrado.",
+     "en": "The TSE publishes the list of codes. If the machine’s code matches it, the program is the same one that was sealed.",
+     "de": "itens.3.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Joguinho: o lacre digital",
+    "en": "Game: the digital seal",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Trocar uma letra muda quase o código inteiro. Abra “Saber mais” para testar.",
+     "en": "Changing one letter changes almost the whole code. Open “Learn more” to try it.",
+     "de": "explica"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "titulo": {
+    "pt": "A assinatura digital",
+    "en": "The digital signature",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Ela usa um par de chaves: uma secreta, que assina, e uma pública, que confere.",
+     "en": "It uses a pair of keys: a secret one, which signs, and a public one, which checks.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "O TSE assina os programas. Representantes de quem fiscaliza podem assinar também.",
+     "en": "The TSE signs the programs. Representatives of the oversight groups can sign too.",
+     "de": "itens.2.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Quando a urna liga",
+    "en": "When the machine turns on",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1. Só o chip de segurança e a BIOS, o programa mais básico, recebem energia.",
+     "en": "1. Only the security chip and the BIOS, the most basic program, get power.",
+     "de": "passos.0.txt"
+    },
+    {
+     "pt": "2. O chip confere a BIOS. Depois são conferidos o programa de partida e o sistema.",
+     "en": "2. The chip checks the BIOS. Then the start-up program and the system are checked.",
+     "de": "passos.1.txt"
+    },
+    {
+     "pt": "3. O sistema faz uma pergunta ao chip. A resposta certa mostra que ele está numa urna da Justiça Eleitoral.",
+     "en": "3. The system asks the chip a question. The right answer shows it is in an Electoral Justice machine.",
+     "de": "passos.4.txt"
+    },
+    {
+     "pt": "4. Só rodam programas assinados. Se uma conferência falhar, a urna trava e desliga.",
+     "en": "4. Only signed programs run. If a check fails, the machine locks and shuts down.",
+     "de": "texto"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Preparando cada urna",
+    "en": "Preparing each machine",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Os programas lacrados e os dados da eleição são colocados nas urnas, em cerimônias públicas.",
+     "en": "The sealed programs and the election data are loaded into the machines, in public ceremonies.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "Quem fiscaliza pode escolher, ao acaso, até 6 de cada 100 urnas de cada zona eleitoral para conferir.",
+     "en": "Oversight groups can choose, at random, up to 6 of every 100 machines in each electoral zone to check.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "Uma tabela diz qual urna vai para qual seção. O boletim de uma urna fora da tabela espera a decisão do juiz.",
+     "en": "A table says which machine goes to which polling station. A report from a machine not in it waits for a judge’s decision.",
+     "de": "itens.4.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "No dia da votação",
+    "en": "On election day",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Às 7h, os mesários conferem o material e os lacres da urna, e testam o teclado.",
+     "en": "At 7 a.m., the poll workers check the materials and the machine’s seals, and test the keypad.",
+     "de": "passos.0.txt"
+    },
+    {
+     "pt": "A urna confere sua digital, em até 4 tentativas. Para quem não tem biometria, vale o ano de nascimento.",
+     "en": "The machine checks your fingerprint, in up to 4 tries. For those without biometrics, the year of birth is used.",
+     "de": "passos.3.txt"
+    },
+    {
+     "pt": "Na cabine, você digita os números, vê a foto de quem escolheu e confirma. Celular e câmera ficam fora.",
+     "en": "In the booth, you type the numbers, see the photo of your choice and confirm. Phones and cameras stay outside.",
+     "de": "passos.5.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Como o resultado chega ao TSE",
+    "en": "How the result reaches the TSE",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1. A urna não manda nada pela internet. Os arquivos saem numa mídia, levada para a transmissão.",
+     "en": "1. The machine sends nothing over the internet. The files leave on a storage device, taken to be transmitted.",
+     "de": "itens.0.txt"
+    },
+    {
+     "pt": "2. Os arquivos viajam pela rede da Justiça Eleitoral. Os sistemas conferem se são autênticos e estão inteiros.",
+     "en": "2. The files travel over the electoral courts’ network. The systems check whether they are authentic and complete.",
+     "de": "itens.2.txt"
+    },
+    {
+     "pt": "3. Os computadores somam os boletins de todas as seções. O TSE publica os boletins na internet.",
+     "en": "3. The computers add up the reports of all polling stations. The TSE publishes the reports on the internet.",
+     "de": "itens.4.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "A assinatura do boletim",
+    "en": "The report’s signature",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "A urna assina os arquivos do resultado. O código do papel também é assinado, para mostrar que é autêntico.",
+     "en": "The machine signs the result files. The code on the paper is signed too, to show it is authentic.",
+     "de": "itens.5.txt"
+    },
+    {
+     "pt": "Nas urnas de 2020 e 2022, o teclado esconde cada tecla com um código, diferente a cada vez.",
+     "en": "In the 2020 and 2022 machines, the keypad hides each key press with a code, different every time.",
+     "de": "itens.6.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Os votos misturados e o diário",
+    "en": "The shuffled votes and the diary",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "A urna guarda os votos fora da ordem em que as pessoas votaram.",
+     "en": "The machine stores the votes out of the order in which people voted.",
+     "de": "itens.1.txt"
+    },
+    {
+     "pt": "A urna tem um diário, chamado log. Ele registra o que acontece, com o horário.",
+     "en": "The machine has a diary, called the log. It records what happens, with the time.",
+     "de": "itens.3.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Conferir de novo, de vários jeitos",
+    "en": "Checking again, in several ways",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Num teste, votos de papel são digitados em urnas prontas, diante de câmeras. No fim, os números devem bater.",
+     "en": "In one test, paper votes are typed into ready machines, on camera. At the end, the numbers must match.",
+     "de": "cards.0.txt"
+    },
+    {
+     "pt": "Em outro, eleitores voluntários usam a digital para liberar uma urna de teste.",
+     "en": "In another, volunteer voters use their fingerprint to unlock a test machine.",
+     "de": "cards.1.txt"
+    },
+    {
+     "pt": "Em outro, os códigos dos programas são conferidos na própria seção, antes de a votação começar.",
+     "en": "In another, the programs’ codes are checked at the polling station itself, before voting starts.",
+     "de": "cards.2.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Confira o boletim pelo código",
+    "en": "Check the report with the code",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "1. Baixe o Boletim na Mão, aplicativo do TSE.",
+     "en": "1. Download Boletim na Mão, the TSE app.",
+     "de": "passos.0.txt"
+    },
+    {
+     "pt": "2. Depois das 17h, vá até a seção.",
+     "en": "2. After 5 p.m., go to the polling station.",
+     "de": "passos.1.txt"
+    },
+    {
+     "pt": "3. Aponte a câmera para o código do papel.",
+     "en": "3. Point the camera at the code on the paper.",
+     "de": "passos.2.txt"
+    },
+    {
+     "pt": "4. Compare com o resultado publicado pelo TSE.",
+     "en": "4. Compare it with the result published by the TSE.",
+     "de": "passos.3.txt"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "titulo": {
+    "pt": "Onde baixar os arquivos",
+    "en": "Where to download the files",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "O TSE publica boletins, votos sem nome e diários das urnas. Os endereços estão em “De onde vem isso?”.",
+     "en": "The TSE publishes the machines’ reports, nameless votes and diaries. The addresses are in “Where is this from?”.",
+     "de": "itens.1.txt"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O tamanho da eleição de 2026",
+    "en": "The size of the 2026 election",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "São mais de 158 milhões de eleitores, em mais de 516 mil seções.",
+     "en": "There are more than 158 million voters, at more than 516,000 polling stations.",
+     "de": "numeros.0.rot"
+    },
+    {
+     "pt": "São mais de 563 mil urnas prontas, contando as de reserva.",
+     "en": "There are more than 563,000 machines ready to use, counting the spares.",
+     "de": "numeros.2.rot"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Perguntas que muita gente faz",
+    "en": "Questions many people ask",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Dá para invadir a urna pela internet? A urna não se liga à internet nem a outra rede.",
+     "en": "Can someone break into it over the internet? The machine does not connect to the internet or any network.",
+     "de": "cards.0.txt"
+    },
+    {
+     "pt": "Dá para conferir o meu voto? Depois de guardado, não: ele fica sem nome. Dá para conferir o boletim da sua seção.",
+     "en": "Can I check my own vote? Once stored, no: it has no name. You can check your polling station’s report.",
+     "de": "cards.1.mais"
+    },
+    {
+     "pt": "Por que não há voto impresso? Três leis criaram. Em 2003, outra lei trocou a primeira. O STF anulou as outras duas.",
+     "en": "Why is there no printed vote? Three laws created it. In 2003, another law replaced the first. The STF struck down the other two.",
+     "de": "cards.2.txt"
+    },
+    {
+     "pt": "Alguém sabe em quem eu votei? O voto é guardado sem o seu nome, como manda a lei.",
+     "en": "Can anyone find out who I voted for? Your vote is stored without your name, as the law requires.",
+     "de": "cards.3.txt"
+    }
+   ]
+  },
+  {
+   "linhas": [],
+   "quiz": {
+    "pt": {
+     "pergunta": "Ao ligar, o que a urna faz se um programa não tiver a assinatura digital certa?",
+     "opcoes": [
+      "Roda o programa mesmo assim",
+      "Trava e se desliga",
+      "Liga a internet para baixar outro programa"
+     ]
+    },
+    "en": {
+     "pergunta": "When it is turned on, what does the machine do if a program does not have the right digital signature?",
+     "opcoes": [
+      "It runs the program anyway",
+      "It locks and shuts down",
+      "It turns on the internet to download another program"
+     ]
+    }
+   }
+  }
+ ]
+}

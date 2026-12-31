@@ -1,4 +1,37 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git log -1 --pretty=%s | grep -q '\\[publicar\\]' && exit 1 || exit 0"
+  "ignoreCommand": "git log -1 --pretty=%s | grep -q '\\[publicar\\]' && exit 1 || exit 0",
+  "framework": null,
+  "installCommand": "npm ci --prefix app",
+  "buildCommand": "npm run site --prefix app",
+  "outputDirectory": "app/site",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/audio/(.*).mp3",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/audio/(.*).json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ]
 }

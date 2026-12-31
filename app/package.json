@@ -3,9 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "site": "tsc -b && vite build --outDir site --emptyOutDir && node ferramentas/monta-site.mjs",
+    "serve-site": "node ferramentas/serve-site.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

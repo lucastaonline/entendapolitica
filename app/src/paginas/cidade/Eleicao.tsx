@@ -147,7 +147,7 @@ function Sup({ s, nome }: { s: Suplementar; nome: string }) {
 const Papel = ({ desenho, titulo, children }: { desenho: () => string; titulo: string; children: ReactNode }) => (
   <li className="grid grid-cols-[5.5rem_1fr] items-center gap-x-3 md:block">
     <Iso svg={() => laje(40, 40, 4) + desenho()} caixa="-37 -30 74 80" className="sobe w-full md:w-28" />
-    <div><h3 className="leading-tight font-extrabold">{titulo}</h3><p className="text-[0.9375rem] leading-snug text-pretty">{children}</p></div>
+    <div><h2 className="leading-tight font-extrabold">{titulo}</h2><p className="text-[0.9375rem] leading-snug text-pretty">{children}</p></div>
   </li>
 )
 /** O que fazem o prefeito, o vice e os vereadores, em qualquer cidade. */

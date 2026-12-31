@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { caixaAberta, calendarios, chaves, cofre, degraus, lacre, mapaDobrado, noticia, tresPoderes, urna } from '@/diagramas/entenda/pecasEntenda'
+import { caixaAberta, calendarios, chaves, cofre, degraus, lacre, mapaDobrado, megafone, noticia, tresPoderes, urna } from '@/diagramas/entenda/pecasEntenda'
 import { camara, prefeitura } from '@/diagramas/modelosCidade'
 import { cadeira, casaCamara, casaSenado, constituicaoLivro, folhaLei, palacioEstado, palacioPlanalto, sabatina, stf, votantes } from '@/diagramas/modelosPoderes'
 import { painelVotos } from '@/diagramas/modelosVotos'
@@ -19,7 +19,7 @@ import { Abre, ComDesenho, Desenho, Fim, Folha, Guardada, Topo } from './partes'
 import { Blocos, nosso, Rico } from './Rico'
 import type { Secao } from './tipos'
 
-const LUGARES = [casaCamara, casaSenado, palacioPlanalto, urna, camara, folhaLei, mapaDobrado, constituicaoLivro, noticia, retrato, stf]
+const LUGARES = [casaCamara, casaSenado, palacioPlanalto, urna, camara, folhaLei, mapaDobrado, constituicaoLivro, noticia, retrato, megafone, stf]
 const SITUACOES: Record<string, () => string> = { lei: folhaLei, aprovada: outraEtapa, andando: sabatina, junta: duasJuntas, arquivada: caixaAberta, rejeitada: painelVotos, parada: ampulheta, retirada: levouEmbora, outra: semClasse }
 const LIMITES = [painelVotos, cofre, camara, palacioEstado, prefeitura, calendarios, votantes, retrato, degraus, stf, lacre, () => cadeira()]
 

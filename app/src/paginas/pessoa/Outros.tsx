@@ -55,8 +55,8 @@ export function Gastos({ p }: { p: Perfil }) {
         <ul className="mt-2 max-w-3xl space-y-3 text-base">
           {tipos.map((x) => (
             <li key={x.tipo}>
-              <p className="flex justify-between gap-6">
-                <span lang={idioma.en && oficial('gasto', x.tipo) === x.tipo ? 'pt-BR' : undefined}>{oficial('gasto', x.tipo)}</span>
+              <p className="flex flex-wrap justify-between gap-x-6">
+                <span className="min-w-0 flex-[1_1_9rem]" lang={idioma.en && oficial('gasto', x.tipo) === x.tipo ? 'pt-BR' : undefined}>{oficial('gasto', x.tipo)}</span>
                 <span className="font-medium whitespace-nowrap tabular-nums">{dinheiro(x.valor)}</span>
               </p>
               <span aria-hidden="true" className="mt-1 block h-2 rounded-full bg-secondary">

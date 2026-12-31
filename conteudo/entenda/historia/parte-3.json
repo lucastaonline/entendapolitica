@@ -1,0 +1,226 @@
+{
+ "parte": 3,
+ "passos": [
+  {
+   "titulo": {
+    "pt": "O Brasil é como um prédio de três andares",
+    "en": "Brazil is like a three-story building",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Os andares são o país todo, os estados e as cidades.",
+     "en": "The floors are the whole country, the states and the cities.",
+     "de": "texto"
+    },
+    {
+     "pt": "Esse jeito de dividir o país se chama federação.",
+     "en": "This way of dividing the country is called a federation.",
+     "de": "texto"
+    }
+   ],
+   "fontes": [
+    "cf-art1",
+    "cf-art18"
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Cada andar tem seu próprio governo",
+    "en": "Each floor has its own government",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Cada um tem suas tarefas, suas leis e seu dinheiro.",
+     "en": "Each one has its own tasks, its own laws and its own money.",
+     "de": "texto"
+    },
+    {
+     "pt": "A União é o país todo. O presidente governa. O Congresso faz as leis.",
+     "en": "The Union is the whole country. The president governs. Congress makes the laws.",
+     "de": "cards.0"
+    },
+    {
+     "pt": "No estado, o governador governa. A Assembleia Legislativa faz as leis.",
+     "en": "In the state, the governor governs. The Legislative Assembly makes the laws.",
+     "de": "cards.1"
+    },
+    {
+     "pt": "Na cidade, o prefeito governa. A Câmara Municipal faz as leis.",
+     "en": "In the city, the mayor governs. The City Council makes the laws.",
+     "de": "cards.2"
+    },
+    {
+     "pt": "Nenhum estado pode se separar do Brasil.",
+     "en": "No state can break away from Brazil.",
+     "de": "cards.0.mais"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "O Brasil em números",
+    "en": "Brazil in numbers",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "São 26 estados e o Distrito Federal.",
+     "en": "There are 26 states and the Federal District.",
+     "de": "numeros.0"
+    },
+    {
+     "pt": "O país tem 5.569 municípios, que são as cidades.",
+     "en": "The country has 5,569 municipalities, which are the cities.",
+     "de": "numeros.2"
+    },
+    {
+     "pt": "Moram aqui cerca de 214 milhões de pessoas, pela conta de 2026.",
+     "en": "About 214 million people live here, by the 2026 estimate.",
+     "de": "numeros.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Do que a União cuida?",
+    "en": "What does the Union take care of?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Do que vale para o Brasil inteiro. Por exemplo: ela faz o dinheiro do país.",
+     "en": "What applies to the whole of Brazil. For example: it makes the country’s money.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "Ela comanda a Marinha, o Exército e a Aeronáutica.",
+     "en": "It commands the Navy, the Army and the Air Force.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Ela conversa e faz acordos com outros países.",
+     "en": "It talks and makes agreements with other countries.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "Ela mantém a Polícia Federal, que também faz o passaporte.",
+     "en": "It runs the Federal Police, which also issues passports.",
+     "de": "itens.3"
+    },
+    {
+     "pt": "Ela paga as aposentadorias do INSS.",
+     "en": "It pays the retirement pensions of the INSS, the National Social Security Institute.",
+     "de": "itens.4"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Do que o estado cuida?",
+    "en": "What does the state take care of?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Das polícias Militar e Civil e do Corpo de Bombeiros.",
+     "en": "The Military and Civil Police, which are state police forces, and the Fire Department.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "O estado cuida das escolas estaduais, principalmente de ensino médio.",
+     "en": "The state takes care of state schools, mostly high schools.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "Também cuida dos hospitais estaduais, que fazem parte do SUS, a saúde pública.",
+     "en": "It also takes care of state hospitals, part of the SUS, the public health system.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "E o estado cuida dos presídios estaduais.",
+     "en": "And the state takes care of state prisons.",
+     "de": "itens.3"
+    }
+   ]
+  },
+  {
+   "titulo": {
+    "pt": "Do que a cidade cuida?",
+    "en": "What does the city take care of?",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Das creches, das pré-escolas e de escolas de ensino fundamental.",
+     "en": "Daycare centers, preschools and elementary schools.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "A cidade cuida dos postos de saúde, com ajuda do estado e da União.",
+     "en": "The city takes care of health clinics, with help from the state and the Union.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "A cidade recolhe o lixo e limpa as ruas.",
+     "en": "The city collects the garbage and cleans the streets.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "Ela cuida dos ônibus que circulam dentro da cidade.",
+     "en": "It takes care of the buses that run inside the city.",
+     "de": "itens.3"
+    },
+    {
+     "pt": "E cuida das ruas, das praças e da luz dos postes.",
+     "en": "And it takes care of streets, squares and streetlights.",
+     "de": "itens.4"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "titulo": {
+    "pt": "O Distrito Federal é diferente",
+    "en": "The Federal District is different",
+    "de": "titulo"
+   },
+   "linhas": [
+    {
+     "pt": "Ele não é estado nem cidade. Ele faz o trabalho dos dois.",
+     "en": "It is neither a state nor a city. It does the work of both.",
+     "de": "itens.3"
+    },
+    {
+     "pt": "Ele não pode ser dividido em municípios. Por isso, lá não tem prefeito nem vereador.",
+     "en": "It cannot be divided into municipalities. That is why it has no mayor and no city councilors.",
+     "de": "itens.0"
+    },
+    {
+     "pt": "As pessoas de lá votam e escolhem o governador do Distrito Federal.",
+     "en": "The people there vote and choose the governor of the Federal District.",
+     "de": "itens.1"
+    },
+    {
+     "pt": "As leis do Distrito Federal são feitas pelos deputados distritais, na Câmara Legislativa.",
+     "en": "The laws of the Federal District are made by district deputies, in the Legislative Chamber.",
+     "de": "itens.2"
+    },
+    {
+     "pt": "É no Distrito Federal que fica Brasília, a capital do Brasil.",
+     "en": "Brasília, the capital of Brazil, is in the Federal District.",
+     "de": "itens.4"
+    }
+   ]
+  },
+  {
+   "linhas": []
+  },
+  {
+   "linhas": []
+  }
+ ]
+}

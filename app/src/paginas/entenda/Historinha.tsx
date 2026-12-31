@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, ChevronDown, Map as MapaIcone, RotateCcw, X } from 'lucide-react'
 import { cn } from 'cn'
 import { Ir } from '@/componentes/basico'
@@ -7,10 +7,11 @@ import { t } from '@/lib/idioma'
 import { useSite } from '@/lib/contexto'
 import { janela, momentos, semPular, sobeDe, type Andar } from './andar'
 import { Cena } from './Cena'
-import { fontesDe, paradas, temAvancado, tituloDoPasso, type Historia, type SlideQuiz } from './conteudo'
+import { fontesDe, paradas, temAvancado, tituloDoPasso, type De, type Historia, type SlideQuiz } from './conteudo'
 import { Controles, Dica, Extras } from './Controles'
 import { Portas } from './Fim'
 import { Passo } from './Passos'
+import { JogoCurto } from './JogoCurto'
 import { Cuidado, type Estado } from './Parte'
 import { proximaDe } from './progresso'
 import { Quiz } from './Quiz'
@@ -22,10 +23,14 @@ const lingua = (x: { pt: string; en: string }, en: boolean) => (en ? x.en : x.pt
 /** De que passo é cada momento da história. */
 export const passosDosMomentos = (h: Historia, passos: Estado['passos']) => [...passos.flatMap((s, i) => Array<number>(s.tipo === 'quiz' ? 1 : Math.max(1, h.passos[i].linhas.length)).fill(i + 1)), passos.length + 1]
 
+/** O jogo que se joga na própria história, sem abrir "Saber mais". */
+const jogoDe = (s: Estado['passos'][number], h: Historia, i: number) => (s.tipo === 'simulador' && s.id === 'quem-cuida' && !h.passos[i].linhas.length ? s as De<'quem-cuida'> : undefined)
+
 /** Junta, para cada passo, as frases que aparecem uma de cada vez. */
 export function falasDe(h: Historia, e: Pick<Estado, 'parte' | 'total'>, passos: Estado['passos'], en: boolean) {
   const x = passos.map((s, i) => {
     if (s.tipo === 'quiz') return [s.pergunta, ...s.opcoes.map((o, k) => `${'ABCDEF'[k]}: ${o}`)]
+    if (jogoDe(s, h, i)) return [tituloDoPasso(s, e.parte)]
     const p = h.passos[i]
     return [p.titulo ? lingua(p.titulo, en) : tituloDoPasso(s, e.parte), ...p.linhas.map((l) => lingua(l, en))]
   })
@@ -88,6 +93,29 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
     }
   }, [])
 
+  // no celular, a frase mais comprida da parada diz de quanto lugar o texto precisa; o resto é do desenho, sempre igual
+  useLayoutEffect(() => {
+    const ceu = caixa.current?.parentElement
+    if (!ceu) return
+    let antes = 0
+    let vale = true
+    const mede = () => {
+      if (!vale) return
+      const topo = ceu.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(ceu.querySelector('.cena')!).top)
+      const cabe = Math.ceil(Math.max(...momentos().filter((x) => x.dataset.segura === undefined).map((x, i) => (x.firstElementChild as HTMLElement).offsetHeight + 24 + (i ? 0 : topo))))
+      if (cabe === antes) return
+      const muda = () => ceu.style.setProperty('--texto', `${cabe}px`)
+      if (antes) semPular(muda)
+      else muda()
+      antes = cabe
+    }
+    mede()
+    void document.fonts.ready.then(mede)
+    const o = new ResizeObserver(mede)
+    o.observe(document.documentElement)
+    return () => { vale = false; o.disconnect() }
+  }, [apertado, en])
+
   // a altura dos botões entra na conta do lugar de leitura; só cresce, para o texto não pular
   useEffect(() => {
     const ceu = caixa.current?.parentElement
@@ -131,6 +159,7 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
             const k = i + 1
             const p = h.passos[i]
             const quiz = s.tipo === 'quiz'
+            const jogo = jogoDe(s, h, i)
             const fontes = fontesDoPasso(k)
             const T1 = k === 1 ? 'h1' : 'h2'
             const extras = apertado ? <Extras k={k} aberto={abertos.has(k)} aoSaberMais={() => (abertos.has(k) ? fecha(k) : abre(k, true))} fontes={fontes} tabIndex={k === visto ? undefined : -1} /> : null
@@ -140,6 +169,8 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
                 <Cuidado titulo={tituloDoPasso(s, parte)} k={k}>
                   {quiz ? (
                     <Momento segura><Quiz s={s as SlideQuiz} k={k} e={e} enxuto ativo={k === visto} aoResponder={(v) => marca(`q${k}`, v === undefined ? 0 : v === Number((s as SlideQuiz).certa) ? 1 : -1)} />{extras}</Momento>
+                  ) : jogo ? (
+                    <Momento segura><JogoCurto s={jogo} k={k} ativo={k === visto} marca={marca} />{extras}</Momento>
                   ) : linhas.map((l, n) => (
                     <Momento key={n}>
                       {n === 0 && <T1 id={`titulo-${k}`} className="frase-titulo">{p.titulo ? lingua(p.titulo, en) : <Texto de={s.titulo} />}</T1>}
@@ -176,7 +207,7 @@ export function Historinha({ h, e, feitos, abertos, abre, fecha, aoAvancado, and
         </div>
         <Controles
           andar={andar} coberto={coberto} dica={!andou}
-          lugar={visto === total ? 'fim' : passos[visto - 1].tipo === 'quiz' && !sinais[`q${visto}`] ? 'pergunta' : m === 0 ? 'comeco' : 'meio'}
+          lugar={visto === total ? 'fim' : (passos[visto - 1].tipo === 'quiz' || jogoDe(passos[visto - 1], h, visto - 1)) && !sinais[`q${visto}`] ? 'pergunta' : m === 0 ? 'comeco' : 'meio'}
           prox={prox && nomeProx ? { n: prox, nome: nomeProx } : undefined}
           aoFim={() => document.getElementById('portas')?.scrollIntoView({ behavior: semMovimento() ? 'instant' : 'smooth' })}
           extras={apertado ? undefined : { k: Math.min(visto, total - 1), aberto: abertos.has(visto), aoSaberMais: () => (abertos.has(visto) ? fecha(visto) : abre(visto, true)), fontes: fontesDoPasso(Math.min(visto, total - 1)) }}

@@ -31,7 +31,7 @@ export function sobeDe(m?: HTMLElement) {
   const { lado, de, ate } = janela()
   if (!m || lado || !m.querySelector('[role=group] button')) return 0
   const cena = document.querySelector<HTMLElement>('.cena')?.offsetHeight ?? 0
-  return Math.round(Math.max(0, Math.min(Math.max(cena * 0.5, Math.min(cena * 0.66, 90)), (m.firstElementChild as HTMLElement).offsetHeight + 20 - (ate - de))))
+  return Math.round(Math.max(0, Math.min(Math.max(cena * 0.5, Math.min(cena * 0.66, 90), cena - (innerHeight < 600 ? 46 : innerHeight * 0.14)), (m.firstElementChild as HTMLElement).offsetHeight + 20 - (ate - de))))
 }
 /** O primeiro momento é o começo da página, com o cabeçalho do site. */
 export const ondeFica = (m: HTMLElement) => (m === momentos()[0] ? 0 : m.getBoundingClientRect().top + scrollY - janela().de + sobeDe(m))

@@ -79,6 +79,8 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
     pede()
   }
   let folga = 1
+  // no celular a cena não some na beirada: dá para chegar um pouco mais perto
+  let perto = 1
   function tamanho() {
     const w = el.clientWidth
     const h = el.clientHeight
@@ -90,6 +92,8 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
     folga = some ? 1.08 : 1
     if (some) camera.setViewOffset(w, h, -0.055 * w, 0, w, h)
     else camera.clearViewOffset()
+    // quem pediu folga já tem placas até a beirada
+    perto = !cena.folga && w < 560 && getComputedStyle(el.parentElement!).maskImage === 'none' ? 0.93 : 1
     camera.updateProjectionMatrix()
     pede()
   }
@@ -97,7 +101,7 @@ export function criaPalco(el: HTMLElement, monta: Montador, o: { en: boolean; es
     const [x, y, z, largura, altura, giro] = cena.quadro(T, agora)
     cena.vida?.(T, relogio, forca, agora)
     const meia = Math.tan((FOV / 2) * (Math.PI / 180))
-    const longe = Math.max(altura / 2 / meia, (largura * folga) / 2 / meia / camera.aspect)
+    const longe = Math.max(altura / 2 / meia, (largura * folga * perto) / 2 / meia / camera.aspect)
     const a = Math.PI / 4 + (giro * Math.PI) / 180
     const sobe = 0.6155
     alvo.set(x, z, y)

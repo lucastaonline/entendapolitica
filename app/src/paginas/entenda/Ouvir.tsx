@@ -6,9 +6,12 @@ import { t } from '@/lib/idioma'
 import { cala, fala, leitorDaPagina, temVoz, useLendo } from '@/lib/voz'
 
 /** Lê em voz alta as frases curtas do passo, a partir da que está na tela, com a voz do próprio aparelho. Nunca começa sozinho. */
-export function Ouvir({ falas, de = 0, en, aoFalar, enxuto, className }: { enxuto?: boolean; falas: string[]; de?: number; en: boolean; aoFalar(i: number, inicio: boolean): void; className?: string }) {
+export function Ouvir({ falas, doJogo, de = 0, en, aoFalar, enxuto, className }: { enxuto?: boolean; falas: string[]; /** No jogo, o texto muda a cada resposta: vale o que está na tela. */ doJogo?(): string[]; de?: number; en: boolean; aoFalar(i: number, inicio: boolean): void; className?: string }) {
   const lendo = useLendo()
-  const comeca = useCallback(() => fala(falas.slice(de).map((f, i) => ({ f, en, aoFalar: () => aoFalar(de + i, !i) }))), [falas, de, en, aoFalar])
+  const comeca = useCallback(() => {
+    const naTela = doJogo?.() ?? []
+    fala((naTela.length ? naTela : falas).slice(de).map((f, i) => ({ f, en, aoFalar: () => aoFalar(de + i, !i) })))
+  }, [falas, doJogo, de, en, aoFalar])
   // o botão do alto da página lê a mesma coisa
   useEffect(() => (temVoz() ? leitorDaPagina(comeca) : undefined), [comeca])
   useEffect(() => cala, [])

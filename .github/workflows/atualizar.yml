@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  statuses: read   # a Vercel escreve no commit se publicou
 
 concurrency:
   group: atualizar-dados
@@ -181,15 +182,41 @@ jobs:
       - name: Juntar de novo (com os eleitos de hoje)
         run: python scripts/montar.py
 
-      - name: Salvar no repositório
+      # em dia de publicar, monta o site aqui antes: se não montar, os dados são guardados e o site no ar fica como está
+      - name: É dia de publicar?
+        id: dia
         env:
           PUBLICAR: ${{ inputs.publicar }}
+        run: echo "publica=$(python scripts/publicar_hoje.py)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.dia.outputs.publica == 'sim'
+        continue-on-error: true
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Montar o site para conferir
+        id: site
+        if: steps.dia.outputs.publica == 'sim'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: npm ci --prefix app && npm run site --prefix app
+
+      - name: Salvar no repositório
+        id: salvar
+        env:
+          PUBLICAR: ${{ inputs.publicar }}
+          MONTOU: ${{ steps.site.outcome }}
         run: |
           git config user.name "lucastaonline"
           git config user.email "31556507+lucastaonline@users.noreply.github.com"
           # o site só é publicado no dia 1º do mês, num dia de posse (ou na 1ª rodada depois, se a do dia não publicou) ou
           # quando pedido (scripts/publicar_hoje.py, que anota a publicação em dados/publicado.json)
-          if [ "$(python scripts/publicar_hoje.py --gravar)" = "sim" ]; then marca=" [publicar]"; else marca=""; fi
+          marca=""
+          cp dados/publicado.json "$RUNNER_TEMP/publicado.json" 2>/dev/null || true
+          if [ "$MONTOU" = "success" ] && [ "$(python scripts/publicar_hoje.py --gravar)" = "sim" ]; then marca=" [publicar]"; fi
           git add -A dados img/pessoas 'sitemap*.xml'
           if git diff --cached --quiet && [ -z "$marca" ]; then
             echo "Nada mudou."
@@ -199,7 +226,10 @@ jobs:
             # alguém pode ter publicado outra mudança enquanto esta rodada corria (ela leva de minutos a horas):
             # junta com o que está no GitHub antes de enviar; num conflito em dados/, valem os dados desta rodada
             for tentativa in 1 2 3; do
-              git pull --rebase -X theirs origin main && git push && exit 0
+              if git pull --rebase -X theirs origin main && git push; then
+                if [ -n "$marca" ]; then echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; fi
+                exit 0
+              fi
               sleep 20
             done
             exit 1
@@ -250,3 +280,34 @@ jobs:
         with:
           path: .cache/camaras
           key: camaras-${{ github.run_id }}
+
+      # a Vercel escreve o resultado no próprio commit. Se não publicou, desfaz a anotação de dados/publicado.json: a
+      # rodada de amanhã tenta de novo. Fica no fim para uma falha aqui não perder nenhum cache.
+      - name: Conferir se a Vercel publicou
+        if: steps.salvar.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.salvar.outputs.sha }}
+        run: |
+          r="sem resposta"
+          for i in $(seq 40); do
+            r=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq '[.statuses[]|select(.context=="Vercel")][0]|(.state//"pending")+" "+(.description//"")') || r="sem resposta"
+            case "$r" in
+              "success Canceled"*) break ;;
+              success*) echo "Publicado: $r"; exit 0 ;;
+              failure*|error*) break ;;
+            esac
+            sleep 30
+          done
+          echo "::error::A Vercel não publicou ($r). O site no ar continua o anterior."
+          git pull --rebase origin main
+          if [ -f "$RUNNER_TEMP/publicado.json" ]; then cp "$RUNNER_TEMP/publicado.json" dados/publicado.json; else rm -f dados/publicado.json; fi
+          git add -A dados
+          git commit -m "Publicação não aconteceu: tentar de novo amanhã" && git push
+          exit 1
+
+      - name: Avisar que o site não montou
+        if: steps.dia.outputs.publica == 'sim' && steps.site.outcome != 'success'
+        run: |
+          echo "::error::O site não montou. Os dados foram guardados; o site no ar continua o anterior."
+          exit 1

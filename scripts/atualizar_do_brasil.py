@@ -209,7 +209,12 @@ def main() -> int:
     if not git("diff", "--cached", "--quiet", ok=True).returncode:
         log("RESULTADO: nada mudou nos dados; nada a publicar.")
         return 0
-    msg = (f"Dados atualizados do Brasil em {hoje} [publicar]\n\nLidas de novo, de um computador no Brasil (scripts/atualizar_do_brasil.py): "
+    # monta o site aqui antes de pedir a publicação: se não montar, só os dados vão para o GitHub
+    npm = shutil.which("npm")
+    montou = bool(npm) and all(subprocess.run([npm, *c, "--prefix", "app"], cwd=RAIZ).returncode == 0 for c in (["ci"], ["run", "site"]))
+    if not montou:
+        log("AVISO: o site não montou. Os dados vão para o GitHub, mas o site no ar continua o anterior.")
+    msg = (f"Dados atualizados do Brasil em {hoje}{' [publicar]' if montou else ''}\n\nLidas de novo, de um computador no Brasil (scripts/atualizar_do_brasil.py): "
            f"{', '.join(lidas) or 'nenhuma Casa por completo'}."
            + ("\n\nRespostas do DivulgaCandContas (TSE) renovadas em dados/tse/divulga_2024.json." if div_mudou else "")
            + "\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>\n")
@@ -217,7 +222,9 @@ def main() -> int:
     for tentativa in range(3):
         if not git("pull", "--rebase", "-X", "theirs", "-q", "origin", "main", ok=True).returncode and \
                 not git("push", "-q", "origin", "HEAD:main", ok=True).returncode:
-            log(f"RESULTADO: publicado ({git('rev-parse', '--short', 'HEAD').stdout.strip()}); a Vercel atualiza o site em uns 2 minutos.")
+            sha = git("rev-parse", "--short", "HEAD").stdout.strip()
+            log(f"RESULTADO: publicado ({sha}); a Vercel atualiza o site em uns 2 minutos." if montou else
+                f"RESULTADO: dados guardados no GitHub ({sha}), sem publicar: o site não montou.")
             return 0
         git("rebase", "--abort", ok=True)
     raise SystemExit("Não consegui enviar ao GitHub: o commit ficou nesta pasta. Rode de novo daqui a pouco (ou git push).")

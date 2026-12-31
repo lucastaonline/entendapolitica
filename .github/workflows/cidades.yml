@@ -88,6 +88,22 @@ jobs:
       - name: Juntar tudo
         run: python scripts/montar.py
 
+      # só quando alguém pede para publicar: se o site não montar, os dados são guardados e o site no ar fica como está
+      - uses: actions/setup-node@v4
+        if: inputs.publicar
+        continue-on-error: true
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Montar o site para conferir
+        id: site
+        if: inputs.publicar
+        continue-on-error: true
+        timeout-minutes: 15
+        run: npm ci --prefix app && npm run site --prefix app
+
       - name: Salvar no repositório
         run: |
           git config user.name "lucastaonline"
@@ -96,7 +112,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nada mudou."
           else
-            git commit -m "Cidades atualizadas em $(date -u +%Y-%m-%d)$([ "${{ inputs.publicar }}" = "true" ] && echo ' [publicar]')"
+            git commit -m "Cidades atualizadas em $(date -u +%Y-%m-%d)$([ "${{ steps.site.outcome }}" = "success" ] && echo ' [publicar]')"
             # o robô diário pode ter publicado enquanto esta rodada corria: junta com o que está no GitHub antes de
             # enviar; num conflito em dados/, valem os dados desta rodada
             for tentativa in 1 2 3; do
@@ -119,3 +135,9 @@ jobs:
         with:
           path: .cache/camaras
           key: camaras-${{ github.run_id }}
+
+      - name: Avisar que o site não montou
+        if: inputs.publicar && steps.site.outcome != 'success'
+        run: |
+          echo "::error::O site não montou. Os dados foram guardados; o site no ar continua o anterior."
+          exit 1
